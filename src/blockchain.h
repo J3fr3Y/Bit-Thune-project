@@ -9,7 +9,18 @@
 
 /* déclaration des types */
 //typedef ... MonType;
+typedef struct s_block Block;
+
+typedef struct s_blockchain Blockchain;
+
+typedef struct s_utilisateur Utilisateur;
+
+typedef struct s_transaction Transaction;
+
 
 /* déclaration des fonctions */
 //int mapremierefonction(int unparametre, char unautreparametre);
+
+Transaction* transaction_u1_u2(Utilisateur sender, Utilisateur receiver, long int montant);
+
 #endif
