@@ -23,7 +23,7 @@
 
 All commits must be done in the unstable branch.
 
-_commits_ must be short. They _should_ be docummented with the doxygen syntax with _at least_ a short explanation, pre-conditions and post-conditions.
+commits _must_ be short. They _should_ be docummented with the doxygen syntax with _at least_ a short explanation of the function, pre-conditions and post-conditions.
 They _should_ have tests for big functions (very short functions don't necessarily need them).
 
 However, the code **MUST** be compilable before commiting.
