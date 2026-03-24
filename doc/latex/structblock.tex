@@ -1,0 +1,142 @@
+\doxysection{block Struct Reference}
+\hypertarget{structblock}{}\label{structblock}\index{block@{block}}
+\doxysubsubsection*{Data Fields}
+\begin{DoxyCompactItemize}
+\item 
+int \doxymbox{\hyperlink{structblock_aada6339be5e5525e23b4ac8e0dc97d19}{index}}
+\item 
+BYTE \doxymbox{\hyperlink{structblock_a9a6c39300440c421a32a04188a2d277c}{previous\+Hash}} \+[SHA256\+\_\+\+BLOCK\+\_\+\+SIZE \texorpdfstring{$\ast$}{*}2+1]\+
+\item 
+time\+\_\+t \doxymbox{\hyperlink{structblock_a4fddecf7da67ebd76473637a0132817e}{timestamp}}
+\item 
+int \doxymbox{\hyperlink{structblock_ade7636b78772a3bb30ff820ebb8ff8eb}{nb\+Tx}}
+\item 
+struct \doxymbox{\hyperlink{structSlist}{Slist}} \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{structblock_ad386d9449ec67e1aa3ba943b480461cf}{transactions}}
+\item 
+BYTE \doxymbox{\hyperlink{structblock_a40ad55852e088123b7a26af290da3f78}{merkle\+Tree}} \+[SHA256\+\_\+\+BLOCK\+\_\+\+SIZE \texorpdfstring{$\ast$}{*}2+1]\+
+\item 
+BYTE \doxymbox{\hyperlink{structblock_a7fa8b13666142a096d7df1d1e5677b56}{block\+Hash}} \+[SHA256\+\_\+\+BLOCK\+\_\+\+SIZE \texorpdfstring{$\ast$}{*}2+1]\+
+\item 
+char \doxymbox{\hyperlink{structblock_a968445e0919b4ee6eea7c3e290a6049e}{miner\+Name}} \+[MAX\+\_\+\+STRING]\+
+\item 
+char \doxymbox{\hyperlink{structblock_aaecb86425d9e0750607bc47e9010e70f}{comment}} \+[MAX\+\_\+\+STRING]\+
+\item 
+long \doxymbox{\hyperlink{structblock_a0b41f8f1d04ac2fa25ea8df3b7fe5217}{nonce}}
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+
+
+Definition at line \doxymbox{\hyperlink{bc__defines_8h_source_l00038}{38}} of file \doxymbox{\hyperlink{bc__defines_8h_source}{bc\+\_\+defines.\+h}}.
+
+
+
+\label{doc-variable-members}
+\Hypertarget{structblock_doc-variable-members}
+\doxysubsection{Field Documentation}
+\Hypertarget{structblock_a7fa8b13666142a096d7df1d1e5677b56}\index{block@{block}!blockHash@{blockHash}}
+\index{blockHash@{blockHash}!block@{block}}
+\doxysubsubsection{\texorpdfstring{blockHash}{blockHash}}
+{\footnotesize\ttfamily \label{structblock_a7fa8b13666142a096d7df1d1e5677b56} 
+BYTE block::\+block\+Hash\+[SHA256\+\_\+\+BLOCK\+\_\+\+SIZE \texorpdfstring{$\ast$}{*}2+1]\+}
+
+
+
+Definition at line \doxymbox{\hyperlink{bc__defines_8h_source_l00045}{45}} of file \doxymbox{\hyperlink{bc__defines_8h_source}{bc\+\_\+defines.\+h}}.
+
+\Hypertarget{structblock_aaecb86425d9e0750607bc47e9010e70f}\index{block@{block}!comment@{comment}}
+\index{comment@{comment}!block@{block}}
+\doxysubsubsection{\texorpdfstring{comment}{comment}}
+{\footnotesize\ttfamily \label{structblock_aaecb86425d9e0750607bc47e9010e70f} 
+char block::\+comment\+[MAX\+\_\+\+STRING]\+}
+
+
+
+Definition at line \doxymbox{\hyperlink{bc__defines_8h_source_l00047}{47}} of file \doxymbox{\hyperlink{bc__defines_8h_source}{bc\+\_\+defines.\+h}}.
+
+\Hypertarget{structblock_aada6339be5e5525e23b4ac8e0dc97d19}\index{block@{block}!index@{index}}
+\index{index@{index}!block@{block}}
+\doxysubsubsection{\texorpdfstring{index}{index}}
+{\footnotesize\ttfamily \label{structblock_aada6339be5e5525e23b4ac8e0dc97d19} 
+int block::\+index}
+
+
+
+Definition at line \doxymbox{\hyperlink{bc__defines_8h_source_l00039}{39}} of file \doxymbox{\hyperlink{bc__defines_8h_source}{bc\+\_\+defines.\+h}}.
+
+\Hypertarget{structblock_a40ad55852e088123b7a26af290da3f78}\index{block@{block}!merkleTree@{merkleTree}}
+\index{merkleTree@{merkleTree}!block@{block}}
+\doxysubsubsection{\texorpdfstring{merkleTree}{merkleTree}}
+{\footnotesize\ttfamily \label{structblock_a40ad55852e088123b7a26af290da3f78} 
+BYTE block::\+merkle\+Tree\+[SHA256\+\_\+\+BLOCK\+\_\+\+SIZE \texorpdfstring{$\ast$}{*}2+1]\+}
+
+
+
+Definition at line \doxymbox{\hyperlink{bc__defines_8h_source_l00044}{44}} of file \doxymbox{\hyperlink{bc__defines_8h_source}{bc\+\_\+defines.\+h}}.
+
+\Hypertarget{structblock_a968445e0919b4ee6eea7c3e290a6049e}\index{block@{block}!minerName@{minerName}}
+\index{minerName@{minerName}!block@{block}}
+\doxysubsubsection{\texorpdfstring{minerName}{minerName}}
+{\footnotesize\ttfamily \label{structblock_a968445e0919b4ee6eea7c3e290a6049e} 
+char block::\+miner\+Name\+[MAX\+\_\+\+STRING]\+}
+
+
+
+Definition at line \doxymbox{\hyperlink{bc__defines_8h_source_l00046}{46}} of file \doxymbox{\hyperlink{bc__defines_8h_source}{bc\+\_\+defines.\+h}}.
+
+\Hypertarget{structblock_ade7636b78772a3bb30ff820ebb8ff8eb}\index{block@{block}!nbTx@{nbTx}}
+\index{nbTx@{nbTx}!block@{block}}
+\doxysubsubsection{\texorpdfstring{nbTx}{nbTx}}
+{\footnotesize\ttfamily \label{structblock_ade7636b78772a3bb30ff820ebb8ff8eb} 
+int block::\+nb\+Tx}
+
+
+
+Definition at line \doxymbox{\hyperlink{bc__defines_8h_source_l00042}{42}} of file \doxymbox{\hyperlink{bc__defines_8h_source}{bc\+\_\+defines.\+h}}.
+
+\Hypertarget{structblock_a0b41f8f1d04ac2fa25ea8df3b7fe5217}\index{block@{block}!nonce@{nonce}}
+\index{nonce@{nonce}!block@{block}}
+\doxysubsubsection{\texorpdfstring{nonce}{nonce}}
+{\footnotesize\ttfamily \label{structblock_a0b41f8f1d04ac2fa25ea8df3b7fe5217} 
+long block::\+nonce}
+
+
+
+Definition at line \doxymbox{\hyperlink{bc__defines_8h_source_l00048}{48}} of file \doxymbox{\hyperlink{bc__defines_8h_source}{bc\+\_\+defines.\+h}}.
+
+\Hypertarget{structblock_a9a6c39300440c421a32a04188a2d277c}\index{block@{block}!previousHash@{previousHash}}
+\index{previousHash@{previousHash}!block@{block}}
+\doxysubsubsection{\texorpdfstring{previousHash}{previousHash}}
+{\footnotesize\ttfamily \label{structblock_a9a6c39300440c421a32a04188a2d277c} 
+BYTE block::\+previous\+Hash\+[SHA256\+\_\+\+BLOCK\+\_\+\+SIZE \texorpdfstring{$\ast$}{*}2+1]\+}
+
+
+
+Definition at line \doxymbox{\hyperlink{bc__defines_8h_source_l00040}{40}} of file \doxymbox{\hyperlink{bc__defines_8h_source}{bc\+\_\+defines.\+h}}.
+
+\Hypertarget{structblock_a4fddecf7da67ebd76473637a0132817e}\index{block@{block}!timestamp@{timestamp}}
+\index{timestamp@{timestamp}!block@{block}}
+\doxysubsubsection{\texorpdfstring{timestamp}{timestamp}}
+{\footnotesize\ttfamily \label{structblock_a4fddecf7da67ebd76473637a0132817e} 
+time\+\_\+t block::\+timestamp}
+
+
+
+Definition at line \doxymbox{\hyperlink{bc__defines_8h_source_l00041}{41}} of file \doxymbox{\hyperlink{bc__defines_8h_source}{bc\+\_\+defines.\+h}}.
+
+\Hypertarget{structblock_ad386d9449ec67e1aa3ba943b480461cf}\index{block@{block}!transactions@{transactions}}
+\index{transactions@{transactions}!block@{block}}
+\doxysubsubsection{\texorpdfstring{transactions}{transactions}}
+{\footnotesize\ttfamily \label{structblock_ad386d9449ec67e1aa3ba943b480461cf} 
+struct \doxymbox{\hyperlink{structSlist}{Slist}}\texorpdfstring{$\ast$}{*} block::\+transactions}
+
+
+
+Definition at line \doxymbox{\hyperlink{bc__defines_8h_source_l00043}{43}} of file \doxymbox{\hyperlink{bc__defines_8h_source}{bc\+\_\+defines.\+h}}.
+
+
+
+The documentation for this struct was generated from the following file:\+\begin{DoxyCompactItemize}
+\item 
+src/\+\+Sha256/\+bc\+\_\+defines.\+h\end{DoxyCompactItemize}

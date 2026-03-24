@@ -1,0 +1,106 @@
+\doxysection{bc\+\_\+defines.\+h}
+\hypertarget{bc__defines_8h_source}{}\label{bc__defines_8h_source}\index{src/Sha256/bc\_defines.h@{src/Sha256/bc\_defines.h}}
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{\Hypertarget{bc__defines_8h_source_l00001}00001\ \textcolor{preprocessor}{\#ifndef\ \_\_BC\_DEFINES\_\_}}
+\DoxyCodeLine{\Hypertarget{bc__defines_8h_source_l00002}00002\ \textcolor{preprocessor}{\#define\ \_\_BC\_DEFINES\_\_}}
+\DoxyCodeLine{\Hypertarget{bc__defines_8h_source_l00003}00003\ \textcolor{comment}{//\ Header\ donné\ à\ titre\ indicatif\ (en\ clair\ vous\ pouvez\ l'ignorer\ et\ faire\ le\ vôtre)}}
+\DoxyCodeLine{\Hypertarget{bc__defines_8h_source_l00004}00004\ \textcolor{comment}{//}}
+\DoxyCodeLine{\Hypertarget{bc__defines_8h_source_l00005}00005\ \textcolor{preprocessor}{\#include\ <stdio.h>}}
+\DoxyCodeLine{\Hypertarget{bc__defines_8h_source_l00006}00006\ \textcolor{preprocessor}{\#include\ <stdlib.h>}}
+\DoxyCodeLine{\Hypertarget{bc__defines_8h_source_l00007}00007\ \textcolor{preprocessor}{\#include\ <assert.h>}}
+\DoxyCodeLine{\Hypertarget{bc__defines_8h_source_l00008}00008\ \textcolor{preprocessor}{\#include\ <stdbool.h>}}
+\DoxyCodeLine{\Hypertarget{bc__defines_8h_source_l00009}00009\ \textcolor{preprocessor}{\#include\ <string.h>}}
+\DoxyCodeLine{\Hypertarget{bc__defines_8h_source_l00010}00010\ \textcolor{preprocessor}{\#include\ <time.h>}}
+\DoxyCodeLine{\Hypertarget{bc__defines_8h_source_l00011}00011\ \textcolor{preprocessor}{\#include\ "{}sha256.h"{}}}
+\DoxyCodeLine{\Hypertarget{bc__defines_8h_source_l00012}00012\ \textcolor{preprocessor}{\#include\ "{}sha256\_utils.h"{}}}
+\DoxyCodeLine{\Hypertarget{bc__defines_8h_source_l00013}00013\ }
+\DoxyCodeLine{\Hypertarget{bc__defines_8h_source_l00014}00014\ \textcolor{preprocessor}{\#define\ MAX\_BUF\ 1024}}
+\DoxyCodeLine{\Hypertarget{bc__defines_8h_source_l00015}00015\ \textcolor{preprocessor}{\#define\ MAX\_STRING\ 64}}
+\DoxyCodeLine{\Hypertarget{bc__defines_8h_source_l00016}00016\ \textcolor{preprocessor}{\#define\ MAX\_BLOCK\ 15}}
+\DoxyCodeLine{\Hypertarget{bc__defines_8h_source_l00017}00017\ \textcolor{preprocessor}{\#define\ MAXTX\ 10\ }\textcolor{comment}{//\ nb\ tx\ par\ bloc\ (tests)}}
+\DoxyCodeLine{\Hypertarget{bc__defines_8h_source_l00018}00018\ \textcolor{preprocessor}{\#define\ DIFFICULTY\ 4\ }\textcolor{comment}{//\ difficulté\ pour\ le\ minage}}
+\DoxyCodeLine{\Hypertarget{bc__defines_8h_source_l00019}00019\ \textcolor{preprocessor}{\#define\ INITIALREWARD\ 50*1000\ }\textcolor{comment}{//\ montant\ de\ départ\ de\ la\ récompence\ des\ mineurs}}
+\DoxyCodeLine{\Hypertarget{bc__defines_8h_source_l00020}00020\ \textcolor{preprocessor}{\#define\ HELIREWARD\ 100*1000\ }\textcolor{comment}{//\ montant\ de\ l'helicopter\ money}}
+\DoxyCodeLine{\Hypertarget{bc__defines_8h_source_l00021}00021\ \textcolor{preprocessor}{\#define\ MAX\_USERS\ 3\ }\textcolor{comment}{//\ nb\ utilisateurs\ (tests)}}
+\DoxyCodeLine{\Hypertarget{bc__defines_8h_source_l00022}00022\ \textcolor{preprocessor}{\#define\ LOCK\_SCRIPT\_SIZE\ 4\ }\textcolor{comment}{//\ (parties\ 2\ et\ 3)}}
+\DoxyCodeLine{\Hypertarget{bc__defines_8h_source_l00023}00023\ \textcolor{preprocessor}{\#define\ UNLOCK\_SCRIPT\_SIZE\ 3\ }\textcolor{comment}{//\ (parties\ 2\ et\ 3)}}
+\DoxyCodeLine{\Hypertarget{bc__defines_8h_source_l00024}00024\ \textcolor{preprocessor}{\#define\ FEE\_RATE\ 5\ }\textcolor{comment}{//\%}}
+\DoxyCodeLine{\Hypertarget{bc__defines_8h_source_l00025}00025\ \textcolor{preprocessor}{\#define\ HALVING\ 10\ }\textcolor{comment}{//\ nombre\ de\ blocs\ pour\ diviser\ la\ récompence}}
+\DoxyCodeLine{\Hypertarget{bc__defines_8h_source_l00026}00026\ \textcolor{preprocessor}{\#define\ HASHLENGTH\ SHA256\_BLOCK\_SIZE*2\ +\ 1}}
+\DoxyCodeLine{\Hypertarget{bc__defines_8h_source_l00027}00027\ }
+\DoxyCodeLine{\Hypertarget{bc__defines_8h_source_l00028}00028\ \textcolor{preprocessor}{\#define\ MIN(a,b)\ (((a)<(b))?(a):(b))}}
+\DoxyCodeLine{\Hypertarget{bc__defines_8h_source_l00029}00029\ \textcolor{preprocessor}{\#define\ MAX(a,b)\ (((a)>(b))?(a):(b))}}
+\DoxyCodeLine{\Hypertarget{bc__defines_8h_source_l00030}00030\ }
+\DoxyCodeLine{\Hypertarget{bc__defines_8h_source_l00031}00031\ \textcolor{comment}{//\ structure\ générique\ de\ liste\ non\ typée\ (à\ typer\ à\ l'utilisation)}}
+\DoxyCodeLine{\Hypertarget{bc__defines_8h_source_l00032}\doxymbox{\hyperlink{structSlist}{00032}}\ \textcolor{keyword}{typedef}\ \textcolor{keyword}{struct\ }\doxymbox{\hyperlink{structSlist}{Slist}}\ \{}
+\DoxyCodeLine{\Hypertarget{bc__defines_8h_source_l00033}00033\ \ \ \ \ \textcolor{keywordtype}{void}\ *\ info;\ \textcolor{comment}{//\ les\ elt\ sont\ des\ blocks\ ou\ des\ transactions,\ ce\ qu'on\ veut\ en\ fait}}
+\DoxyCodeLine{\Hypertarget{bc__defines_8h_source_l00034}00034\ \ \ \ \ \textcolor{keyword}{struct\ }\doxymbox{\hyperlink{structSlist}{Slist}}\ *next;}
+\DoxyCodeLine{\Hypertarget{bc__defines_8h_source_l00035}00035\ \}\ \doxymbox{\hyperlink{structSlist}{Slist}};}
+\DoxyCodeLine{\Hypertarget{bc__defines_8h_source_l00036}00036\ }
+\DoxyCodeLine{\Hypertarget{bc__defines_8h_source_l00037}00037\ \textcolor{comment}{//\ structure\ de\ bloc}}
+\DoxyCodeLine{\Hypertarget{bc__defines_8h_source_l00038}\doxymbox{\hyperlink{structblock}{00038}}\ \textcolor{keyword}{typedef}\ \textcolor{keyword}{struct\ }\doxymbox{\hyperlink{structblock}{block}}\ \{}
+\DoxyCodeLine{\Hypertarget{bc__defines_8h_source_l00039}00039\ \ \ \ \ \textcolor{keywordtype}{int}\ index;\ \textcolor{comment}{//\ numéro\ d'ordre}}
+\DoxyCodeLine{\Hypertarget{bc__defines_8h_source_l00040}00040\ \ \ \ \ BYTE\ previousHash[SHA256\_BLOCK\_SIZE*2\ +\ 1];}
+\DoxyCodeLine{\Hypertarget{bc__defines_8h_source_l00041}00041\ \ \ time\_t\ timestamp;}
+\DoxyCodeLine{\Hypertarget{bc__defines_8h_source_l00042}00042\ \ \ \ \ \textcolor{keywordtype}{int}\ nbTx;\ \textcolor{comment}{//\ nombre\ de\ transaction\ dans\ le\ bloc}}
+\DoxyCodeLine{\Hypertarget{bc__defines_8h_source_l00043}00043\ \ \ \ \ \textcolor{keyword}{struct\ }\doxymbox{\hyperlink{structSlist}{Slist}}\ *\ transactions;\ \textcolor{comment}{//\ liste\ de\ tx\ le\ nombre\ doit\ correspondre}}
+\DoxyCodeLine{\Hypertarget{bc__defines_8h_source_l00044}00044\ \ \ \ \ BYTE\ merkleTree[SHA256\_BLOCK\_SIZE*2\ +\ 1];\ \textcolor{comment}{//\ hash\ de\ l'arbre\ de\ Merkle}}
+\DoxyCodeLine{\Hypertarget{bc__defines_8h_source_l00045}00045\ \ \ BYTE\ blockHash[SHA256\_BLOCK\_SIZE*2\ +\ 1];\ \textcolor{comment}{//\ hash\ du\ bloc\ courant}}
+\DoxyCodeLine{\Hypertarget{bc__defines_8h_source_l00046}00046\ \ \ \textcolor{keywordtype}{char}\ minerName[MAX\_STRING];\ \textcolor{comment}{//\ nom\ du\ mineur}}
+\DoxyCodeLine{\Hypertarget{bc__defines_8h_source_l00047}00047\ \ \ \textcolor{keywordtype}{char}\ comment[MAX\_STRING];}
+\DoxyCodeLine{\Hypertarget{bc__defines_8h_source_l00048}00048\ \ \ \ \ \textcolor{keywordtype}{long}\ nonce;}
+\DoxyCodeLine{\Hypertarget{bc__defines_8h_source_l00049}00049\ \}\ Block;}
+\DoxyCodeLine{\Hypertarget{bc__defines_8h_source_l00050}00050\ }
+\DoxyCodeLine{\Hypertarget{bc__defines_8h_source_l00051}\doxymbox{\hyperlink{structs__Blockchain}{00051}}\ \textcolor{keyword}{typedef}\ \textcolor{keyword}{struct\ }\doxymbox{\hyperlink{structs__Blockchain}{s\_Blockchain}}\ \{}
+\DoxyCodeLine{\Hypertarget{bc__defines_8h_source_l00052}00052\ \ \ \textcolor{keywordtype}{int}\ difficulty;\ \textcolor{comment}{//\ nombre\ de\ zéros\ initiaux\ du\ hash}}
+\DoxyCodeLine{\Hypertarget{bc__defines_8h_source_l00053}00053\ \ \ \textcolor{keywordtype}{int}\ nbBlocks;\ \textcolor{comment}{//\ nombre\ de\ blocs\ de\ la\ Blockchain}}
+\DoxyCodeLine{\Hypertarget{bc__defines_8h_source_l00054}00054\ \ \ \ \ \textcolor{keyword}{struct\ }\doxymbox{\hyperlink{structSlist}{Slist}}\ *\ blocklist;\ \textcolor{comment}{//\ liste\ des\ blocks}}
+\DoxyCodeLine{\Hypertarget{bc__defines_8h_source_l00055}00055\ \ \ \textcolor{keywordtype}{int}\ reward4mining;\ \textcolor{comment}{//\ actual\ reward\ for\ the\ miner}}
+\DoxyCodeLine{\Hypertarget{bc__defines_8h_source_l00056}00056\ \}\ Blockchain;}
+\DoxyCodeLine{\Hypertarget{bc__defines_8h_source_l00057}00057\ }
+\DoxyCodeLine{\Hypertarget{bc__defines_8h_source_l00058}\doxymbox{\hyperlink{structs__currency}{00058}}\ \textcolor{keyword}{typedef}\ \textcolor{keyword}{struct\ }\doxymbox{\hyperlink{structs__currency}{s\_currency}}\ \{}
+\DoxyCodeLine{\Hypertarget{bc__defines_8h_source_l00059}00059\ \ \ \ \ \textcolor{keywordtype}{char}\ currency\_name[MAX\_STRING];}
+\DoxyCodeLine{\Hypertarget{bc__defines_8h_source_l00060}00060\ \ \ \ \ \textcolor{keywordtype}{long}\ moneySupply;\ \textcolor{comment}{//\ masse\ monétaire\ en\ circulation}}
+\DoxyCodeLine{\Hypertarget{bc__defines_8h_source_l00061}00061\ \ \ \ \ Blockchain\ *\ bc;\ \textcolor{comment}{//\ la\ blockchain}}
+\DoxyCodeLine{\Hypertarget{bc__defines_8h_source_l00062}00062\ \}\ currency\_t;}
+\DoxyCodeLine{\Hypertarget{bc__defines_8h_source_l00063}00063\ }
+\DoxyCodeLine{\Hypertarget{bc__defines_8h_source_l00064}\doxymbox{\hyperlink{structtransaction}{00064}}\ \textcolor{keyword}{typedef}\ \textcolor{keyword}{struct\ }\doxymbox{\hyperlink{structtransaction}{transaction}}\ \{}
+\DoxyCodeLine{\Hypertarget{bc__defines_8h_source_l00065}00065\ \ \ \ \ BYTE\ txid[SHA256\_BLOCK\_SIZE*2\ +\ 1];\ \textcolor{comment}{//\ txid\ =\ hash(hash(tx))}}
+\DoxyCodeLine{\Hypertarget{bc__defines_8h_source_l00066}00066\ \ \ time\_t\ timestamp;\ \textcolor{comment}{//\ date\ de\ création}}
+\DoxyCodeLine{\Hypertarget{bc__defines_8h_source_l00067}00067\ \ \ \ \ \textcolor{comment}{//time\_t\ deadline;\ //\ date\ de\ péremption}}
+\DoxyCodeLine{\Hypertarget{bc__defines_8h_source_l00068}00068\ \ \ \ \ BYTE\ adSender[SHA256\_BLOCK\_SIZE*2\ +\ 1];\ \textcolor{comment}{//\ ou\ nom\ "{}user\ x"{}\ pour\ la\ partie\ 1}}
+\DoxyCodeLine{\Hypertarget{bc__defines_8h_source_l00069}00069\ \ \ \ \ BYTE\ adReceiver[SHA256\_BLOCK\_SIZE*2\ +\ 1];\ \textcolor{comment}{//\ idem}}
+\DoxyCodeLine{\Hypertarget{bc__defines_8h_source_l00070}00070\ \ \ \textcolor{keywordtype}{long}\ txAmount;\ \textcolor{comment}{//\ en\ bit\_thune}}
+\DoxyCodeLine{\Hypertarget{bc__defines_8h_source_l00071}00071\ \ \ \textcolor{keywordtype}{int}\ nbInputs;\ \textcolor{comment}{//\ partie\ 2}}
+\DoxyCodeLine{\Hypertarget{bc__defines_8h_source_l00072}00072\ \ \ \textcolor{keyword}{struct\ }\doxymbox{\hyperlink{structSlist}{Slist}}\ *\ lstInputs;\ \textcolor{comment}{//\ une\ ou\ plusieurs\ UTXO\ (parties\ 2\ et\ 3)}}
+\DoxyCodeLine{\Hypertarget{bc__defines_8h_source_l00073}00073\ \ \ \textcolor{keywordtype}{int}\ nbOutputs;\ \textcolor{comment}{//\ partie\ 2}}
+\DoxyCodeLine{\Hypertarget{bc__defines_8h_source_l00074}00074\ \ \ \textcolor{keyword}{struct\ }\doxymbox{\hyperlink{structSlist}{Slist}}\ *\ lstOutputs;\ \textcolor{comment}{//\ limité\ à\ trois\ sorties\ :\ la\ tx+reward+change\ (parties\ 2\ et\ 3)}}
+\DoxyCodeLine{\Hypertarget{bc__defines_8h_source_l00075}00075\ \ \ \textcolor{keywordtype}{char}\ comment[MAX\_STRING];}
+\DoxyCodeLine{\Hypertarget{bc__defines_8h_source_l00076}00076\ \}\ Transaction;}
+\DoxyCodeLine{\Hypertarget{bc__defines_8h_source_l00077}00077\ }
+\DoxyCodeLine{\Hypertarget{bc__defines_8h_source_l00078}\doxymbox{\hyperlink{structs__TxOutputs}{00078}}\ \textcolor{keyword}{typedef}\ \textcolor{keyword}{struct\ }\doxymbox{\hyperlink{structs__TxOutputs}{s\_TxOutputs}}\ \{\ \textcolor{comment}{//utxo\ (parties\ 2\ et\ 3)}}
+\DoxyCodeLine{\Hypertarget{bc__defines_8h_source_l00079}00079\ \ \ \ \ \textcolor{keywordtype}{int}\ outIndex;\ \textcolor{comment}{//\ numéro}}
+\DoxyCodeLine{\Hypertarget{bc__defines_8h_source_l00080}00080\ \ \ \ \ \textcolor{keywordtype}{char}\ *\ lockingScript[LOCK\_SCRIPT\_SIZE];}
+\DoxyCodeLine{\Hypertarget{bc__defines_8h_source_l00081}00081\ \ \ \ \ \ \ \ \ time\_t\ timestamp;\ \textcolor{comment}{//\ héritage\ de\ la\ tx}}
+\DoxyCodeLine{\Hypertarget{bc__defines_8h_source_l00082}00082\ \ \ \ \ \textcolor{keywordtype}{long}\ amount;\ \textcolor{comment}{//\ in\ milliPass}}
+\DoxyCodeLine{\Hypertarget{bc__defines_8h_source_l00083}00083\ \ \ \}\ TxOutputs;}
+\DoxyCodeLine{\Hypertarget{bc__defines_8h_source_l00084}00084\ }
+\DoxyCodeLine{\Hypertarget{bc__defines_8h_source_l00085}\doxymbox{\hyperlink{structutxo}{00085}}\ \textcolor{keyword}{typedef}\ \textcolor{keyword}{struct\ }\doxymbox{\hyperlink{structutxo}{utxo}}\{}
+\DoxyCodeLine{\Hypertarget{bc__defines_8h_source_l00086}00086\ \ \ \ \ BYTE\ hash[SHA256\_BLOCK\_SIZE*2\ +\ 1];\ \textcolor{comment}{//\ hash\ de\ la\ tx\ contenant\ l'UTXO}}
+\DoxyCodeLine{\Hypertarget{bc__defines_8h_source_l00087}00087\ \ \ \ \ \textcolor{keywordtype}{int}\ indexOutput;\ \textcolor{comment}{//\ numéro\ d'ordre\ dans\ la\ list\ outputs}}
+\DoxyCodeLine{\Hypertarget{bc__defines_8h_source_l00088}00088\ \ \ \ \ TxOutputs\ *\ txOut;\ \textcolor{comment}{//\ pointeur\ vers\ la\ txOut}}
+\DoxyCodeLine{\Hypertarget{bc__defines_8h_source_l00089}00089\ \}\ Utxo;}
+\DoxyCodeLine{\Hypertarget{bc__defines_8h_source_l00090}00090\ }
+\DoxyCodeLine{\Hypertarget{bc__defines_8h_source_l00091}\doxymbox{\hyperlink{structaccount}{00091}}\ \textcolor{keyword}{typedef}\ \textcolor{keyword}{struct\ }\doxymbox{\hyperlink{structaccount}{account}}\ \{}
+\DoxyCodeLine{\Hypertarget{bc__defines_8h_source_l00092}00092\ \ \ \textcolor{keywordtype}{char}\ str[MAX\_STRING];\ \textcolor{comment}{//mnémonic\ :\ plus\ facile\ à\ lire\ pour\ débuguer\ qu'une\ adresse}}
+\DoxyCodeLine{\Hypertarget{bc__defines_8h_source_l00093}00093\ \ \ \doxymbox{\hyperlink{structSlist}{Slist}}\ *\ utxoList;\ \textcolor{comment}{//\ liste\ des\ tx\ non\ dépensées\ du\ compte}}
+\DoxyCodeLine{\Hypertarget{bc__defines_8h_source_l00094}00094\ \ \ BYTE\ address[SHA256\_BLOCK\_SIZE*2\ +\ 1];\ \textcolor{comment}{//\ (parties\ 2\ et\ 3)}}
+\DoxyCodeLine{\Hypertarget{bc__defines_8h_source_l00095}00095\ \ \ \ \ BYTE\ priv\_key[SHA256\_BLOCK\_SIZE*2\ +\ 1];\ \textcolor{comment}{//\ (parties\ 2\ et\ 3)}}
+\DoxyCodeLine{\Hypertarget{bc__defines_8h_source_l00096}00096\ \ \ \ \ BYTE\ pub\_key[SHA256\_BLOCK\_SIZE*4\ +\ 1];\ \textcolor{comment}{//\ (parties\ 2\ et\ 3)}}
+\DoxyCodeLine{\Hypertarget{bc__defines_8h_source_l00097}00097\ \ \ \textcolor{keywordtype}{long}\ balance;\ \textcolor{comment}{//\ solde\ du\ compte}}
+\DoxyCodeLine{\Hypertarget{bc__defines_8h_source_l00098}00098\ \}\ Account;}
+\DoxyCodeLine{\Hypertarget{bc__defines_8h_source_l00099}00099\ }
+\DoxyCodeLine{\Hypertarget{bc__defines_8h_source_l00100}00100\ \textcolor{preprocessor}{\#endif\ }\textcolor{comment}{//\ \_\_BC\_DEFINES\_\_}}
+
+\end{DoxyCode}

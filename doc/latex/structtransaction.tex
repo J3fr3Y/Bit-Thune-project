@@ -1,0 +1,142 @@
+\doxysection{transaction Struct Reference}
+\hypertarget{structtransaction}{}\label{structtransaction}\index{transaction@{transaction}}
+\doxysubsubsection*{Data Fields}
+\begin{DoxyCompactItemize}
+\item 
+BYTE \doxymbox{\hyperlink{structtransaction_a868a79ab555935fa543944af65ae4b51}{txid}} \+[SHA256\+\_\+\+BLOCK\+\_\+\+SIZE \texorpdfstring{$\ast$}{*}2+1]\+
+\item 
+time\+\_\+t \doxymbox{\hyperlink{structtransaction_a60d3c622a00ab281ce2d9508760b5d23}{timestamp}}
+\item 
+BYTE \doxymbox{\hyperlink{structtransaction_acef3a5a0825ed07f344d452c665120c4}{ad\+Sender}} \+[SHA256\+\_\+\+BLOCK\+\_\+\+SIZE \texorpdfstring{$\ast$}{*}2+1]\+
+\item 
+BYTE \doxymbox{\hyperlink{structtransaction_a0c676802bdcbf19b1442a8326ad5bc9b}{ad\+Receiver}} \+[SHA256\+\_\+\+BLOCK\+\_\+\+SIZE \texorpdfstring{$\ast$}{*}2+1]\+
+\item 
+long \doxymbox{\hyperlink{structtransaction_af508f241312ea3d9704c9057a2f303a5}{tx\+Amount}}
+\item 
+int \doxymbox{\hyperlink{structtransaction_a55ac966e868a8f15aa6107baf204bf6b}{nb\+Inputs}}
+\item 
+struct \doxymbox{\hyperlink{structSlist}{Slist}} \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{structtransaction_aaabc6ba6a3ba6ce10fd213a18cf2817c}{lst\+Inputs}}
+\item 
+int \doxymbox{\hyperlink{structtransaction_a16f8b95639402de27c8a2522fe2bef6f}{nb\+Outputs}}
+\item 
+struct \doxymbox{\hyperlink{structSlist}{Slist}} \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{structtransaction_a5b52849264eaba7287ef095471e883a8}{lst\+Outputs}}
+\item 
+char \doxymbox{\hyperlink{structtransaction_a4137362f79a64c9e55a157c4a05fd8a6}{comment}} \+[MAX\+\_\+\+STRING]\+
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+
+
+Definition at line \doxymbox{\hyperlink{bc__defines_8h_source_l00064}{64}} of file \doxymbox{\hyperlink{bc__defines_8h_source}{bc\+\_\+defines.\+h}}.
+
+
+
+\label{doc-variable-members}
+\Hypertarget{structtransaction_doc-variable-members}
+\doxysubsection{Field Documentation}
+\Hypertarget{structtransaction_a0c676802bdcbf19b1442a8326ad5bc9b}\index{transaction@{transaction}!adReceiver@{adReceiver}}
+\index{adReceiver@{adReceiver}!transaction@{transaction}}
+\doxysubsubsection{\texorpdfstring{adReceiver}{adReceiver}}
+{\footnotesize\ttfamily \label{structtransaction_a0c676802bdcbf19b1442a8326ad5bc9b} 
+BYTE transaction::\+ad\+Receiver\+[SHA256\+\_\+\+BLOCK\+\_\+\+SIZE \texorpdfstring{$\ast$}{*}2+1]\+}
+
+
+
+Definition at line \doxymbox{\hyperlink{bc__defines_8h_source_l00069}{69}} of file \doxymbox{\hyperlink{bc__defines_8h_source}{bc\+\_\+defines.\+h}}.
+
+\Hypertarget{structtransaction_acef3a5a0825ed07f344d452c665120c4}\index{transaction@{transaction}!adSender@{adSender}}
+\index{adSender@{adSender}!transaction@{transaction}}
+\doxysubsubsection{\texorpdfstring{adSender}{adSender}}
+{\footnotesize\ttfamily \label{structtransaction_acef3a5a0825ed07f344d452c665120c4} 
+BYTE transaction::\+ad\+Sender\+[SHA256\+\_\+\+BLOCK\+\_\+\+SIZE \texorpdfstring{$\ast$}{*}2+1]\+}
+
+
+
+Definition at line \doxymbox{\hyperlink{bc__defines_8h_source_l00068}{68}} of file \doxymbox{\hyperlink{bc__defines_8h_source}{bc\+\_\+defines.\+h}}.
+
+\Hypertarget{structtransaction_a4137362f79a64c9e55a157c4a05fd8a6}\index{transaction@{transaction}!comment@{comment}}
+\index{comment@{comment}!transaction@{transaction}}
+\doxysubsubsection{\texorpdfstring{comment}{comment}}
+{\footnotesize\ttfamily \label{structtransaction_a4137362f79a64c9e55a157c4a05fd8a6} 
+char transaction::\+comment\+[MAX\+\_\+\+STRING]\+}
+
+
+
+Definition at line \doxymbox{\hyperlink{bc__defines_8h_source_l00075}{75}} of file \doxymbox{\hyperlink{bc__defines_8h_source}{bc\+\_\+defines.\+h}}.
+
+\Hypertarget{structtransaction_aaabc6ba6a3ba6ce10fd213a18cf2817c}\index{transaction@{transaction}!lstInputs@{lstInputs}}
+\index{lstInputs@{lstInputs}!transaction@{transaction}}
+\doxysubsubsection{\texorpdfstring{lstInputs}{lstInputs}}
+{\footnotesize\ttfamily \label{structtransaction_aaabc6ba6a3ba6ce10fd213a18cf2817c} 
+struct \doxymbox{\hyperlink{structSlist}{Slist}}\texorpdfstring{$\ast$}{*} transaction::\+lst\+Inputs}
+
+
+
+Definition at line \doxymbox{\hyperlink{bc__defines_8h_source_l00072}{72}} of file \doxymbox{\hyperlink{bc__defines_8h_source}{bc\+\_\+defines.\+h}}.
+
+\Hypertarget{structtransaction_a5b52849264eaba7287ef095471e883a8}\index{transaction@{transaction}!lstOutputs@{lstOutputs}}
+\index{lstOutputs@{lstOutputs}!transaction@{transaction}}
+\doxysubsubsection{\texorpdfstring{lstOutputs}{lstOutputs}}
+{\footnotesize\ttfamily \label{structtransaction_a5b52849264eaba7287ef095471e883a8} 
+struct \doxymbox{\hyperlink{structSlist}{Slist}}\texorpdfstring{$\ast$}{*} transaction::\+lst\+Outputs}
+
+
+
+Definition at line \doxymbox{\hyperlink{bc__defines_8h_source_l00074}{74}} of file \doxymbox{\hyperlink{bc__defines_8h_source}{bc\+\_\+defines.\+h}}.
+
+\Hypertarget{structtransaction_a55ac966e868a8f15aa6107baf204bf6b}\index{transaction@{transaction}!nbInputs@{nbInputs}}
+\index{nbInputs@{nbInputs}!transaction@{transaction}}
+\doxysubsubsection{\texorpdfstring{nbInputs}{nbInputs}}
+{\footnotesize\ttfamily \label{structtransaction_a55ac966e868a8f15aa6107baf204bf6b} 
+int transaction::\+nb\+Inputs}
+
+
+
+Definition at line \doxymbox{\hyperlink{bc__defines_8h_source_l00071}{71}} of file \doxymbox{\hyperlink{bc__defines_8h_source}{bc\+\_\+defines.\+h}}.
+
+\Hypertarget{structtransaction_a16f8b95639402de27c8a2522fe2bef6f}\index{transaction@{transaction}!nbOutputs@{nbOutputs}}
+\index{nbOutputs@{nbOutputs}!transaction@{transaction}}
+\doxysubsubsection{\texorpdfstring{nbOutputs}{nbOutputs}}
+{\footnotesize\ttfamily \label{structtransaction_a16f8b95639402de27c8a2522fe2bef6f} 
+int transaction::\+nb\+Outputs}
+
+
+
+Definition at line \doxymbox{\hyperlink{bc__defines_8h_source_l00073}{73}} of file \doxymbox{\hyperlink{bc__defines_8h_source}{bc\+\_\+defines.\+h}}.
+
+\Hypertarget{structtransaction_a60d3c622a00ab281ce2d9508760b5d23}\index{transaction@{transaction}!timestamp@{timestamp}}
+\index{timestamp@{timestamp}!transaction@{transaction}}
+\doxysubsubsection{\texorpdfstring{timestamp}{timestamp}}
+{\footnotesize\ttfamily \label{structtransaction_a60d3c622a00ab281ce2d9508760b5d23} 
+time\+\_\+t transaction::\+timestamp}
+
+
+
+Definition at line \doxymbox{\hyperlink{bc__defines_8h_source_l00066}{66}} of file \doxymbox{\hyperlink{bc__defines_8h_source}{bc\+\_\+defines.\+h}}.
+
+\Hypertarget{structtransaction_af508f241312ea3d9704c9057a2f303a5}\index{transaction@{transaction}!txAmount@{txAmount}}
+\index{txAmount@{txAmount}!transaction@{transaction}}
+\doxysubsubsection{\texorpdfstring{txAmount}{txAmount}}
+{\footnotesize\ttfamily \label{structtransaction_af508f241312ea3d9704c9057a2f303a5} 
+long transaction::\+tx\+Amount}
+
+
+
+Definition at line \doxymbox{\hyperlink{bc__defines_8h_source_l00070}{70}} of file \doxymbox{\hyperlink{bc__defines_8h_source}{bc\+\_\+defines.\+h}}.
+
+\Hypertarget{structtransaction_a868a79ab555935fa543944af65ae4b51}\index{transaction@{transaction}!txid@{txid}}
+\index{txid@{txid}!transaction@{transaction}}
+\doxysubsubsection{\texorpdfstring{txid}{txid}}
+{\footnotesize\ttfamily \label{structtransaction_a868a79ab555935fa543944af65ae4b51} 
+BYTE transaction::\+txid\+[SHA256\+\_\+\+BLOCK\+\_\+\+SIZE \texorpdfstring{$\ast$}{*}2+1]\+}
+
+
+
+Definition at line \doxymbox{\hyperlink{bc__defines_8h_source_l00065}{65}} of file \doxymbox{\hyperlink{bc__defines_8h_source}{bc\+\_\+defines.\+h}}.
+
+
+
+The documentation for this struct was generated from the following file:\+\begin{DoxyCompactItemize}
+\item 
+src/\+\+Sha256/\+bc\+\_\+defines.\+h\end{DoxyCompactItemize}
