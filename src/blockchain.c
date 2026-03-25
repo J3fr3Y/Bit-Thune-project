@@ -1,3 +1,5 @@
+#include "blockchain.h"
+#include <time.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <unistd.h>
@@ -24,7 +26,7 @@ typedef struct s_blockchain{
 typedef struct s_utilisateur{
     //int publicKey;
     //int privateKey;
-    char* nom;
+    char nom[7]; //absolute garbage, no idea about string handling needs fix prob
     unsigned int montant;
 } Utilisateur;
 
@@ -52,6 +54,52 @@ Fonction : free la transaction
 Sortie : rien*/
 void detruire_transaction(Transaction* tx) {
 	free(tx);
+}
+
+Block* fcreate_genesis(){
+    Block* genesis = malloc(sizeof(Block));
+    if (genesis == NULL){
+        perror("Error malloc blockhain");
+        exit(EXIT_FAILURE);
+    }
+    genesis->timestamp = time(NULL);
+    genesis->hash; // todo with sha256 func
+    genesis->prevHash; // NULL equivalent ?
+    genesis->nonce; // TODO
+    return genesis;
+}
+
+Blockchain* fcreate_blockchain(int difficulty, int initialreward, Block* genesis){
+    Blockchain* blockchain = malloc(sizeof(Blockchain));
+    if (blockchain == NULL){
+        perror("Error malloc blockchain");
+        exit(EXIT_FAILURE);
+    }
+    blockchain->difficulte = difficulty;
+    blockchain->recompenseInit = initialreward;
+    blockchain->genesis = genesis;
+    return blockchain;
+}
+
+Utilisateur* fcreate_userbase(int numberOfUsers, int baseMoney){
+    Utilisateur* userbase = malloc(sizeof(Utilisateur)*numberOfUsers);
+    if (userbase == NULL){
+        perror("Error malloc userbase");
+        exit(EXIT_FAILURE);
+    }
+    for (int i = 0; i < numberOfUsers; i++){
+        char* username;
+        sprintf(username, "%s%d", "user", i);
+        strcpy(userbase[i].nom, username);
+        userbase[i].montant = baseMoney;
+    }
+    return userbase;
+}
+
+void fview_userbase(Utilisateur* userbase, int numberOfUsers){
+    for (int i = 0; i < numberOfUsers; i++){
+        printf("User : %s, %d BT\n", userbase[i].nom, userbase[i].montant);
+    }
 }
 
 /*Entrée : une transaction

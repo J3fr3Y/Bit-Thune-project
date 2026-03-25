@@ -23,4 +23,13 @@ typedef struct s_transaction Transaction;
 
 Transaction* transaction_u1_u2(Utilisateur sender, Utilisateur receiver, long int montant);
 
+Blockchain* fcreate_blockchain(int difficulty, int initialreward, Block* genesis);
+
+Block* fcreate_genesis();
+
+Utilisateur* fcreate_userbase(int numberOfUsers, int baseMoney);
+
+void fview_userbase(Utilisateur* userbase, int numberOfUsers);
+
+
 #endif
