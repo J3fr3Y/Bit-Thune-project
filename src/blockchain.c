@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <unistd.h>
+#include <string.h>
 #include "Sha256/sha256.h"
 
 typedef struct s_block{
@@ -8,7 +9,7 @@ typedef struct s_block{
     SHA256_CTX prevHash;
     time_t timestamp;
     unsigned int nonce;
-    Block * next;
+    struct Block * next;
     //list de transactions
     //merkle root
 } Block;
