@@ -23,6 +23,7 @@ typedef struct s_blockchain{
     long int recompenseInit;
 } Blockchain;
 
+
 typedef struct s_utilisateur{
     //int publicKey;
     //int privateKey;
