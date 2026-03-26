@@ -65,7 +65,7 @@ Block* fcreate_genesis(){
     genesis->timestamp = time(NULL);
     genesis->hash; // todo with sha256 func
     genesis->prevHash; // NULL equivalent ?
-    genesis->nonce; // TODO
+    genesis->nonce = 0; // default value of nonce
     return genesis;
 }
 
