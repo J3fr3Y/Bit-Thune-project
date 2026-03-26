@@ -17,7 +17,7 @@ typedef struct s_utilisateur Utilisateur;
 
 typedef struct s_transaction Transaction;
 
-
+typedef struct s_wallet Wallet;
 /* déclaration des fonctions */
 //int mapremierefonction(int unparametre, char unautreparametre);
 

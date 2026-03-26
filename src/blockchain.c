@@ -27,8 +27,13 @@ typedef struct s_utilisateur{
     //int publicKey;
     //int privateKey;
     char nom[7]; //absolute garbage, no idea about string handling needs fix prob
-    unsigned int montant;
+    Wallet* wallet;
 } Utilisateur;
+
+typedef struct s_wallet{
+    Utilisateur* user;
+    unsigned int amount;
+} Wallet;
 
 typedef struct s_transaction{
     Utilisateur sender;
@@ -56,6 +61,35 @@ void detruire_transaction(Transaction* tx) {
 	free(tx);
 }
 
+/**
+ * Creates a wallet linked to the specified user and with a specified amount of BT
+ * @param[in] user, amount
+ * @param[out] wallet
+ */
+Wallet* fcreate_wallet(Utilisateur* user, int amount){
+    Wallet* wallet = malloc(sizeof(Wallet));
+    if (wallet == NULL){
+        perror("Error malloc wallet");
+        exit(EXIT_FAILURE);
+    }
+    wallet->user = user;
+    wallet->amount = amount;
+    return wallet;
+}
+/**
+ * Frees the wallet
+ */
+void fdestroy_wallet(Wallet* wallet){
+    free(wallet);
+}
+
+void fset_amount_wallet(Wallet* wallet, int amount){
+    wallet->amount = amount;
+}
+
+/**
+ * Allocates the genesis block, initialize it then returns it.
+ */
 Block* fcreate_genesis(){
     Block* genesis = malloc(sizeof(Block));
     if (genesis == NULL){
@@ -69,6 +103,10 @@ Block* fcreate_genesis(){
     return genesis;
 }
 
+
+/**
+ * Allocates the blockchain block, intialize it and returns it.
+ */
 Blockchain* fcreate_blockchain(int difficulty, int initialreward, Block* genesis){
     Blockchain* blockchain = malloc(sizeof(Blockchain));
     if (blockchain == NULL){
@@ -81,6 +119,9 @@ Blockchain* fcreate_blockchain(int difficulty, int initialreward, Block* genesis
     return blockchain;
 }
 
+/**
+ * Allocates an array of users, intialize it and returns it.
+ */
 Utilisateur* fcreate_userbase(int numberOfUsers, int baseMoney){
     Utilisateur* userbase = malloc(sizeof(Utilisateur)*numberOfUsers);
     if (userbase == NULL){
@@ -91,14 +132,17 @@ Utilisateur* fcreate_userbase(int numberOfUsers, int baseMoney){
         char* username;
         sprintf(username, "%s%d", "user", i);
         strcpy(userbase[i].nom, username);
-        userbase[i].montant = baseMoney;
+        userbase[i].wallet = fcreate_wallet(&userbase[i], baseMoney);
     }
     return userbase;
 }
 
+/**
+ * Prints the username and amount of the wallet of each users in the provided userbased
+ */
 void fview_userbase(Utilisateur* userbase, int numberOfUsers){
     for (int i = 0; i < numberOfUsers; i++){
-        printf("User : %s, %d BT\n", userbase[i].nom, userbase[i].montant);
+        printf("User : %s, %d BT\n", userbase[i].nom, userbase[i].wallet->amount);
     }
 }
 
