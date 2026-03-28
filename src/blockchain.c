@@ -84,8 +84,13 @@ void fdestroy_wallet(Wallet* wallet){
     free(wallet);
 }
 
+// useless? function to be discussed
 void fset_amount_wallet(Wallet* wallet, int amount){
     wallet->amount = amount;
+}
+
+void fadd_amount_wallet(Wallet* wallet, int amount){
+    wallet->amount += amount;
 }
 
 /**

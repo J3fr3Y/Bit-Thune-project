@@ -31,5 +31,6 @@ Utilisateur* fcreate_userbase(int numberOfUsers, int baseMoney);
 
 void fview_userbase(Utilisateur* userbase, int numberOfUsers);
 
+void fadd_wallet(Wallet* wallet, int amount);
 
 #endif
