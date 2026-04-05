@@ -2,7 +2,7 @@
 #define __BLOCKCHAIN__
 
 /* inclusion des dépendances */
-//#include <...>
+#include "Sha256/sha256.h"
 
 /* déclarations de constantes symboliques */
 //#define MACONSTANTE 1
@@ -23,6 +23,12 @@ typedef struct s_wallet Wallet;
 
 Transaction* transaction_u1_u2(Utilisateur sender, Utilisateur receiver, long int montant);
 
+void fDetruireTransaction(Transaction* tx);
+
+void fAfficherHash(BYTE hash[32]);
+
+BYTE* fMerkleTree(Transaction* listeTx);
+
 Blockchain* fcreate_blockchain(int difficulty, int initialreward, Block* genesis);
 
 Block* fcreate_genesis();
@@ -32,5 +38,4 @@ Utilisateur* fcreate_userbase(int numberOfUsers, int baseMoney);
 void fview_userbase(Utilisateur* userbase, int numberOfUsers);
 
 void fadd_wallet(Wallet* wallet, int amount);
-
 #endif
