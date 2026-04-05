@@ -187,6 +187,7 @@ void fAfficherHash(BYTE hash[32]) {
     for (int i = 0; i < 32; i++) {
         printf("%02x", hash[i]);
     }
+    printf("\n");
 }
 
 /*Entrée : une liste d'un type générique
@@ -202,16 +203,16 @@ static int fTailleListe(void* liste[]) {
 Fonction : crée une liste de transactions hashées
 Sortie : liste de transactions hashées*/
 static BYTE* fListTxToListBYTE(Transaction* listeTx) {
-    int t = fTailleListe(listeTx);
-    BYTE* liste[t];
+    int t = fTailleListe((void*)listeTx);
+    BYTE liste[t]; //probleme : liste locale
     BYTE h[32];
     for (int i=0; i<t; i++) {
-        liste[i] = h;
+        liste[i] = h; // probleme copie le même hash pour tout le monde + h local
     }
     for (int j=0; j<t; j++) {
-        fHashTransaction(listeTx[j], liste[j]);
+        fHashTransaction(listeTx[j], &liste[j]);
     }
-    return liste;
+    return liste; //liste locale : détruite à la fin de l'exécution de la liste TODO A FIX
 }
 
 /*Entrée : une liste de Transaction
@@ -219,25 +220,25 @@ Fonction : construit le merkle tree de la liste de Transaction
 Sortie : le merkle tree*/
 BYTE* fMerkleTree(Transaction* listeTx) {
     BYTE* liste = fListTxToListBYTE(listeTx);
-    BYTE merkle[64];
-    int t = fTailleListe(liste);
+    BYTE* merkle = malloc(sizeof(BYTE)*64);
+    int t = fTailleListe((void*)liste);
     while (t != 2) { //Tant que la liste a plus de 2 éléments
         int i=0;
         for (; i<t-1; i+=2) { //On la parcours pour concaténer des éléments 2 à 2
-            fCombiner2Hash(liste[i], liste[i+1], liste[i]); // TODO supprimer l'élément i+1 pour réduire la liste
+            fCombiner2Hash(&liste[i], &liste[i+1], &liste[i]); // TODO supprimer l'élément i+1 pour réduire la liste
             int j=i;
             while (j<t-1) {
                 liste[j] = liste[j+1];
                 j++;
             }
-            fDetruireTransaction(&liste[j+1]);
-            liste[j+1] = NULL;
+            free(&liste[j+1]);
+            liste[j+1] = NULL; //incompatible : peut-être trouver une valeur de BYTE qui servirait de null et mettre en const
         }
         if ((i+1) < t) { //Cas d'une liste impair
-            fCombiner2Hash(liste[i], liste[i], liste[i]);
+            fCombiner2Hash(&liste[i], &liste[i], &liste[i]);
         }
-        t = fTailleListe(liste);
+        t = fTailleListe((void*)liste);
     }
-    fCombiner2Hash(liste[0], liste[1], merkle);
+    fCombiner2Hash(&liste[0], &liste[1], merkle);
     return merkle;
 }
