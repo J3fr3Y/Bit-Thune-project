@@ -13,7 +13,7 @@ typedef struct s_block Block;
 
 typedef struct s_blockchain Blockchain;
 
-typedef struct s_utilisateur Utilisateur;
+typedef struct s_user User;
 
 typedef struct s_transaction Transaction;
 
@@ -21,7 +21,7 @@ typedef struct s_wallet Wallet;
 /* déclaration des fonctions */
 //int mapremierefonction(int unparametre, char unautreparametre);
 
-Transaction* transaction_u1_u2(Utilisateur sender, Utilisateur receiver, long int montant);
+Transaction* transaction_u1_u2(User sender, User receiver, long int montant);
 
 void fDetruireTransaction(Transaction* tx);
 
@@ -33,9 +33,9 @@ Blockchain* fcreate_blockchain(int difficulty, int initialreward, Block* genesis
 
 Block* fcreate_genesis();
 
-Utilisateur* fcreate_userbase(int numberOfUsers, int baseMoney);
+User* fcreate_userbase(int numberOfUsers, int baseMoney);
 
-void fview_userbase(Utilisateur* userbase, int numberOfUsers);
+void fview_userbase(User* userbase, int numberOfUsers);
 
 void fadd_wallet(Wallet* wallet, int amount);
 
@@ -43,6 +43,6 @@ void fremove_amount_wallet(Wallet* wallet, int amount);
 
 void fadd_amount_wallet(Wallet* wallet, int amount);
 
-void fPayU1toU2(Utilisateur* sender, Utilisateur* receiver, long int amount);
+void fPayU1toU2(User* sender, User* receiver, long int amount);
 
 #endif
