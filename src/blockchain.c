@@ -38,8 +38,8 @@ typedef struct s_wallet{
 } Wallet;
 
 typedef struct s_transaction{
-    Utilisateur sender;
-    Utilisateur receiver;
+    Utilisateur* sender;
+    Utilisateur* receiver;
     long int montant;
     int idKey;
 } Transaction;
@@ -47,13 +47,22 @@ typedef struct s_transaction{
 /*Entrée : un utilisateur sender, un utilisateur receiver et un montant
 Fonction : alloue de la mémoire pour créer une transaction et l'initialiser
 Retour : la transaction créée*/
-Transaction* fTransactionU1VersU2(Utilisateur sender, Utilisateur receiver, long int montant) {
+Transaction* fTransactionU1VersU2(Utilisateur* sender, Utilisateur* receiver, long int amount) {
 	Transaction* tx = malloc(sizeof(Transaction));
 	tx->sender = sender;
 	tx->receiver = receiver;
-	tx->montant = montant;
+	tx->montant = amount;
 	tx->idKey = 0; //TODO
+	fPayU1toU2(sender, receiver, amount);
 	return tx;
+}
+
+/**
+ * Remove amount from the sender and add amount to the receiver.
+ * @param[in] sender, receiver, amount */
+void fPayU1toU2(Utilisateur* sender, Utilisateur* receiver, long int amount){
+    fremove_amount_wallet(sender->wallet, amount);
+    fadd_amount_wallet(receiver->wallet, amount);
 }
 
 /*Entrée : une transaction
@@ -92,6 +101,15 @@ void fset_amount_wallet(Wallet* wallet, int amount){
 
 void fadd_amount_wallet(Wallet* wallet, int amount){
     wallet->amount += amount;
+}
+
+void fremove_amount_wallet(Wallet* wallet, int amount){
+    wallet->amount -= amount;
+}
+
+// is it really useful to check ?
+int fcheck_amount(Wallet* wallet, int amount){
+    return wallet->amount >= amount;
 }
 
 /**

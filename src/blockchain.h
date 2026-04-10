@@ -38,4 +38,11 @@ Utilisateur* fcreate_userbase(int numberOfUsers, int baseMoney);
 void fview_userbase(Utilisateur* userbase, int numberOfUsers);
 
 void fadd_wallet(Wallet* wallet, int amount);
+
+void fremove_amount_wallet(Wallet* wallet, int amount);
+
+void fadd_amount_wallet(Wallet* wallet, int amount);
+
+void fPayU1toU2(Utilisateur* sender, Utilisateur* receiver, long int amount);
+
 #endif
