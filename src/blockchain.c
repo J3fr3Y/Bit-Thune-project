@@ -8,14 +8,14 @@
 #include "Sha256/sha256.h"
 #include "Sha256/sha256_utils.h"
 
-typedef struct s_block{
+typedef struct s_block {
     char* hash;
     BYTE* prevHash;
-    BYTE* merkleRoot;
+    BYTE* merkleTree;
     time_t timestamp;
     unsigned int nonce;
     Block * next;
-    Transaction * txList;
+    ListTransaction * txList;
 } Block;
 
 typedef struct s_blockchain{
@@ -45,32 +45,70 @@ typedef struct s_wallet{
 typedef struct s_transaction{
     User* sender;
     User* receiver;
-    long int montant;
+    long int amount;
     int idKey;
     BYTE* hash;
 } Transaction;
 
-/*Entrée : un User sender, un User receiver et un montant
-Fonction : alloue de la mémoire pour créer une transaction et l'initialiser
-Retour : la transaction créée*/
-Transaction* fTransactionU1VersU2(User* sender, User* receiver, long int amount) {
+typedef struct s_listTransaction{
+    Transaction* tx;
+    int size;
+} ListTransaction;
+
+ListTransaction* fCreateListTransaction() {
+    ListTransaction* listTx = malloc(sizeof(ListTransaction));
+    listTx->size = 0;
+    listTx->tx = NULL;
+    return listTx;
+}
+
+/*Parameters : hashed transaction 1, hashed transaction 2, result of combine
+Fonction : combine the 2 hashs to stock it in the result
+Return : nothing*/
+static void fCombine2Hash(BYTE h1[32], BYTE h2[32], BYTE res[64]) {
+    BYTE combiner[64];
+    SHA256_CTX ctx;
+    memcpy(combiner, h1, 32);
+    memcpy(combiner+32, h2, 32);
+    sha256_init(&ctx);
+    sha256_update(&ctx, combiner, 64);
+    sha256_final(&ctx, res); //On met tout dans res
+}
+
+/*Parameters : transaction's list
+Fonction : free the transaction's list
+Return : nothing*/
+void fDestroyListTransaction(ListTransaction* listTx) {
+    if (listTx == NULL) {
+        return;
+    }
+    free(listTx->tx);
+    free(listTx);
+}
+
+/*Entrée : transaction list, User sender, User receiver and amount
+Fonction : allocates memory and adds the transaction to the transaction list in input
+Return : nothing */
+void fTransactionU1ToU2(ListTransaction* listTx, User* sender, User* receiver, long int amount) {
 	Transaction* tx = malloc(sizeof(Transaction));
-	if (tx != NULL){
-    	tx->sender = sender;
-    	tx->receiver = receiver;
-    	tx->montant = amount;
-    	tx->idKey = 0; //TODO
-    	fPayU1toU2(sender, receiver, amount);
-	}
-	return tx;
+	if (fGetWalletValue(sender) < amount) {
+        printf("Impossible transaction : not enough BT.\n");
+        return;
+    }
+    listTx->tx = realloc(listTx->tx, (listTx->size + 1) * sizeof(Transaction));
+    listTx->tx[listTx->size].sender = sender;
+    listTx->tx[listTx->size].receiver = receiver;
+    listTx->tx[listTx->size].amount = amount;
+    listTx->size++;
+    fPayU1toU2(sender, receiver, amount);
 }
 
 /**
  * Remove amount from the sender and add amount to the receiver.
  * @param[in] sender, receiver, amount */
 void fPayU1toU2(User* sender, User* receiver, long int amount){
-    fremove_amount_wallet(sender->wallet, amount);
-    fadd_amount_wallet(receiver->wallet, amount);
+    fRemoveAmountWallet(sender->wallet, amount);
+    fAddAmountWallet(receiver->wallet, amount);
 }
 
 /*Entrée : une transaction
@@ -85,7 +123,7 @@ void fDetruireTransaction(Transaction* tx) {
  * @param[in] user, amount
  * @param[out] wallet
  */
-Wallet* fcreate_wallet(User* user, int amount){
+Wallet* fcreateWallet(User* user, int amount){
     Wallet* wallet = malloc(sizeof(Wallet));
     if (wallet == NULL){
         perror("Error malloc wallet");
@@ -99,24 +137,24 @@ Wallet* fcreate_wallet(User* user, int amount){
 /**
  * Frees the wallet
  */
-void fdestroy_wallet(Wallet* wallet){
+void fDestroyWallet(Wallet* wallet){
     free(wallet);
 }
 
 // useless? function to be discussed
-void fset_amount_wallet(Wallet* wallet, int amount){
+void fSetAmountWallet(Wallet* wallet, int amount){
     wallet->amount = amount;
 }
 
-void fadd_amount_wallet(Wallet* wallet, int amount){
+void fAddAmountWallet(Wallet* wallet, int amount){
     wallet->amount += amount;
 }
 
-void fremove_amount_wallet(Wallet* wallet, int amount){
+void fRemoveAmountWallet(Wallet* wallet, int amount){
     wallet->amount -= amount;
 }
 
-int fget_wallet_value(User* user){
+int fGetWalletValue(User* user){
     if (user == NULL){
         perror("Error user null");
         exit(EXIT_FAILURE);
@@ -124,15 +162,10 @@ int fget_wallet_value(User* user){
     return user->wallet->amount;
 }
 
-// is it really useful to check ?
-int fcheck_amount(Wallet* wallet, int amount){
-    return wallet->amount >= amount;
-}
-
 /**
  * Allocates the genesis block, initialize it then returns it.
  */
-Block* fcreate_genesis(){
+Block* fCreateGenesis() {
     Block* genesis = malloc(sizeof(Block));
     if (genesis == NULL){
         perror("Error malloc blockchain");
@@ -148,7 +181,7 @@ Block* fcreate_genesis(){
 /**
  * Allocates the blockchain block, intialize it and returns it.
  */
-Blockchain* fcreate_blockchain(int difficulty, int initialreward, Block* genesis){
+Blockchain* fCreateBlockchain(int difficulty, int initialreward, Block* genesis){
     Blockchain* blockchain = malloc(sizeof(Blockchain));
     if (blockchain == NULL){
         perror("Error malloc blockchain");
@@ -163,7 +196,7 @@ Blockchain* fcreate_blockchain(int difficulty, int initialreward, Block* genesis
 /**
  * Allocates an array of users, intialize it and returns it.
  */
-Userbase* fcreate_userbase(int numberOfUsers, int baseMoney){
+Userbase* fCreateUserbase(int numberOfUsers, int baseMoney){
     Userbase* userbase = malloc(sizeof(Userbase));
     User* users = malloc(sizeof(User)*numberOfUsers);
     userbase->users = users;
@@ -176,63 +209,146 @@ Userbase* fcreate_userbase(int numberOfUsers, int baseMoney){
         char* username = malloc(sizeof(char)*7);
         sprintf(username, "%s%d", "user", i);
         strcpy(userbase->users[i].nom, username);
-        userbase->users[i].wallet = fcreate_wallet(&userbase->users[i], baseMoney);
+        userbase->users[i].wallet = fcreateWallet(&userbase->users[i], baseMoney);
     }
     return userbase;
 }
 
-User* fget_user(Userbase* userbase, int userId){
-    // if (userId < (userbase->numberOfUsers)-1 && userId < 0){
-    //     perror("Error userId");
-    //     exit(EXIT_FAILURE);
-    // }
-    printf("tamer\n");
+User* fGetUser(Userbase* userbase, int userId){
+    if (userId < (userbase->numberOfUsers)-1 && userId < 0){
+        perror("Error userId");
+        exit(EXIT_FAILURE);
+    }
     return &userbase->users[userId];
 }
 
-char* fget_username(User* user){
+char* fGetUsername(User* user){
     return user->nom;
 }
 
 /**
  * Prints the username and amount of the wallet of each users in the provided userbased
  */
-void fview_userbase(Userbase* userbase){
+void fViewUserbase(Userbase* userbase){
     for (int i = 0; i < userbase->numberOfUsers; i++){
         printf("User : %s, %d BT\n", userbase->users[i].nom, userbase->users[i].wallet->amount);
     }
 }
 
-/*Entrée : une transaction
-Fonction : convertie la transaction en char* et la hash
-Sortie : le hash de la transaction
-En plus : affiche le hash pour bien comprendre*/
+/*Parameters : a BYTE list
+Fonction : calcul the size of the list
+Return : size of the list*/
+static int fSizeListeBYTE(BYTE* liste) {
+    int i = 0;
+    while(liste[i] != 0) {
+        i++;
+    }
+    return i;
+}
+/*Parameters : a transaction, the hash for the transaction
+Fonction : transform the transaction into char* then hash it
+Return : nothing*/
 static void fHashTransaction(Transaction transaction, BYTE hash[32]) {
     SHA256_CTX ctx;
     char strTx[256];
-
-    snprintf(strTx, sizeof(strTx), "%s envoie %ld BitThunes a %s", transaction.sender->nom, transaction.montant, transaction.receiver->nom);
+    snprintf(strTx, sizeof(strTx), "%s send %ld BT to %s", transaction.sender->nom, transaction.amount, transaction.receiver->nom);
     sha256_init(&ctx);
     sha256_update(&ctx, (BYTE*)strTx, strlen(strTx));
     sha256_final(&ctx, hash);
 }
 
-/*Entrée : transaction 1 hashée, transaction 2 hashée, là où on stocke le résultat
-Fonction : combine les 2 hashs pour le stocker dans le résultat
-Sortie : rien mais le résultat de la combinaison est stockée*/
-static void fCombiner2Hash(BYTE h1[32], BYTE h2[32], BYTE res[64]) {
-    BYTE combiner[64];
-    SHA256_CTX ctx;
-    memcpy(combiner, h1, 32);
-    memcpy(combiner+32, h2, 32);
-    sha256_init(&ctx);
-    sha256_update(&ctx, combiner, 64);
-    sha256_final(&ctx, res); //On met tout dans res
+/*Parameters : a list of transactions
+Fonction : create a list of hashed transactions
+Return : list of hashed transactions*/
+static BYTE* fListTxToListBYTE(ListTransaction* listTx) {
+    BYTE* liste = malloc(listTx->size * 32 * sizeof(BYTE));
+    for(int i = 0; i < listTx->size; i++) {
+        fHashTransaction(listTx->tx[i], &liste[i * 32]);
+    }
+    return liste;
 }
 
-/*Entrée : un hash
-Fonction : affiche le hash dans la console
-Sortie : rien*/
+/*Parameters : a list of transactions
+Fonction : build the merkle tree of the list
+Sortie : the merkle tree*/
+BYTE* fMerkleTree(ListTransaction* listeTx) {
+    BYTE* liste = fListTxToListBYTE(listeTx);
+    int t = fSizeListeBYTE(liste);
+    while(t > 1) {
+        int newT = (t+1)/2;
+        BYTE* newListe = malloc(newT*32);
+        for(int i = 0; i < t; i += 2) {
+            BYTE* h1 = &liste[i*32];
+            BYTE* h2;
+            if (i+1 < t) {
+                h2 = &liste[(i+1)*32];
+            } else {
+                h2 = h1;
+            }
+            fCombine2Hash(h1, h2, &newListe[(i/2)*32]);
+        }
+        free(liste);
+        liste = newListe;
+        t = newT;
+    }
+    return liste;
+}
+
+BYTE* fHashBlock(Block* block) {
+    SHA256_CTX ctx;
+    char strBlock[256];
+    snprintf(strBlock, sizeof(strBlock), "%s%d%s%s%s", block->next, block->nonce, block->prevHash, block->timestamp, block->merkleTree);
+    sha256_init(&ctx);
+    sha256_update(&ctx, (BYTE*)strBlock, strlen(strBlock));
+    sha256_final(&ctx, block->hash);
+    return block->hash;
+}
+
+int fVerifyBlockChain(Blockchain* bc) {
+    if (bc->size == 0) {
+        return 0;
+    }
+    BYTE hNull;
+    if (bc->genesis->prevHash == hNull) { //If the genesis has a previous
+        return 1;
+    }
+    Block* cur = bc->genesis->next;
+    Block* prev = bc->genesis;
+    int size = 1; //1 for the genesis
+    while (cur != NULL) { //Verifying of the right build of the blockchain
+        if (cur->prevHash != prev->hash) { //If the prevHash isn't the hash oh the prev
+            return 1;
+        }
+        for (int i=0; i<bc->difficulty; i++) {
+            if (cur->hash[i] != 0) { //If the difficulty does not match with the hash
+                return 1;
+            }
+        }
+        if (cur->timestamp < prev->timestamp) { //If the current block is younger than the previous
+            return 1;
+        }
+        if (cur->hash != fHashBlock(cur)) { //If the block has his right hash
+            return 1;
+        }
+        if (fMerkleTree(cur->txList) != cur->merkleTree) { //If the just built merkle tree is different
+            return 1;
+        }
+        prev = cur;
+        cur = cur->next;
+        size++;
+    }
+    if (size != bc->size) { //If the size of the blockchain is wrong
+        return 1;
+    }
+    printf("That blockchain is perfect !\n");
+    return 0;
+}
+
+
+
+/*Parameters : an hash
+Fonction : show the hash in the terminal
+Return : nothing*/
 void fPrintHash(BYTE hash[32]) {
     for (int i = 0; i < 32; i++) {
         printf("%02x", hash[i]);
@@ -240,14 +356,7 @@ void fPrintHash(BYTE hash[32]) {
     printf("\n");
 }
 
-/*Entrée : une liste d'un type générique
-Fonction : calcule la taille d'une liste
-Sortie : taille de la liste*/
-static int fListSize(void* liste[]) {
-    int i=0;
-    for (; liste[i] != NULL; i++) {}
-    return i+1;
-}
+
 
 /** Fonction pour choisir un mineur.
  * Le mineur est tiré au hasard parmi la liste des Users.
@@ -298,7 +407,7 @@ void fCalculateHashcode(const Block * bloc, char hashRes[SHA256_BLOCK_SIZE * 2 +
 
     snprintf(donneesBloc,sizeof(donneesBloc),"%s|%s|%ld|%u",
     bloc->prevHash,
-    bloc->merkleRoot,
+    bloc->merkleTree,
     (long) bloc->timestamp,
     bloc->nonce);
 
