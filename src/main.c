@@ -8,6 +8,9 @@ const int defaultAmount = 50;
 const int numberOfUsers = 50;
 
 int main(void){
+    Block* genesis;
+    Blockchain* blockchain;
+    Userbase* userbase = NULL;
     printf("==== Main intéractif ====\n");
     while (1){
         printf("1. Création de la blockchain, la genesis ainsi que les utilisateurs\n");
@@ -17,10 +20,38 @@ int main(void){
         char* input = malloc(sizeof(char)*5); // poor string handling unsure abt that
         scanf("%c", input);
         if (*input == '1'){
-            Block* genesis = fcreate_genesis();
-            Blockchain* blockchain = fcreate_blockchain(diffculty, initialReward, genesis);
-            Utilisateur* userbase = fcreate_userbase(numberOfUsers, defaultAmount);
-            fview_userbase(userbase, numberOfUsers);
+            genesis = fcreate_genesis();
+            blockchain = fcreate_blockchain(diffculty, initialReward, genesis);
+            userbase = fcreate_userbase(numberOfUsers, defaultAmount);
+            fview_userbase(userbase);
+        } if (*input == '2'){
+            int sender = -1;
+            int receiver = -1;
+            int amount;
+
+            if (userbase == NULL){
+                printf("Blockchain non initialisée, lancement des fonction de création.");
+                genesis = fcreate_genesis();
+                blockchain = fcreate_blockchain(diffculty, initialReward, genesis);
+                userbase = fcreate_userbase(numberOfUsers, defaultAmount);
+            }
+
+            printf("Création d'une transaction.\n");
+            printf("Qui sera l'émetteur de la transaction ? (ex: 50 pour user50)\n");
+            scanf("%d", &sender);
+            printf("Qui sera le receveur de la transaction ? (ex: 50 pour user50)\n");
+            scanf("%d", &receiver);
+            printf("Quelle sera la somme de la transaction ? (ex: 50 pour 50 BT)\n");
+            scanf("%d", &amount);
+            printf("%d to %d for %d\n", sender, receiver, amount);
+
+            User* u1 = fget_user(userbase, sender);
+            User* u2 = fget_user(userbase, receiver);
+
+            fTransactionU1VersU2(u1, u2, amount);
+
+            printf("%s - Solde actuel : %d\n", fget_username(u1), fget_wallet_value(u1));
+            printf("%s - Solde actuel : %d\n", fget_username(u2), fget_wallet_value(u2));
         }
     }
 

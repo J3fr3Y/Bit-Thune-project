@@ -4,17 +4,18 @@
 #include <stdlib.h>
 #include <unistd.h>
 #include <string.h>
+#include <stdbool.h>
 #include "Sha256/sha256.h"
+#include "Sha256/sha256_utils.h"
 
 typedef struct s_block{
-    SHA256_CTX hash;
-    SHA256_CTX prevHash;
+    char* hash;
+    BYTE* prevHash;
+    BYTE* merkleRoot;
     time_t timestamp;
     unsigned int nonce;
     Block * next;
     Transaction * txList;
-    //list de transactions
-    //merkle root
 } Block;
 
 typedef struct s_blockchain{
@@ -24,13 +25,17 @@ typedef struct s_blockchain{
     long int initialReward;
 } Blockchain;
 
-
 typedef struct s_user{
     //int publicKey;
     //int privateKey;
     char nom[7]; //absolute garbage, no idea about string handling needs fix prob
     Wallet* wallet;
 } User;
+
+typedef struct s_userbase {
+    User* users;
+    int numberOfUsers;
+} Userbase;
 
 typedef struct s_wallet{
     User* user;
@@ -42,6 +47,7 @@ typedef struct s_transaction{
     User* receiver;
     long int montant;
     int idKey;
+    BYTE* hash;
 } Transaction;
 
 /*Entrée : un User sender, un User receiver et un montant
@@ -49,11 +55,13 @@ Fonction : alloue de la mémoire pour créer une transaction et l'initialiser
 Retour : la transaction créée*/
 Transaction* fTransactionU1VersU2(User* sender, User* receiver, long int amount) {
 	Transaction* tx = malloc(sizeof(Transaction));
-	tx->sender = sender;
-	tx->receiver = receiver;
-	tx->montant = amount;
-	tx->idKey = 0; //TODO
-	fPayU1toU2(sender, receiver, amount);
+	if (tx != NULL){
+    	tx->sender = sender;
+    	tx->receiver = receiver;
+    	tx->montant = amount;
+    	tx->idKey = 0; //TODO
+    	fPayU1toU2(sender, receiver, amount);
+	}
 	return tx;
 }
 
@@ -108,6 +116,14 @@ void fremove_amount_wallet(Wallet* wallet, int amount){
     wallet->amount -= amount;
 }
 
+int fget_wallet_value(User* user){
+    if (user == NULL){
+        perror("Error user null");
+        exit(EXIT_FAILURE);
+    }
+    return user->wallet->amount;
+}
+
 // is it really useful to check ?
 int fcheck_amount(Wallet* wallet, int amount){
     return wallet->amount >= amount;
@@ -119,7 +135,7 @@ int fcheck_amount(Wallet* wallet, int amount){
 Block* fcreate_genesis(){
     Block* genesis = malloc(sizeof(Block));
     if (genesis == NULL){
-        perror("Error malloc blockhain");
+        perror("Error malloc blockchain");
         exit(EXIT_FAILURE);
     }
     genesis->timestamp = time(NULL);
@@ -128,7 +144,6 @@ Block* fcreate_genesis(){
     genesis->nonce = 0; // default value of nonce
     return genesis;
 }
-
 
 /**
  * Allocates the blockchain block, intialize it and returns it.
@@ -148,27 +163,43 @@ Blockchain* fcreate_blockchain(int difficulty, int initialreward, Block* genesis
 /**
  * Allocates an array of users, intialize it and returns it.
  */
-User* fcreate_userbase(int numberOfUsers, int baseMoney){
-    User* userbase = malloc(sizeof(User)*numberOfUsers);
+Userbase* fcreate_userbase(int numberOfUsers, int baseMoney){
+    Userbase* userbase = malloc(sizeof(Userbase));
+    User* users = malloc(sizeof(User)*numberOfUsers);
+    userbase->users = users;
+    userbase->numberOfUsers = numberOfUsers;
     if (userbase == NULL){
         perror("Error malloc userbase");
         exit(EXIT_FAILURE);
     }
     for (int i = 0; i < numberOfUsers; i++){
-        char* username;
+        char* username = malloc(sizeof(char)*7);
         sprintf(username, "%s%d", "user", i);
-        strcpy(userbase[i].nom, username);
-        userbase[i].wallet = fcreate_wallet(&userbase[i], baseMoney);
+        strcpy(userbase->users[i].nom, username);
+        userbase->users[i].wallet = fcreate_wallet(&userbase->users[i], baseMoney);
     }
     return userbase;
+}
+
+User* fget_user(Userbase* userbase, int userId){
+    // if (userId < (userbase->numberOfUsers)-1 && userId < 0){
+    //     perror("Error userId");
+    //     exit(EXIT_FAILURE);
+    // }
+    printf("tamer\n");
+    return &userbase->users[userId];
+}
+
+char* fget_username(User* user){
+    return user->nom;
 }
 
 /**
  * Prints the username and amount of the wallet of each users in the provided userbased
  */
-void fview_userbase(User* userbase, int numberOfUsers){
-    for (int i = 0; i < numberOfUsers; i++){
-        printf("User : %s, %d BT\n", userbase[i].nom, userbase[i].wallet->amount);
+void fview_userbase(Userbase* userbase){
+    for (int i = 0; i < userbase->numberOfUsers; i++){
+        printf("User : %s, %d BT\n", userbase->users[i].nom, userbase->users[i].wallet->amount);
     }
 }
 
@@ -202,7 +233,7 @@ static void fCombiner2Hash(BYTE h1[32], BYTE h2[32], BYTE res[64]) {
 /*Entrée : un hash
 Fonction : affiche le hash dans la console
 Sortie : rien*/
-void fAfficherHash(BYTE hash[32]) {
+void fPrintHash(BYTE hash[32]) {
     for (int i = 0; i < 32; i++) {
         printf("%02x", hash[i]);
     }
@@ -218,46 +249,109 @@ static int fListSize(void* liste[]) {
     return i+1;
 }
 
-/*Entrée : une liste de transaction
-Fonction : crée une liste de transactions hashées
-Sortie : liste de transactions hashées*/
-static BYTE* fTxListToBYTEList(Transaction* txList) {
-    int t = fListSize((void*)txList);
-    BYTE liste[t]; //probleme : liste locale
-    BYTE h[32];
-    for (int i=0; i<t; i++) {
-        liste[i] = h; // probleme copie le même hash pour tout le monde + h local
+/** Fonction pour choisir un mineur.
+ * Le mineur est tiré au hasard parmi la liste des Users.
+ * \param Users Liste des Users
+ * \param nbUsers Nombre d'Users
+ * \return Le mineur choisi ou NULL si il y a une erreur
+*/
+User* fPickMiner(User* users[], int nbUsers){
+    if (users == NULL || nbUsers <= 0) {
+        return NULL;
     }
-    for (int j=0; j<t; j++) {
-        fHashTransaction(txList[j], &liste[j]);
-    }
-    return liste; //liste locale : détruite à la fin de l'exécution de la liste TODO A FIX
+    int indexMineur = rand() % nbUsers;
+    User * miner = users[indexMineur];
+    return miner;
 }
 
-/*Entrée : une liste de Transaction
-Fonction : construit le merkle tree de la liste de Transaction
-Sortie : le merkle tree*/
-BYTE* fMerkleTree(Transaction* txList) {
-    BYTE* liste = fTxListToBYTEList(txList);
-    BYTE* merkle = malloc(sizeof(BYTE)*64);
-    int t = fListSize((void*)liste);
-    while (t != 2) { //Tant que la liste a plus de 2 éléments
-        int i=0;
-        for (; i<t-1; i+=2) { //On la parcours pour concaténer des éléments 2 à 2
-            fCombiner2Hash(&liste[i], &liste[i+1], &liste[i]); // TODO supprimer l'élément i+1 pour réduire la liste
-            int j=i;
-            while (j<t-1) {
-                liste[j] = liste[j+1];
-                j++;
-            }
-            free(&liste[j+1]);
-            liste[j+1] = NULL; //incompatible : peut-être trouver une valeur de BYTE qui servirait de null et mettre en const
-        }
-        if ((i+1) < t) { //Cas d'une liste impair
-            fCombiner2Hash(&liste[i], &liste[i], &liste[i]);
-        }
-        t = fListSize((void*)liste);
+
+/** Fonction qui verifie le critère "difficulté" du bloc
+ * \param bloc Bloc de la blockchain
+ * \param blockchain Diffuculté de la blockchain
+ * \return Indique si le bloc respecte bien le critère de "difficulté"
+ */
+
+ bool fVerifyDifficulty(const Block * block, const Blockchain *blockchain){
+    if (block == NULL || blockchain == NULL) {
+        return false;
     }
-    fCombiner2Hash(&liste[0], &liste[1], merkle);
-    return merkle;
+    //on verifie si le hash du bloc commence par '0' * difficultes
+    for (int i = 0; i < blockchain->difficulty; i++) {
+        if (block->hash[i] != '0') {
+            return false;
+        }
+    }
+    return true;
+ }
+
+ /** Fonction pour calculer le hashcode du block
+  * \param bloc Bloc dont on veut calculer son hashcode
+  * \param hashRes hashcode resultant
+ */
+void fCalculateHashcode(const Block * bloc, char hashRes[SHA256_BLOCK_SIZE * 2 + 1]){
+    //buffer pour stocker les donnees du bloc
+    char donneesBloc[1024];
+
+    if (bloc == NULL || hashRes == NULL) {
+        return;
+    }
+
+    snprintf(donneesBloc,sizeof(donneesBloc),"%s|%s|%ld|%u",
+    bloc->prevHash,
+    bloc->merkleRoot,
+    (long) bloc->timestamp,
+    bloc->nonce);
+
+    sha256ofString((BYTE *) donneesBloc, hashRes);
+}
+
+
+/** Fonction qui fait le minage d'un bloc
+ * \param bloc Bloc de la Blockchain a miner
+ * \return Indique si le minage du bloc a été réalisé
+*/
+
+bool fMinerBloc(Block * bloc, const Blockchain * blockchain){
+    if(bloc == NULL || blockchain == NULL){
+        return false;
+    }
+
+    //on initialise la nonce du bloc a 0
+    bloc->nonce = 0;
+
+    if (bloc->timestamp == 0) {
+        bloc->timestamp = time(NULL);
+    }
+
+    //premier calcul de la nonce
+    fCalculateHashcode(bloc,bloc->hash);
+
+    while(!fVerifyDifficulty(bloc,blockchain)){
+        bloc->nonce++;
+        //on recalcule le hash du bloc
+        fCalculateHashcode(bloc,bloc->hash);
+    }
+    return true;
+}
+/** Fonction qui choisit un User au hasard parmis les Users
+ * et puis il fait le minage de ce bloc
+ * \param bloc bloc à miner
+ * \param Users tableau Users
+ * \param nbUsers nb Users
+ * \param blockchain blockchain
+ * \return Le mineur choisi, ou NULL en cas d'erreu
+ */
+
+User * fMinageComplet(Block * bloc, User * Users[], int nbUsers, Blockchain * blockchain){
+    User* mineur = fPickMiner(Users,nbUsers);
+
+    if (mineur == NULL) {
+        return NULL;
+    }
+
+    if (!fMinerBloc(bloc,blockchain)) {
+        return NULL;
+    }
+
+    return mineur;
 }
