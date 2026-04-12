@@ -333,6 +333,23 @@ bool fHelicopterMoney(Blockchain* blockchain,User * coinbase, Userbase * userbas
 
 }
 
+/** 
+ * Fonction to calculate the moneraty mass
+ * \param userbase
+ * \returns Monetary mass
+ */
+long int fMoneyMass(Userbase *userbase){
+    if(userbase == NULL){
+        return 0;
+    }
+
+    long int total = 0;
+    for(int i = 0; i < userbase->numberOfUsers; i++){
+        total += userbase->users[i].wallet->amount;
+    }
+
+    return total;
+}
 /** Function that initializes and empty transaction
  */
 Transaction* fCreateTransaction(){
