@@ -226,6 +226,39 @@ Block* fCreateBlock(){
     block->txList = NULL;
     return block;
 }
+/** Adds a transaction to the list of transactions
+ * \param listTx
+ * \param sender
+ * \param receiver
+ * \param amount
+ * 
+ */
+void fAddTransactionToList(ListTransaction *listTx, User * sender, User * receiver, long int amount){
+    if(listTx == NULL || sender == NULL || receiver == NULL){
+        return;
+    }
+
+    Transaction * newTx = realloc(listTx->tx, (listTx->size + 1) * sizeof(Transaction));
+    if(newTx == NULL){
+        perror("Error realloc listTx");
+        exit(EXIT_FAILURE);
+    }
+
+    listTx->tx = newTx;
+
+    listTx->tx[listTx->size].sender = sender;
+    listTx->tx[listTx->size].receiver = receiver;
+    listTx->tx[listTx->size].amount = amount;
+    listTx->tx[listTx->size].idKey = 0;
+    listTx->tx[listTx->size].timestamp = time(NULL);
+    listTx->tx[listTx->size].hash[0] = '\0';
+
+    fCalculateHashTransaction(&listTx->tx[listTx->size]);
+
+    listTx->size++;
+
+
+}
 
 /** Transaction from coinbase to each user
  * \param blockchain
@@ -250,7 +283,18 @@ bool fHelicopterMoney(Blockchain* blockchain,User * coinbase, Userbase * userbas
         User * miner = fPickMiner(users,userbase->numberOfUsers);
         Block *latestBlock = fGetLatestBlock(blockchain);
         Block *newBlock = fCreateBlock();
-        //not done yet
+        BYTE * merkleBin = NULL;
+        
+        if(miner == NULL || latestBlock == NULL){
+            return false;
+        }
+
+        newBlock->txList= fCreateListTransaction();
+        newBlock->timestamp = time(NULL);
+        newBlock->nonce = 0;
+        newBlock->next = NULL;
+        strcpy(newBlock->prevHash,latestBlock->hash);
+        
 
     }
     
