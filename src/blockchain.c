@@ -191,7 +191,8 @@ void fAddAmountWallet(Wallet* wallet, int amount){
     wallet->amount += amount;
 }
 
-/** Function that returns the last block added to the blockchain
+/** 
+ * Function that returns the last block added to the blockchain
  * \param blockchain
  * \return Latest block of the blockchain
  */
@@ -260,7 +261,8 @@ void fAddTransactionToList(ListTransaction *listTx, User * sender, User * receiv
 
 }
 
-/** Transaction from coinbase to each user
+/** 
+ * Transaction from coinbase to each user
  * \param blockchain
  * \param coinbase
  * \param users list of users
@@ -268,7 +270,7 @@ void fAddTransactionToList(ListTransaction *listTx, User * sender, User * receiv
  * \return Boolean to check if Helicopter money worked as expected
 */
 
-bool fHelicopterMoney(Blockchain* blockchain,User * coinbase, Userbase * userbase,unsigned int amount){
+bool fHelicopterMoney(Blockchain* blockchain,User * coinbase, Userbase * userbase,long int amount){
     if(blockchain == NULL || coinbase == NULL || userbase == NULL){
         return false;
     }
@@ -294,23 +296,41 @@ bool fHelicopterMoney(Blockchain* blockchain,User * coinbase, Userbase * userbas
         newBlock->nonce = 0;
         newBlock->next = NULL;
         strcpy(newBlock->prevHash,latestBlock->hash);
+
+        //coinbase gives money to receiver
+        fAddTransactionToList(newBlock->txList,coinbase,receiver,amount);
         
+        merkleBin = fMerkleTree(newBlock->txList);
+        if(merkleBin == NULL){
+            return false;
+        }
+
+        fBinaryHashtoHex(merkleBin,newBlock->merkleTree);
+        free(merkleBin);
+
+        //Mine the new bloc
+        if(!fMinerBloc(newBlock,blockchain)){
+            return false;
+        }
+
+        //add new block to the blockchain
+        latestBlock->next = newBlock;
+        blockchain->size++;
+
+        //update of wallets
+        //every users receives the inital money
+        fAddAmountWallet(receiver->wallet,amount);
+        //reward for the miner
+        fAddAmountWallet(miner->wallet,blockchain->initialReward);
+        printf("Helicopter money : %s reçoit %d BT | miner = %s | reward = %ld BT\n",
+               receiver->nom,
+               amount,
+               miner->nom,
+               blockchain->initialReward);
 
     }
-    
-    //User * users[userbase->numb ];
-    /*for (int i = 1; i < userbase->numberOfUsers; i++){
-        Block* newBlock = fCreateBlock();
-        ListTransaction* txList = fCreateListTransaction();
-        fTransactionU1ToU2(txList, &userbase->users[0], &userbase->users[i], amount);
-        newBlock->txList = txList;
-        txList->tx->hash = fHashBlock(newBlock);
-        Block* latestBlock = fGetLatestBlock(blockchain);
-        latestBlock->next = newBlock;
-        newBlock->prevHash = latestBlock->hash;
-        newBlock->merkleTree = fMerkleTree(txList);
-        fMinerBloc(newBlock, blockchain);
-    }*/
+    return true;
+
 }
 
 /** Function that initializes and empty transaction
@@ -331,7 +351,8 @@ Transaction* fCreateTransaction(){
     return transaction;
 }
 
-/** Calculate de hash code of a transaction
+/** 
+ * Calculate de hash code of a transaction
  * \param transaction 
  * \return Hashcode of the given transaction
  */
