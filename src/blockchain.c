@@ -285,18 +285,25 @@ Blockchain* fCreateBlockchain(int difficulty, int initialreward, Block* genesis)
  * Allocates an array of users, intialize it and returns it.
  */
 Userbase* fCreateUserbase(int numberOfUsers, int baseMoney){
+    if(numberOfUsers <= 0){
+        fprintf(stderr,"Number of users must be greater than 0\n");
+        exit(EXIT_FAILURE);
+    }
     Userbase* userbase = malloc(sizeof(Userbase));
-    User* users = malloc(sizeof(User)*numberOfUsers);
-    userbase->users = users;
-    userbase->numberOfUsers = numberOfUsers;
     if (userbase == NULL){
         perror("Error malloc userbase");
         exit(EXIT_FAILURE);
     }
+    User* users = malloc(sizeof(User)*numberOfUsers);
+    if (users == NULL){
+        perror("Error malloc users");
+        exit(EXIT_FAILURE);
+    }
+    userbase->users = users;
+    userbase->numberOfUsers = numberOfUsers;
+    
     for (int i = 0; i < numberOfUsers; i++){
-        char* username = malloc(sizeof(char)*7);
-        sprintf(username, "%s%d", "user", i);
-        strcpy(userbase->users[i].nom, username);
+        snprintf(users[i].nom,USER_NAME_SIZE,"user%d",i);
         userbase->users[i].wallet = fcreateWallet(&userbase->users[i], baseMoney);
     }
     return userbase;
