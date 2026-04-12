@@ -7,11 +7,13 @@
 #include <stdbool.h>
 #include "Sha256/sha256.h"
 #include "Sha256/sha256_utils.h"
+#define HASH_HEX_SIZE (SHA256_BLOCK_SIZE * 2 + 1)
+typedef struct s_block Block;
 
 typedef struct s_block {
-    BYTE* hash;
-    BYTE* prevHash;
-    BYTE* merkleTree;
+    char hash[HASH_HEX_SIZE];
+    char prevHash[HASH_HEX_SIZE];
+    char merkleTree[HASH_HEX_SIZE];
     time_t timestamp;
     unsigned int nonce;
     Block * next;
