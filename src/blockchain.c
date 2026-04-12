@@ -9,7 +9,7 @@
 #include "Sha256/sha256_utils.h"
 
 typedef struct s_block {
-    char* hash;
+    BYTE* hash;
     BYTE* prevHash;
     BYTE* merkleTree;
     time_t timestamp;
@@ -19,7 +19,7 @@ typedef struct s_block {
 } Block;
 
 typedef struct s_blockchain{
-    Block * genesis;
+    Block* genesis;
     size_t size;
     unsigned int difficulty;
     long int initialReward;
@@ -47,7 +47,7 @@ typedef struct s_transaction{
     User* receiver;
     long int amount;
     int idKey;
-    BYTE* hash;
+    //BYTE* hash;
 } Transaction;
 
 typedef struct s_listTransaction{
@@ -150,6 +150,48 @@ void fAddAmountWallet(Wallet* wallet, int amount){
     wallet->amount += amount;
 }
 
+Block* fGetLatestBlock(Blockchain blockchain){
+    Block* block = blockchain.genesis;
+    while (block->next != NULL){
+        block = block->next;
+    }
+    return block;
+}
+
+Block* fCreateBlock(){
+    Block* block = malloc(sizeof(Block));
+    if (block == NULL){
+        perror("Error block null");
+        exit(EXIT_FAILURE);
+    }
+    return block;
+}
+
+void fHelicopterMoney(Blockchain blockchain, Userbase* userbase, int amount){
+    //INCOMPLETE
+    for (int i = 1; i < userbase->numberOfUsers; i++){
+        Block* newBlock = fCreateBlock();
+        ListTransaction* txList = fCreateListTransaction();
+        fTransactionU1ToU2(txList, &userbase->users[0], &userbase->users[i], amount);
+        newBlock->txList = txList;
+        txList->tx->hash = fHashBlock(newBlock);
+        Block* latestBlock = fGetLatestBlock(blockchain);
+        latestBlock->next = newBlock;
+        newBlock->prevHash = latestBlock->hash;
+        newBlock->merkleTree = fMerkleTree(txList);
+        fMinerBloc(newBlock, blockchain);
+    }
+}
+
+Transaction* fCreateTransaction(){
+    Transaction* transaction = malloc(sizeof(Transaction));
+    if (transaction == NULL){
+        perror("Error transaction null");
+        exit(EXIT_FAILURE);
+    }
+    return transaction;
+}
+
 void fRemoveAmountWallet(Wallet* wallet, int amount){
     wallet->amount -= amount;
 }
@@ -165,16 +207,23 @@ int fGetWalletValue(User* user){
 /**
  * Allocates the genesis block, initialize it then returns it.
  */
-Block* fCreateGenesis() {
+Block* fCreateGenesis(Userbase* userbase, int amountPerUser) {
     Block* genesis = malloc(sizeof(Block));
     if (genesis == NULL){
         perror("Error malloc blockchain");
         exit(EXIT_FAILURE);
     }
     genesis->timestamp = time(NULL);
-    genesis->hash; // todo with sha256 func
-    genesis->prevHash; // NULL equivalent ?
-    genesis->nonce = 0; // default value of nonce
+    // following values are expected
+    genesis->prevHash = 0;
+    genesis->nonce = 0;
+    ListTransaction* newList = fCreateListTransaction();
+    Transaction* genesisTransaction = malloc(sizeof(Transaction));
+    genesisTransaction->amount = userbase->numberOfUsers * amountPerUser;
+    newList->size++;
+    newList->tx = genesisTransaction;
+    genesis->merkleTree = fMerkleTree(newList);
+    genesis->hash = fHashBlock(genesis);
     return genesis;
 }
 
@@ -355,8 +404,6 @@ void fPrintHash(BYTE hash[32]) {
     }
     printf("\n");
 }
-
-
 
 /** Fonction pour choisir un mineur.
  * Le mineur est tiré au hasard parmi la liste des Users.
