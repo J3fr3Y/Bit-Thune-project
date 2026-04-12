@@ -8,6 +8,7 @@
 #include "Sha256/sha256.h"
 #include "Sha256/sha256_utils.h"
 #define HASH_HEX_SIZE (SHA256_BLOCK_SIZE * 2 + 1)
+#define USER_NAME_SIZE 16
 typedef struct s_block Block;
 
 typedef struct s_block {
@@ -30,7 +31,7 @@ typedef struct s_blockchain{
 typedef struct s_user{
     //int publicKey;
     //int privateKey;
-    char nom[7]; //absolute garbage, no idea about string handling needs fix prob
+    char nom[USER_NAME_SIZE];
     Wallet* wallet;
 } User;
 
@@ -62,6 +63,23 @@ ListTransaction* fCreateListTransaction() {
     listTx->size = 0;
     listTx->tx = NULL;
     return listTx;
+}
+
+/**
+ * Fonction to create the coinbase(Special user)
+ * 
+ * \return Coinbase user created
+ */
+User * fCreateCoinbase(){
+    User * coinbase = malloc(sizeof(User));
+    if(coinbase == NULL){
+        perror("Error malloc coinbase");
+        exit(EXIT_FAILURE);
+    }
+    snprintf(coinbase->nom,USER_NAME_SIZE,"%s","coinbase");
+    coinbase->wallet = fcreateWallet(coinbase,0);
+
+    return coinbase;
 }
 
 /*Parameters : hashed transaction 1, hashed transaction 2, result of combine
@@ -216,6 +234,25 @@ Block* fCreateGenesis(Userbase* userbase, int amountPerUser) {
         exit(EXIT_FAILURE);
     }
     genesis->timestamp = time(NULL);
+    genesis->nonce = 0;
+    genesis->next = NULL;
+    /* prevHash of genesis is 0 
+    Since prevHash is an array of 64 HEX values,
+    we have to initialize it to 64 * '0'
+    */
+   for(int i = 0; i < HASH_HEX_SIZE - 1; i++){
+    genesis->prevHash[i] = '0';
+   }
+   genesis->prevHash[HASH_HEX_SIZE - 1] = '\0';
+   ListTransaction * newList = fCreateListTransaction();
+   Transaction * genesisTransaction = malloc(sizeof(Transaction));
+   if(genesisTransaction == NULL){
+        perror("Error malloc genesisTransaction");
+        exit(EXIT_FAILURE);
+   }
+   
+   //genesis->
+    /*
     // following values are expected
     genesis->prevHash = 0;
     genesis->nonce = 0;
@@ -225,7 +262,7 @@ Block* fCreateGenesis(Userbase* userbase, int amountPerUser) {
     newList->size++;
     newList->tx = genesisTransaction;
     genesis->merkleTree = fMerkleTree(newList);
-    genesis->hash = fHashBlock(genesis);
+    genesis->hash = fHashBlock(genesis);*/
     return genesis;
 }
 
