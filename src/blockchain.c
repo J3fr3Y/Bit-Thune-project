@@ -191,14 +191,25 @@ void fAddAmountWallet(Wallet* wallet, int amount){
     wallet->amount += amount;
 }
 
-Block* fGetLatestBlock(Blockchain blockchain){
-    Block* block = blockchain.genesis;
+/** Function that returns the last block added to the blockchain
+ * \param blockchain
+ * \return Latest block of the blockchain
+ */
+
+Block* fGetLatestBlock(Blockchain * blockchain){
+    Block* block = blockchain->genesis;
+
+    if(blockchain == NULL || block == NULL){
+        return NULL;
+    }
     while (block->next != NULL){
         block = block->next;
     }
     return block;
 }
-
+/** Fonction that creates and initializes it and new block 
+ * \returns New empty block
+*/
 Block* fCreateBlock(){
     Block * block = malloc(sizeof(Block));
     if (block == NULL){
@@ -237,7 +248,7 @@ bool fHelicopterMoney(Blockchain* blockchain,User * coinbase, Userbase * userbas
     for (int i = 0; i < userbase->numberOfUsers; i++){
         User * receiver = &userbase->users[i];
         User * miner = fPickMiner(users,userbase->numberOfUsers);
-        Block *latestBlock = fGetLatestBlock(*blockchain);
+        Block *latestBlock = fGetLatestBlock(blockchain);
         Block *newBlock = fCreateBlock();
         //not done yet
 
@@ -310,6 +321,7 @@ int fGetWalletValue(User* user){
 
 /**
  * Allocates the genesis block, initialize it then returns it.
+ * \returns The Genesis block
  */
 Block* fCreateGenesis(User * coinbase) {
     Block* genesis = fCreateBlock();
@@ -358,6 +370,10 @@ Block* fCreateGenesis(User * coinbase) {
 
 /**
  * Allocates the blockchain block, intialize it and returns it.
+ * \param difficulty
+ * \param initialreward Reward to be given initially to each user
+ * \param genesis
+ * \returns The blockchain
  */
 Blockchain* fCreateBlockchain(int difficulty, int initialreward, Block* genesis){
     Blockchain* blockchain = malloc(sizeof(Blockchain));
