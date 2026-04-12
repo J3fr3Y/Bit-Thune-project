@@ -8,7 +8,7 @@
 #include "Sha256/sha256_utils.h"
 #define HASH_HEX_SIZE (SHA256_BLOCK_SIZE * 2 + 1)
 #define USER_NAME_SIZE 16
-typedef struct s_block Block;
+//typedef struct s_block Block;
 
 typedef struct s_block {
     char hash[HASH_HEX_SIZE];
@@ -110,6 +110,23 @@ void fDestroyListTransaction(ListTransaction* listTx) {
     free(listTx);
 }
 
+/** Fonction to transform a binary hash SHA256 to a HEX strin
+ *\param hashBin 32 bytes binary hash
+ *\param hashHex Hex Strin of size HASH_HEX_SIZE
+ */
+
+ void fBinaryHashtoHex(const BYTE hashBin[SHA256_BLOCK_SIZE], char hashHex[HASH_HEX_SIZE]){
+    if(hashBin == NULL || hashHex == NULL){
+        return;
+    }
+
+    for(int i = 0; i < SHA256_BLOCK_SIZE; i++){
+        sprintf(&hashHex[i * 2],"%02x",hashBin[i]);
+    }
+
+    hashHex[HASH_HEX_SIZE - 1] = '\0';
+ }
+
 /*Entrée : transaction list, User sender, User receiver and amount
 Fonction : allocates memory and adds the transaction to the transaction list in input
 Return : nothing */
@@ -183,17 +200,51 @@ Block* fGetLatestBlock(Blockchain blockchain){
 }
 
 Block* fCreateBlock(){
-    Block* block = malloc(sizeof(Block));
+    Block * block = malloc(sizeof(Block));
     if (block == NULL){
-        perror("Error block null");
+        perror("Error malloc block");
         exit(EXIT_FAILURE);
     }
+
+    block->hash[0] = '\0';
+    block->prevHash[0] = '\0';
+    block->merkleTree[0] = '\0';
+    block->timestamp = 0;
+    block->nonce = 0;
+    block->next = NULL;
+    block->txList = NULL;
     return block;
 }
 
-void fHelicopterMoney(Blockchain blockchain, Userbase* userbase, int amount){
-    //INCOMPLETE
-    for (int i = 1; i < userbase->numberOfUsers; i++){
+/** Transaction from coinbase to each user
+ * \param blockchain
+ * \param coinbase
+ * \param users list of users
+ * \param amount money given to each user
+ * \return Boolean to check if Helicopter money worked as expected
+*/
+
+bool fHelicopterMoney(Blockchain* blockchain,User * coinbase, Userbase * userbase,unsigned int amount){
+    if(blockchain == NULL || coinbase == NULL || userbase == NULL){
+        return false;
+    }
+    
+    User * users[userbase->numberOfUsers];
+    for(int i = 0; i < userbase->numberOfUsers; i++){
+        users[i] = &userbase->users[i];
+    }
+
+    for (int i = 0; i < userbase->numberOfUsers; i++){
+        User * receiver = &userbase->users[i];
+        User * miner = fPickMiner(users,userbase->numberOfUsers);
+        Block *latestBlock = fGetLatestBlock(*blockchain);
+        Block *newBlock = fCreateBlock();
+        //not done yet
+
+    }
+    
+    //User * users[userbase->numb ];
+    /*for (int i = 1; i < userbase->numberOfUsers; i++){
         Block* newBlock = fCreateBlock();
         ListTransaction* txList = fCreateListTransaction();
         fTransactionU1ToU2(txList, &userbase->users[0], &userbase->users[i], amount);
@@ -204,9 +255,11 @@ void fHelicopterMoney(Blockchain blockchain, Userbase* userbase, int amount){
         newBlock->prevHash = latestBlock->hash;
         newBlock->merkleTree = fMerkleTree(txList);
         fMinerBloc(newBlock, blockchain);
-    }
+    }*/
 }
 
+/** Function that initializes and empty transaction
+ */
 Transaction* fCreateTransaction(){
     Transaction* transaction = malloc(sizeof(Transaction));
     if (transaction == NULL){
@@ -223,6 +276,10 @@ Transaction* fCreateTransaction(){
     return transaction;
 }
 
+/** Calculate de hash code of a transaction
+ * \param transaction 
+ * \return Hashcode of the given transaction
+ */
 void fCalculateHashTransaction(Transaction *tx) {
     char strTx[512];
 
@@ -258,7 +315,7 @@ Block* fCreateGenesis(User * coinbase) {
     Block* genesis = fCreateBlock();
     genesis->timestamp = time(NULL);
     genesis->nonce = 0;
-    genesis->next = NULL;
+    
     /* prevHash of genesis is 0 
     Since prevHash is an array of 64 HEX values,
     we have to initialize it to 64 * '0'
@@ -267,6 +324,7 @@ Block* fCreateGenesis(User * coinbase) {
         genesis->prevHash[i] = '0';
     }
     genesis->prevHash[HASH_HEX_SIZE - 1] = '\0';
+
     ListTransaction * newList = fCreateListTransaction();
     newList->size = 1;
     newList->tx = fCreateTransaction();
@@ -288,10 +346,7 @@ Block* fCreateGenesis(User * coinbase) {
     }
 
     //Conversion of the merkle tree root from Binary to Hex
-    for(int i = 0; i < SHA256_BLOCK_SIZE;i++){
-        sprintf(&genesis->merkleTree[i * 2],"%02x",merkleBin[i]);
-    }
-    genesis->merkleTree[SHA256_BLOCK_SIZE * 2] = '\0';
+    fBinaryHashtoHex(merkleBin,genesis->merkleTree);
 
     //free the memory allocated for the binary merkle root
     free(merkleBin);
