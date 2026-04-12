@@ -3,6 +3,7 @@
 
 /* inclusion des dépendances */
 #include "Sha256/sha256.h"
+#include <stdbool.h>
 
 /* déclarations de constantes symboliques */
 //#define MACONSTANTE 1

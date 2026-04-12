@@ -4,7 +4,6 @@
 #include <stdlib.h>
 #include <unistd.h>
 #include <string.h>
-#include <stdbool.h>
 #include "Sha256/sha256.h"
 #include "Sha256/sha256_utils.h"
 #define HASH_HEX_SIZE (SHA256_BLOCK_SIZE * 2 + 1)
@@ -50,7 +49,8 @@ typedef struct s_transaction{
     User* receiver;
     long int amount;
     int idKey;
-    //BYTE* hash;
+    time_t timestamp;
+    char hash[HASH_HEX_SIZE];
 } Transaction;
 
 typedef struct s_listTransaction{
@@ -60,6 +60,10 @@ typedef struct s_listTransaction{
 
 ListTransaction* fCreateListTransaction() {
     ListTransaction* listTx = malloc(sizeof(ListTransaction));
+    if(listTx == NULL){
+        perror("Eror malloc listTx");
+        exit(EXIT_FAILURE);
+    }
     listTx->size = 0;
     listTx->tx = NULL;
     return listTx;
@@ -209,7 +213,30 @@ Transaction* fCreateTransaction(){
         perror("Error transaction null");
         exit(EXIT_FAILURE);
     }
+
+    transaction->sender = NULL;
+    transaction->receiver = NULL;
+    transaction->amount = 0;
+    transaction->idKey = 0;
+    transaction->timestamp = 0;
+    transaction->hash[0] = '\0';
     return transaction;
+}
+
+void fCalculateHashTransaction(Transaction *tx) {
+    char strTx[512];
+
+    if (tx == NULL) {
+        return;
+    }
+
+    snprintf(strTx, sizeof(strTx), "%s|%s|%ld|%ld|%d",
+             tx->sender->nom,
+             tx->receiver->nom,
+             tx->amount,
+             (long) tx->timestamp,
+             tx->idKey);
+    sha256ofString((BYTE *) strTx, tx->hash);
 }
 
 void fRemoveAmountWallet(Wallet* wallet, int amount){
@@ -227,12 +254,8 @@ int fGetWalletValue(User* user){
 /**
  * Allocates the genesis block, initialize it then returns it.
  */
-Block* fCreateGenesis(Userbase* userbase, int amountPerUser) {
-    Block* genesis = malloc(sizeof(Block));
-    if (genesis == NULL){
-        perror("Error malloc blockchain");
-        exit(EXIT_FAILURE);
-    }
+Block* fCreateGenesis(User * coinbase) {
+    Block* genesis = fCreateBlock();
     genesis->timestamp = time(NULL);
     genesis->nonce = 0;
     genesis->next = NULL;
@@ -240,29 +263,41 @@ Block* fCreateGenesis(Userbase* userbase, int amountPerUser) {
     Since prevHash is an array of 64 HEX values,
     we have to initialize it to 64 * '0'
     */
-   for(int i = 0; i < HASH_HEX_SIZE - 1; i++){
-    genesis->prevHash[i] = '0';
-   }
-   genesis->prevHash[HASH_HEX_SIZE - 1] = '\0';
-   ListTransaction * newList = fCreateListTransaction();
-   Transaction * genesisTransaction = malloc(sizeof(Transaction));
-   if(genesisTransaction == NULL){
-        perror("Error malloc genesisTransaction");
+    for(int i = 0; i < HASH_HEX_SIZE - 1; i++){
+        genesis->prevHash[i] = '0';
+    }
+    genesis->prevHash[HASH_HEX_SIZE - 1] = '\0';
+    ListTransaction * newList = fCreateListTransaction();
+    newList->size = 1;
+    newList->tx = fCreateTransaction();
+  
+    newList->tx[0].sender = coinbase;
+    newList->tx[0].receiver = coinbase;
+    newList->tx[0].amount = 0;
+    newList->tx[0].idKey = 0;
+    newList->tx[0].timestamp = time(NULL);
+    newList->tx[0].hash[0]= '\0';
+    fCalculateHashTransaction(&newList->tx[0]);
+
+    genesis->txList = newList;
+
+    BYTE * merkleBin = fMerkleTree(newList);
+    if(merkleBin == NULL){
+        perror("Error merkle tree root");
         exit(EXIT_FAILURE);
-   }
-   
-   //genesis->
-    /*
-    // following values are expected
-    genesis->prevHash = 0;
-    genesis->nonce = 0;
-    ListTransaction* newList = fCreateListTransaction();
-    Transaction* genesisTransaction = malloc(sizeof(Transaction));
-    genesisTransaction->amount = userbase->numberOfUsers * amountPerUser;
-    newList->size++;
-    newList->tx = genesisTransaction;
-    genesis->merkleTree = fMerkleTree(newList);
-    genesis->hash = fHashBlock(genesis);*/
+    }
+
+    //Conversion of the merkle tree root from Binary to Hex
+    for(int i = 0; i < SHA256_BLOCK_SIZE;i++){
+        sprintf(&genesis->merkleTree[i * 2],"%02x",merkleBin[i]);
+    }
+    genesis->merkleTree[SHA256_BLOCK_SIZE * 2] = '\0';
+
+    //free the memory allocated for the binary merkle root
+    free(merkleBin);
+
+    fCalculateHashcode(genesis,genesis->hash);
+
     return genesis;
 }
 
