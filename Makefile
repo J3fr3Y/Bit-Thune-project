@@ -1,7 +1,5 @@
 CVER = c23
 CC = gcc
-DEBUGFLAGS = -ggdb -fanalyser -pedantic -Wall -Wextra
-GFLAGS = $(CC) -std=$(CVER) $(DEBUGFLAGS)
-
-printvars:
-
+DEBUGFLAGS = -ggdb -Wall -Wextra -pendantic -fstaticanalyser
+PROGRAMNAME = bitthunes
+GNUFLAGS = $(CC) -std=$(CVER) $(DEBUGFLAGS) -o $(PROGRAMNAME)
