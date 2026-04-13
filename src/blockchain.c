@@ -266,7 +266,7 @@ bool fHelicopterMoney(Blockchain* blockchain,User * coinbase, Userbase * userbas
     }
 
     User * users[userbase->numberOfUsers];
-    for(int i = 0; i < userbase->numberOfUsers; i++){
+    for (int i = 0; i < userbase->numberOfUsers; i++){
         users[i] = &userbase->users[i];
     }
 
@@ -277,7 +277,7 @@ bool fHelicopterMoney(Blockchain* blockchain,User * coinbase, Userbase * userbas
         Block* newBlock = fCreateBlock();
         char* merkleBin = NULL;
 
-        if(miner == NULL || latestBlock == NULL){
+        if (miner == NULL || latestBlock == NULL){
             return false;
         }
 
@@ -547,7 +547,6 @@ char* fMerkleTree(ListTransaction* listeTx) {
                 h2 = h1;
             }
             fCombine2Hash(h1, h2, &newListe[(i/2)*32]);
-
         }
         free(liste);
         liste = newListe;
@@ -601,7 +600,7 @@ int fVerifyBlockChain(Blockchain* bc) {
                 printf("7\n");
             return 7;
         }
-        if (fMerkleTree(cur->txList) != cur->merkleTree) { //If the just built merkle tree is different
+        if (strcmp(fMerkleTree(cur->txList), cur->merkleTree) == 0) { //If the just built merkle tree is different
                     printf("8\n");
             return 8;
         }
@@ -652,7 +651,7 @@ User* fPickMiner(User* users[], int nbUsers){
  * \return Indique si le bloc respecte bien le critère de "difficulté"
  */
 
- bool fVerifyDifficulty(const Block * block, const Blockchain *blockchain){
+ bool fVerifyDifficulty(const Block* block, const Blockchain *blockchain){
     if (block == NULL || blockchain == NULL) {
         return false;
     }
@@ -706,7 +705,8 @@ bool fMinerBloc(Block * bloc, const Blockchain * blockchain){
 
     //premier calcul de la nonce
     fCalculateHashcode(bloc,bloc->hash);
-
+    printf("BLOC %s\n", bloc->hash);
+    printf("blockchain diff : %d\n", blockchain->difficulty);
     while(!fVerifyDifficulty(bloc,blockchain)){
         bloc->nonce++;
         //on recalcule le hash du bloc

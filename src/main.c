@@ -5,7 +5,7 @@
 const int diffculty = 4;
 const int initialReward = 50000; // unsure abt those two
 const int defaultAmount = 50;
-const int numberOfUsers = 10;
+const int numberOfUsers = 2;
 
 int main(void){
     Block* genesis;
