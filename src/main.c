@@ -5,7 +5,7 @@
 const int diffculty = 4;
 const int initialReward = 50000; // unsure abt those two
 const int defaultAmount = 50;
-const int numberOfUsers = 2;
+const int numberOfUsers = 10;
 
 int main(void){
     Block* genesis;
@@ -70,13 +70,16 @@ int main(void){
                 fPrintBlocksOfBlockchain(blockchain);
                 break;
             case '6':
-                fCreateJson(blockchain);
+                if (fCreateJson(blockchain)){
+                    printf("blockchain.json a été créé.\n");
+                }
                 break;
 			default:
 				puts("Option non valide ou non implémentée");
 				break;
 		}
 		printf("Masse monétaire : %ld\n", fMoneyMass(userbase));
+
 	}
 }
 

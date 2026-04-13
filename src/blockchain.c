@@ -555,6 +555,14 @@ char* fMerkleTree(ListTransaction* listeTx) {
     return liste;
 }
 
+char* fGetHashBlock(Block* block){
+
+    char strBlock[256];
+    char* strBlockFinal = malloc(256*sizeof(char));
+    snprintf(strBlock, sizeof(strBlock), "%s%d%s%ld%s", (char*)block->next, block->nonce, block->prevHash, block->timestamp, block->merkleTree);
+    sha256ofString((BYTE*)strBlock, strBlockFinal);
+    return strBlockFinal;
+}
 char* fHashBlock(Block* block) {
     char strBlock[256];
     snprintf(strBlock, sizeof(strBlock), "%s%d%s%ld%s", (char*)block->next, block->nonce, block->prevHash, block->timestamp, block->merkleTree);
@@ -596,7 +604,10 @@ int fVerifyBlockChain(Blockchain* bc) {
             return 6;
 
         }
-        if (cur->hash != fHashBlock(cur)) { //If the block has his right hash
+        char yo[65];
+        fCalculateHashcode(cur, yo);
+        if (strcmp(cur->hash, yo) != 0) { //If the block has his right hash
+                printf("%s expected %s\n", cur->hash, fGetHashBlock(cur));
                 printf("7\n");
             return 7;
         }
@@ -652,15 +663,23 @@ User* fPickMiner(User* users[], int nbUsers){
  */
 
  bool fVerifyDifficulty(const Block* block, const Blockchain *blockchain){
+
     if (block == NULL || blockchain == NULL) {
         return false;
     }
     //on verifie si le hash du bloc commence par '0' * difficultes
+    char firstDigits[blockchain->difficulty+1];
+    char expected[blockchain->difficulty+1];
+
     for (int i = 0; i < blockchain->difficulty; i++) {
-        if (block->hash[i] != '0') {
-            return false;
-        }
+        expected[i] = '0';
     }
+    expected[blockchain->difficulty] = '\0';
+    strncpy(firstDigits, block->hash, blockchain->difficulty);
+    if (strcmp(expected, firstDigits) != 0){
+        return false;
+    }
+    printf("CURRENT HASH : %s\n", block->hash);
     return true;
  }
 
@@ -737,11 +756,11 @@ User * fMinageComplet(Block * bloc, User * Users[], int nbUsers, Blockchain * bl
     return mineur;
 }
 
-void fCreateJson(Blockchain* bc) {
+bool fCreateJson(Blockchain* bc) {
     FILE* f = fopen("blockchain.json", "w");
     if (f == NULL) {
         perror("Failed to open the file");
-        return;
+        return false;
     }
     fprintf(f, "{\n");
     fprintf(f, "\"Name\": \"Bit Thune\",\n");
@@ -814,4 +833,5 @@ void fCreateJson(Blockchain* bc) {
     fprintf(f, "}\n");
     fprintf(f, "}\n");
     fclose(f);
+    return true;
 }

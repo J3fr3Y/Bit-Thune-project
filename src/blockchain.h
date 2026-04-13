@@ -55,5 +55,5 @@ int fVerifyBlockChain(Blockchain* bc);
 long int fMoneyMass(Userbase *userbase);
 bool fHelicopterMoney(Blockchain* blockchain,User * coinbase, Userbase * userbase,long int amount);
 void fPrintBlocksOfBlockchain(Blockchain* blockchain);
-void fCreateJson(Blockchain* bc);
+bool fCreateJson(Blockchain* bc);
 #endif
