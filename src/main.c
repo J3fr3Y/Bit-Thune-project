@@ -24,41 +24,51 @@ int main(void){
 	}
 	else {
 		scanf("%c", input);
-		if (*input == '1'){
-		    genesis = fCreateGenesis();
-		    blockchain = fCreateBlockchain(diffculty, initialReward, genesis);
-		    userbase = fCreateUserbase(numberOfUsers, defaultAmount);
-		    fViewUserbase(userbase);
-		} 
+		while((c = getchar()) != '\n' && c != EOF); //cleanup \n and other characters
+		
+		switch(*input){
+			case 1:
+				genesis = fCreateGenesis();
+				blockchain = fCreateBlockchain(diffculty, initialReward, genesis);
+				userbase = fCreateUserbase(numberOfUsers, defaultAmount);
+				fViewUserbase(userbase);
+				break;
 
-		if (*input == '2'){
-		    int sender = -1;
-		    int receiver = -1;
-		    int amount;
+			case 2:
+				int sender = -1;
+				int receiver = -1;
+				int amount;
 
-		    if (userbase == nullptr){
-			printf("Blockchain non initialisée, lancement des fonction de création.");
-			genesis = fCreateGenesis();
-			blockchain = fCreateBlockchain(diffculty, initialReward, genesis);
-			userbase = fCreateUserbase(numberOfUsers, defaultAmount);
-		    }
+				if (userbase == nullptr){
+				  printf("Blockchain non initialisée, lancement des fonction de création.");
+				  genesis = fCreateGenesis();
+				  blockchain = fCreateBlockchain(diffculty, initialReward, genesis);
+				  userbase = fCreateUserbase(numberOfUsers, defaultAmount);
+				}
+				
+				else {
+				  printf("Création d'une transaction.\n");
+				  printf("Qui sera l'émetteur de la transaction ? (ex: 50 pour user50)\n");
+				  scanf("%d", &sender);
+				  printf("Qui sera le receveur de la transaction ? (ex: 50 pour user50)\n");
+				  scanf("%d", &receiver);
+				  printf("Quelle sera la somme de la transaction ? (ex: 50 pour 50 BT)\n");
+				  scanf("%d", &amount);
+				  printf("%d to %d for %d\n", sender, receiver, amount);
 
-		    printf("Création d'une transaction.\n");
-		    printf("Qui sera l'émetteur de la transaction ? (ex: 50 pour user50)\n");
-		    scanf("%d", &sender);
-		    printf("Qui sera le receveur de la transaction ? (ex: 50 pour user50)\n");
-		    scanf("%d", &receiver);
-		    printf("Quelle sera la somme de la transaction ? (ex: 50 pour 50 BT)\n");
-		    scanf("%d", &amount);
-		    printf("%d to %d for %d\n", sender, receiver, amount);
+				  User* u1 = fGetUser(userbase, sender);
+				  User* u2 = fGetUser(userbase, receiver);
+				  ListTransaction* listTx = fCreateListTransaction();
+				  fTransactionU1ToU2(listTx,u1, u2, amount);
+				
+				  printf("%s - Solde actuel : %d\n", fGetUsername(u1), fGetWalletValue(u1));
+				  printf("%s - Solde actuel : %d\n", fGetUsername(u2), fGetWalletValue(u2));
+				}
+				break;
 
-		    User* u1 = fGetUser(userbase, sender);
-		    User* u2 = fGetUser(userbase, receiver);
-		    ListTransaction* listTx = fCreateListTransaction();
-		    fTransactionU1ToU2(listTx,u1, u2, amount);
-
-		    printf("%s - Solde actuel : %d\n", fGetUsername(u1), fGetWalletValue(u1));
-		    printf("%s - Solde actuel : %d\n", fGetUsername(u2), fGetWalletValue(u2));
+			default:
+				puts("Option non valide ou non implémentée");
+				break;
 		}
 	}
     }
