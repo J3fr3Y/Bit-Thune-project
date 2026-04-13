@@ -71,11 +71,12 @@ ListTransaction* fCreateListTransaction() {
 void fPrintBlocksOfBlockchain(Blockchain* blockchain){
     Block* current = blockchain->genesis;
     while (current != NULL){
-        printf("Block | Hash : %s, at %ld\nPrev. hash : %s", current->hash, current->timestamp, current->prevHash);
+        printf("Block (%s) créé à %ld\nHash précédent : %s\n", current->hash, current->timestamp, current->prevHash);
         for (int i = 0; i < current->txList->size; i++){
             Transaction* currentTx = &current->txList->tx[i];
-            printf("%s a envoyé %ld BT à %s,\nHash : %s\n", fGetUsername(currentTx->sender), currentTx->amount, fGetUsername(currentTx->receiver), currentTx->hash);
+            printf("%s a envoyé %ld BT à %s (%s)\n", fGetUsername(currentTx->sender), currentTx->amount, fGetUsername(currentTx->receiver), currentTx->hash);
         }
+        printf("-------------------\n");
         current = current->next;
     }
 }
@@ -121,7 +122,7 @@ void fDestroyListTransaction(ListTransaction* listTx) {
 /*Entrée : transaction list, User sender, User receiver and amount
 Fonction : allocates memory and adds the transaction to the transaction list in input
 Return : nothing */
-void fTransactionU1ToU2(ListTransaction* listTx, User* sender, User* receiver, long int amount) {
+void fTransactionU1ToU2(ListTransaction* listTx, User* sender, User* receiver, long int amount, Blockchain* blockchain, Userbase* userbase) {
 	if (fGetWalletValue(sender) < amount) {
         printf("Impossible transaction : not enough BT.\n");
         return;
@@ -132,6 +133,8 @@ void fTransactionU1ToU2(ListTransaction* listTx, User* sender, User* receiver, l
     listTx->tx[listTx->size].amount = amount;
     listTx->size++;
     fPayU1toU2(sender, receiver, amount);
+    Block* latestBlock = fGetLatestBlock(blockchain);
+    fMine(blockchain, sender, receiver, userbase, amount);
 }
 
 /**
@@ -247,9 +250,56 @@ void fAddTransactionToList(ListTransaction *listTx, User * sender, User * receiv
     fCalculateHashTransaction(&listTx->tx[listTx->size]);
 
     listTx->size++;
-
-
 }
+
+
+
+bool fMine(Blockchain* blockchain, User* sender, User* receiver, Userbase* userbase, int amount){
+    User* miner = fPickMiner(userbase);
+    Block* latestBlock = fGetLatestBlock(blockchain);
+    Block* newBlock = fCreateBlock();
+    char* merkleBin = NULL;
+
+    if (miner == NULL || latestBlock == NULL){
+        return false;
+    }
+
+    newBlock->txList= fCreateListTransaction();
+    newBlock->timestamp = time(NULL);
+    newBlock->nonce = 0;
+    newBlock->next = NULL;
+    strcpy(newBlock->prevHash,latestBlock->hash);
+
+    //sender gives money to receiver
+    fAddTransactionToList(newBlock->txList,sender,receiver,amount);
+    merkleBin = fMerkleTree(newBlock->txList);
+    if(merkleBin == NULL){
+        return false;
+    }
+
+    sha256ofString((BYTE*)merkleBin, newBlock->merkleTree);
+    free(merkleBin);
+
+    //Mine the new bloc
+    if(!fMinerBloc(newBlock,blockchain)){
+        return false;
+    }
+
+    //reward miner
+    fAddAmountWallet(miner->wallet,blockchain->initialReward);
+    //add new block to the blockchain
+    latestBlock->next = newBlock;
+    blockchain->size++;
+
+    printf("%s reçoit %d BT de %s | Mineur = %s | Récompense = %ld BT\n",
+                   receiver->nom,
+                   amount,
+                   sender->nom,
+                   miner->nom,
+                   blockchain->initialReward);
+    return true;
+}
+
 
 /**
  * Transaction from coinbase to each user
@@ -272,53 +322,14 @@ bool fHelicopterMoney(Blockchain* blockchain,User * coinbase, Userbase * userbas
 
     for (int i = 0; i < userbase->numberOfUsers; i++){
         User* receiver = &userbase->users[i];
-        User* miner = fPickMiner(users,userbase->numberOfUsers);
-        Block* latestBlock = fGetLatestBlock(blockchain);
-        Block* newBlock = fCreateBlock();
-        char* merkleBin = NULL;
-
-        if (miner == NULL || latestBlock == NULL){
-            return false;
+        if (!fMine(blockchain, coinbase, receiver, userbase, amount)){
+            perror("Mining went wrong");
+            exit(EXIT_FAILURE);
         }
-
-        newBlock->txList= fCreateListTransaction();
-        newBlock->timestamp = time(NULL);
-        newBlock->nonce = 0;
-        newBlock->next = NULL;
-        strcpy(newBlock->prevHash,latestBlock->hash);
-
-        //coinbase gives money to receiver
-        fAddTransactionToList(newBlock->txList,coinbase,receiver,amount);
-
-        merkleBin = fMerkleTree(newBlock->txList);
-        if(merkleBin == NULL){
-            return false;
-        }
-
-        sha256ofString((BYTE*)merkleBin, newBlock->merkleTree);
-        free(merkleBin);
-
-        //Mine the new bloc
-        if(!fMinerBloc(newBlock,blockchain)){
-            return false;
-        }
-
-        //add new block to the blockchain
-        latestBlock->next = newBlock;
-        blockchain->size++;
-
         //update of wallets
         //every users receives the inital money
         fAddAmountWallet(receiver->wallet,amount);
-        //reward for the miner
-        fAddAmountWallet(miner->wallet,blockchain->initialReward);
-        printf("Helicopter money : %s reçoit %ld BT | miner = %s | reward = %ld BT\n",
-               receiver->nom,
-               amount,
-               miner->nom,
-               blockchain->initialReward);
-
-    }
+        }
     return true;
 
 }
@@ -646,12 +657,12 @@ void fPrintHash(BYTE hash[32]) {
  * \param nbUsers Nombre d'Users
  * \return Le mineur choisi ou NULL si il y a une erreur
 */
-User* fPickMiner(User* users[], int nbUsers){
-    if (users == NULL || nbUsers <= 0) {
+User* fPickMiner(Userbase* userbase){
+    if (userbase->users == NULL || userbase->numberOfUsers <= 0) {
         return NULL;
     }
-    int indexMineur = rand() % nbUsers;
-    User * miner = users[indexMineur];
+    int indexMineur = rand() % userbase->numberOfUsers;
+    User * miner = &userbase->users[indexMineur];
     return miner;
 }
 
@@ -663,7 +674,6 @@ User* fPickMiner(User* users[], int nbUsers){
  */
 
  bool fVerifyDifficulty(const Block* block, const Blockchain *blockchain){
-
     if (block == NULL || blockchain == NULL) {
         return false;
     }
@@ -679,7 +689,6 @@ User* fPickMiner(User* users[], int nbUsers){
     if (strcmp(expected, firstDigits) != 0){
         return false;
     }
-    printf("CURRENT HASH : %s\n", block->hash);
     return true;
  }
 
@@ -724,36 +733,12 @@ bool fMinerBloc(Block * bloc, const Blockchain * blockchain){
 
     //premier calcul de la nonce
     fCalculateHashcode(bloc,bloc->hash);
-    printf("BLOC %s\n", bloc->hash);
-    printf("blockchain diff : %d\n", blockchain->difficulty);
     while(!fVerifyDifficulty(bloc,blockchain)){
         bloc->nonce++;
         //on recalcule le hash du bloc
         fCalculateHashcode(bloc,bloc->hash);
     }
     return true;
-}
-/** Fonction qui choisit un User au hasard parmis les Users
- * et puis il fait le minage de ce bloc
- * \param bloc bloc à miner
- * \param Users tableau Users
- * \param nbUsers nb Users
- * \param blockchain blockchain
- * \return Le mineur choisi, ou NULL en cas d'erreu
- */
-
-User * fMinageComplet(Block * bloc, User * Users[], int nbUsers, Blockchain * blockchain){
-    User* mineur = fPickMiner(Users,nbUsers);
-
-    if (mineur == NULL) {
-        return NULL;
-    }
-
-    if (!fMinerBloc(bloc,blockchain)) {
-        return NULL;
-    }
-
-    return mineur;
 }
 
 bool fCreateJson(Blockchain* bc) {
