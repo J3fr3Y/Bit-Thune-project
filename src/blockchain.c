@@ -68,6 +68,18 @@ ListTransaction* fCreateListTransaction() {
     return listTx;
 }
 
+void fPrintBlocksOfBlockchain(Blockchain* blockchain){
+    Block* current = blockchain->genesis;
+    while (current != NULL){
+        printf("Block | Hash : %s, at %ld\nPrev. hash : %s", current->hash, current->timestamp, current->prevHash);
+        for (int i = 0; i < current->txList->size; i++){
+            Transaction* currentTx = &current->txList->tx[i];
+            printf("%s a envoyé %ld BT à %s,\nHash : %s\n", fGetUsername(currentTx->sender), currentTx->amount, fGetUsername(currentTx->receiver), currentTx->hash);
+        }
+        current = current->next;
+    }
+}
+
 /**
  * Fonction to create the coinbase(Special user)
  *
@@ -444,6 +456,7 @@ Blockchain* fCreateBlockchain(int difficulty, int initialreward, Block* genesis)
     blockchain->difficulty = difficulty;
     blockchain->initialReward = initialreward;
     blockchain->genesis = genesis;
+    blockchain->size = 1; // 1 because we have the genesis;
     return blockchain;
 }
 
@@ -551,40 +564,55 @@ char* fHashBlock(Block* block) {
 }
 
 int fVerifyBlockChain(Blockchain* bc) {
+    if (bc == NULL){
+        printf("1\n");
+         return 1;
+    }
     if (bc->size == 0) {
-        return 0;
+        printf("2\n");
+        return 2;
     }
     char* hNull = "\0";
     if (bc->genesis->prevHash == hNull) { //If the genesis has a previous
-        return 1;
+        printf("3\n");
+        return 3;
     }
     Block* cur = bc->genesis->next;
     Block* prev = bc->genesis;
     int size = 1; //1 for the genesis
     while (cur != NULL) { //Verifying of the right build of the blockchain
-        if (cur->prevHash != prev->hash) { //If the prevHash isn't the hash oh the prev
-            return 1;
+        if (strcmp(cur->prevHash, prev->hash) != 0) { //If the prevHash isn't the hash on the prev
+            printf("Expected : %s, got : %s | ", cur->prevHash, prev->hash);
+            printf("4\n");
+            return 4;
         }
         for (int i=0; i<bc->difficulty; i++) {
-            if (cur->hash[i] != 0) { //If the difficulty does not match with the hash
-                return 1;
+            if (cur->hash[i] != '0') { //If the difficulty does not match with the hash
+         printf("5\n");
+                return 5;
             }
         }
         if (cur->timestamp < prev->timestamp) { //If the current block is younger than the previous
-            return 1;
+                   printf("6\n");
+            return 6;
+
         }
         if (cur->hash != fHashBlock(cur)) { //If the block has his right hash
-            return 1;
+                printf("7\n");
+            return 7;
         }
         if (fMerkleTree(cur->txList) != cur->merkleTree) { //If the just built merkle tree is different
-            return 1;
+                    printf("8\n");
+            return 8;
         }
         prev = cur;
         cur = cur->next;
         size++;
     }
     if (size != bc->size) { //If the size of the blockchain is wrong
-        return 1;
+         printf("9\n");
+         printf("%ld expected %d \n", bc->size, size);
+        return 9;
     }
     printf("That blockchain is perfect !\n");
     return 0;
@@ -707,4 +735,83 @@ User * fMinageComplet(Block * bloc, User * Users[], int nbUsers, Blockchain * bl
     }
 
     return mineur;
+}
+
+void fCreateJson(Blockchain* bc) {
+    FILE* f = fopen("blockchain.json", "w");
+    if (f == NULL) {
+        perror("Failed to open the file");
+        return;
+    }
+    fprintf(f, "{\n");
+    fprintf(f, "\"Name\": \"Bit Thune\",\n");
+    fprintf(f, "\"Money supply\": %ld,\n", bc->initialReward * bc->size);
+    fprintf(f, "\"blockchain\":{\n");
+    fprintf(f, "\"Difficulty\": %u,\n", bc->difficulty);
+    fprintf(f, "\"Nb blocks\": %zu,\n", bc->size);
+    fprintf(f, "\"Actual reward\": %ld,\n", bc->initialReward);
+    fprintf(f, "\"blocks\":[\n");
+
+    Block* cur = bc->genesis;
+    int blockIndex = bc->size - 1;
+    while(cur != NULL) {
+        char date[100];
+        ctime_r(&cur->timestamp, date);
+        date[strcspn(date, "\n")] = 0;
+
+        fprintf(f, "{\n");
+        fprintf(f, "\"index\": %d,\n", blockIndex--);
+        fprintf(f, "\"time stamp\": \"%s\",\n", date);
+        fprintf(f, "\"previous hash\": \"%s\",\n", cur->prevHash);
+        fprintf(f, "\"Nb tx\": %d,\n", cur->txList->size);
+        fprintf(f, "\"transactions\":[\n");
+
+        for(int i = 0; i < cur->txList->size; i++) {
+            Transaction tx = cur->txList->tx[i];
+            char txDate[100];
+            ctime_r(&tx.timestamp, txDate);
+            txDate[strcspn(txDate, "\n")] = 0;
+
+            fprintf(f, "{\n");
+            fprintf(f, "\"TxId\": \"%s\",\n", tx.hash);
+            fprintf(f, "\"Timestamp\": \"%s\",\n", txDate);
+            fprintf(f, "\"Sender\": \"%s\",\n", tx.sender->nom);
+            fprintf(f, "\"Receiver\": \"%s\",\n", tx.receiver->nom);
+            fprintf(f, "\"Amount\": %ld,\n", tx.amount);
+            fprintf(f, "\"Nb inputs\": 0,\n");
+            fprintf(f, "\"Inputs list\":[],\n");
+            fprintf(f, "\"Nb outputs\": 1,\n");
+            fprintf(f, "\"Outputs list\":[\n");
+            fprintf(f, "{");
+            fprintf(f, "\"out index\": 0, ");
+            fprintf(f, "\"Categorie\": \"transfer\", ");
+            fprintf(f, "\"Timestamp\": \"%s\", ", txDate);
+            fprintf(f, "\"lock\": \"<tx sign %s><pubKey%s>DUPHASH\", ", tx.receiver->nom, tx.receiver->nom);
+            fprintf(f, "\"Amount\": %ld", tx.amount);
+            fprintf(f, "}\n");
+            fprintf(f, "]");
+            fprintf(f, ",\n\"Comments\": \"standard\"");
+            fprintf(f, "}");
+
+            if (i < cur->txList->size-1)
+                fprintf(f, ",");
+            fprintf(f, "\n");
+        }
+        fprintf(f, "],\n");
+        fprintf(f, "\"Merkle root\": \"%s\",\n", cur->merkleTree);
+        fprintf(f, "\"current hash\": \"%s\",\n", cur->hash);
+        fprintf(f, "\"nonce\": %u,\n", cur->nonce);
+        fprintf(f, "\"miner name\": \"coinbase\",\n");
+        fprintf(f, "\"comment\": \"block\"\n");
+        fprintf(f, "}");
+
+        if (cur->next != NULL)
+            fprintf(f, ",");
+        fprintf(f, "\n");
+        cur = cur->next;
+    }
+    fprintf(f, "]\n");
+    fprintf(f, "}\n");
+    fprintf(f, "}\n");
+    fclose(f);
 }

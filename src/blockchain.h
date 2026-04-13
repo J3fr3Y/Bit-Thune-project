@@ -51,5 +51,9 @@ int fget_wallet_value(User* user);
 Transaction* fCreateTransaction();
 bool fMinerBloc(Block * bloc, const Blockchain * blockchain);
 void fPayU1toU2(User* sender, User* receiver, long int amount);
-
+int fVerifyBlockChain(Blockchain* bc);
+long int fMoneyMass(Userbase *userbase);
+bool fHelicopterMoney(Blockchain* blockchain,User * coinbase, Userbase * userbase,long int amount);
+void fPrintBlocksOfBlockchain(Blockchain* blockchain);
+void fCreateJson(Blockchain* bc);
 #endif
