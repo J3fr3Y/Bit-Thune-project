@@ -32,16 +32,18 @@ void fPrintHash(BYTE hash[32]);
 BYTE* fMerkleTree(ListTransaction* listeTx);
 ListTransaction* fCreateListTransaction();
 
-Block* fCreateGenesis(Userbase* userbase, int amountPerUser);
 Blockchain* fCreateBlockchain(int difficulty, int initialreward, Block* genesis);
 Userbase* fCreateUserbase(int numberOfUsers, int baseMoney);
 void fViewUserbase(Userbase* userbase);
 User* fGetUser(Userbase* userbase, int userId);
-
+User* fPickMiner(User* users[], int nbUsers);
 void fview_userbase(Userbase* userbase);
 void fAddAmountWallet(Wallet* wallet, int amount);
 char* fGetUsername(User* user);
-
+Wallet* fCreateWallet(User* user, int amount);
+void fCalculateHashTransaction(Transaction *tx);
+void fCalculateHashcode(const Block * bloc, char hashRes[SHA256_BLOCK_SIZE * 2 + 1]);
+Block* fCreateGenesis(User * coinbase);
 int fGetWalletValue(User* user);
 void fAddAmountWallet(Wallet *wallet, int amount);
 void fRemoveAmountWallet(Wallet* wallet, int amount);

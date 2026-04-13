@@ -71,7 +71,7 @@ ListTransaction* fCreateListTransaction() {
 
 /**
  * Fonction to create the coinbase(Special user)
- * 
+ *
  * \return Coinbase user created
  */
 User * fCreateCoinbase(){
@@ -81,7 +81,7 @@ User * fCreateCoinbase(){
         exit(EXIT_FAILURE);
     }
     snprintf(coinbase->nom,USER_NAME_SIZE,"%s","coinbase");
-    coinbase->wallet = fcreateWallet(coinbase,0);
+    coinbase->wallet = fCreateWallet(coinbase,0);
 
     return coinbase;
 }
@@ -164,7 +164,7 @@ void fDetruireTransaction(Transaction* tx) {
  * @param[in] user, amount
  * @param[out] wallet
  */
-Wallet* fcreateWallet(User* user, int amount){
+Wallet* fCreateWallet(User* user, int amount){
     Wallet* wallet = malloc(sizeof(Wallet));
     if (wallet == NULL){
         perror("Error malloc wallet");
@@ -191,7 +191,7 @@ void fAddAmountWallet(Wallet* wallet, int amount){
     wallet->amount += amount;
 }
 
-/** 
+/**
  * Function that returns the last block added to the blockchain
  * \param blockchain
  * \return Latest block of the blockchain
@@ -208,7 +208,7 @@ Block* fGetLatestBlock(Blockchain * blockchain){
     }
     return block;
 }
-/** Fonction that creates and initializes it and new block 
+/** Fonction that creates and initializes it and new block
  * \returns New empty block
 */
 Block* fCreateBlock(){
@@ -232,7 +232,7 @@ Block* fCreateBlock(){
  * \param sender
  * \param receiver
  * \param amount
- * 
+ *
  */
 void fAddTransactionToList(ListTransaction *listTx, User * sender, User * receiver, long int amount){
     if(listTx == NULL || sender == NULL || receiver == NULL){
@@ -261,7 +261,7 @@ void fAddTransactionToList(ListTransaction *listTx, User * sender, User * receiv
 
 }
 
-/** 
+/**
  * Transaction from coinbase to each user
  * \param blockchain
  * \param coinbase
@@ -274,7 +274,7 @@ bool fHelicopterMoney(Blockchain* blockchain,User * coinbase, Userbase * userbas
     if(blockchain == NULL || coinbase == NULL || userbase == NULL){
         return false;
     }
-    
+
     User * users[userbase->numberOfUsers];
     for(int i = 0; i < userbase->numberOfUsers; i++){
         users[i] = &userbase->users[i];
@@ -286,7 +286,7 @@ bool fHelicopterMoney(Blockchain* blockchain,User * coinbase, Userbase * userbas
         Block *latestBlock = fGetLatestBlock(blockchain);
         Block *newBlock = fCreateBlock();
         BYTE * merkleBin = NULL;
-        
+
         if(miner == NULL || latestBlock == NULL){
             return false;
         }
@@ -299,7 +299,7 @@ bool fHelicopterMoney(Blockchain* blockchain,User * coinbase, Userbase * userbas
 
         //coinbase gives money to receiver
         fAddTransactionToList(newBlock->txList,coinbase,receiver,amount);
-        
+
         merkleBin = fMerkleTree(newBlock->txList);
         if(merkleBin == NULL){
             return false;
@@ -333,7 +333,7 @@ bool fHelicopterMoney(Blockchain* blockchain,User * coinbase, Userbase * userbas
 
 }
 
-/** 
+/**
  * Fonction to calculate the moneraty mass
  * \param userbase
  * \returns Monetary mass
@@ -368,9 +368,9 @@ Transaction* fCreateTransaction(){
     return transaction;
 }
 
-/** 
+/**
  * Calculate de hash code of a transaction
- * \param transaction 
+ * \param transaction
  * \return Hashcode of the given transaction
  */
 void fCalculateHashTransaction(Transaction *tx) {
@@ -409,8 +409,8 @@ Block* fCreateGenesis(User * coinbase) {
     Block* genesis = fCreateBlock();
     genesis->timestamp = time(NULL);
     genesis->nonce = 0;
-    
-    /* prevHash of genesis is 0 
+
+    /* prevHash of genesis is 0
     Since prevHash is an array of 64 HEX values,
     we have to initialize it to 64 * '0'
     */
@@ -422,7 +422,7 @@ Block* fCreateGenesis(User * coinbase) {
     ListTransaction * newList = fCreateListTransaction();
     newList->size = 1;
     newList->tx = fCreateTransaction();
-  
+
     newList->tx[0].sender = coinbase;
     newList->tx[0].receiver = coinbase;
     newList->tx[0].amount = 0;
@@ -489,10 +489,10 @@ Userbase* fCreateUserbase(int numberOfUsers, int baseMoney){
     }
     userbase->users = users;
     userbase->numberOfUsers = numberOfUsers;
-    
+
     for (int i = 0; i < numberOfUsers; i++){
         snprintf(users[i].nom,USER_NAME_SIZE,"user%d",i);
-        userbase->users[i].wallet = fcreateWallet(&userbase->users[i], baseMoney);
+        userbase->users[i].wallet = fCreateWallet(&userbase->users[i], baseMoney);
     }
     return userbase;
 }
