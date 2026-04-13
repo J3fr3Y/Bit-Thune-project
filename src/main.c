@@ -15,13 +15,19 @@ int main(void){
         printf("3. Vérification de la cohérence de la blockchain\n");
         printf("4. Exporter la blockchain en .json\n");
         char* input = malloc(sizeof(char)*5); // poor string handling unsure abt that
-        scanf("%c", input);
-        if (*input == '1'){
-            Block* genesis = fcreate_genesis();
-            Blockchain* blockchain = fcreate_blockchain(diffculty, initialReward, genesis);
-            Utilisateur* userbase = fcreate_userbase(numberOfUsers, defaultAmount);
-            fview_userbase(userbase, numberOfUsers);
-        }
+	if (input == nullptr){
+		perror("Erreur fatale ");
+		exit(EXIT_FAILURE);
+	}
+	else{
+		scanf("%c", input);
+		if (*input == '1'){
+		    Block* genesis = fcreate_genesis();
+		    Blockchain* blockchain = fcreate_blockchain(diffculty, initialReward, genesis);
+		    Utilisateur* userbase = fcreate_userbase(numberOfUsers, defaultAmount);
+		    fview_userbase(userbase, numberOfUsers);
+		}
+	}
     }
 
 
