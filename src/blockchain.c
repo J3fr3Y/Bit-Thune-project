@@ -8,7 +8,6 @@
 #include "Sha256/sha256_utils.h"
 #define HASH_HEX_SIZE (SHA256_BLOCK_SIZE * 2 + 1)
 #define USER_NAME_SIZE 16
-//typedef struct s_block Block;
 
 typedef struct s_block {
     char hash[HASH_HEX_SIZE];
@@ -131,7 +130,6 @@ void fDestroyListTransaction(ListTransaction* listTx) {
 Fonction : allocates memory and adds the transaction to the transaction list in input
 Return : nothing */
 void fTransactionU1ToU2(ListTransaction* listTx, User* sender, User* receiver, long int amount) {
-	Transaction* tx = malloc(sizeof(Transaction));
 	if (fGetWalletValue(sender) < amount) {
         printf("Impossible transaction : not enough BT.\n");
         return;
@@ -322,7 +320,7 @@ bool fHelicopterMoney(Blockchain* blockchain,User * coinbase, Userbase * userbas
         fAddAmountWallet(receiver->wallet,amount);
         //reward for the miner
         fAddAmountWallet(miner->wallet,blockchain->initialReward);
-        printf("Helicopter money : %s reçoit %d BT | miner = %s | reward = %ld BT\n",
+        printf("Helicopter money : %s reçoit %ld BT | miner = %s | reward = %ld BT\n",
                receiver->nom,
                amount,
                miner->nom,

@@ -9,7 +9,7 @@
 //#define MACONSTANTE 1
 
 /* déclaration des types */
-//typedef ... MonType;
+
 typedef struct s_block Block;
 
 typedef struct s_blockchain Blockchain;
@@ -21,7 +21,7 @@ typedef struct s_listTransaction ListTransaction;
 typedef struct s_wallet Wallet;
 
 /* déclaration des fonctions */
-//int mapremierefonction(int unparametre, char unautreparametre);
+
 
 
 void fTransactionU1ToU2(ListTransaction* listTx, User* sender, User* receiver, long int amount);
