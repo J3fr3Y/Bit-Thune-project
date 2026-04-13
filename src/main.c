@@ -10,7 +10,7 @@ const int numberOfUsers = 50;
 int main(void){
     Block* genesis;
     Blockchain* blockchain;
-    Userbase* userbase = NULL;
+    Userbase* userbase = nullptr;
     printf("==== Main intéractif ====\n");
     while (1){
         printf("1. Création de la blockchain, la genesis ainsi que les utilisateurs\n");
@@ -18,6 +18,9 @@ int main(void){
         printf("3. Vérification de la cohérence de la blockchain\n");
         printf("4. Exporter la blockchain en .json\n");
         char* input = malloc(sizeof(char)*5); // poor string handling unsure abt that
+	if (input == nullptr){
+		perror("Erreur fatale ");
+		exit(EXIT_FAILURE);
         scanf("%c", input);
         if (*input == '1'){
             genesis = fCreateGenesis();
@@ -29,7 +32,7 @@ int main(void){
             int receiver = -1;
             int amount;
 
-            if (userbase == NULL){
+            if (userbase == nullptr){
                 printf("Blockchain non initialisée, lancement des fonction de création.");
                 genesis = fCreateGenesis();
                 blockchain = fCreateBlockchain(diffculty, initialReward, genesis);
