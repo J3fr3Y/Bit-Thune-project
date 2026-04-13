@@ -28,10 +28,10 @@ void fTransactionU1ToU2(ListTransaction* listTx, User* sender, User* receiver, l
 void fDetruireTransaction(Transaction* tx);
 
 void fPrintHash(BYTE hash[32]);
-
-BYTE* fMerkleTree(ListTransaction* listeTx);
+char* fHashBlock(Block* block);
 ListTransaction* fCreateListTransaction();
-
+User * fCreateCoinbase();
+char* fMerkleTree(ListTransaction* listeTx);
 Blockchain* fCreateBlockchain(int difficulty, int initialreward, Block* genesis);
 Userbase* fCreateUserbase(int numberOfUsers, int baseMoney);
 void fViewUserbase(Userbase* userbase);
@@ -49,7 +49,6 @@ void fAddAmountWallet(Wallet *wallet, int amount);
 void fRemoveAmountWallet(Wallet* wallet, int amount);
 int fget_wallet_value(User* user);
 Transaction* fCreateTransaction();
-BYTE* fHashBlock(Block* block);
 bool fMinerBloc(Block * bloc, const Blockchain * blockchain);
 void fPayU1toU2(User* sender, User* receiver, long int amount);
 
