@@ -5,24 +5,77 @@
 const int diffculty = 4;
 const int initialReward = 50000; // unsure abt those two
 const int defaultAmount = 50;
-const int numberOfUsers = 50;
+const int numberOfUsers = 10;
 
 int main(void){
+    Block* genesis;
+    Blockchain* blockchain;
+    Userbase* userbase = nullptr;
+    User* coinbase = fCreateCoinbase();
     printf("==== Main intéractif ====\n");
+    char input = '+'; // poor string handling unsure abt that
     while (1){
         printf("1. Création de la blockchain, la genesis ainsi que les utilisateurs\n");
         printf("2. Création d'une transaction\n");
         printf("3. Vérification de la cohérence de la blockchain\n");
-        printf("4. Exporter la blockchain en .json\n");
-        char* input = malloc(sizeof(char)*5); // poor string handling unsure abt that
-        scanf("%c", input);
-        if (*input == '1'){
-            Block* genesis = fcreate_genesis();
-            Blockchain* blockchain = fcreate_blockchain(diffculty, initialReward, genesis);
-            Utilisateur* userbase = fcreate_userbase(numberOfUsers, defaultAmount);
-            fview_userbase(userbase, numberOfUsers);
-        }
+        printf("4. Activer l'helicopter money\n");
+        printf("5. Afficher les blocks de la blockchain\n");
+        printf("6. Exporter vers un fichier .json\n");
+		scanf(" %c", &input);
+		printf("\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"); //lul
+		switch(input){
+			case '1':
+				genesis = fCreateGenesis(coinbase);
+				blockchain = fCreateBlockchain(diffculty, initialReward, genesis);
+				userbase = fCreateUserbase(numberOfUsers, defaultAmount);
+				fViewUserbase(userbase);
+				break;
+
+			case '2':
+				int sender = -1;
+				int receiver = -1;
+				int amount;
+
+				if (userbase == nullptr) {
+				    printf("Blockchain non initialisée, lancement des fonction de création.");
+					genesis = fCreateGenesis(coinbase);
+					blockchain = fCreateBlockchain(diffculty, initialReward, genesis);
+					userbase = fCreateUserbase(numberOfUsers, defaultAmount);
+				} else {
+      				  printf("Création d'une transaction.\n");
+      				  printf("Qui sera l'émetteur de la transaction ? (ex: 50 pour user50)\n");
+      				  scanf("%d", &sender);
+      				  printf("Qui sera le receveur de la transaction ? (ex: 50 pour user50)\n");
+      				  scanf("%d", &receiver);
+      				  printf("Quelle sera la somme de la transaction ? (ex: 50 pour 50 BT)\n");
+      				  scanf("%d", &amount);
+      				  User* u1 = fGetUser(userbase, sender);
+      				  User* u2 = fGetUser(userbase, receiver);
+      				  ListTransaction* listTx = fCreateListTransaction();
+      				  fTransactionU1ToU2(listTx, u1, u2, amount, blockchain, userbase);
+      				  printf("%s - Solde actuel : %d BT\n", fGetUsername(u1), fGetWalletValue(u1));
+      				  printf("%s - Solde actuel : %d BT\n", fGetUsername(u2), fGetWalletValue(u2));
+				}
+				break;
+			case '3':
+			    int value = 0;
+				fVerifyBlockChain(blockchain);
+			    break;
+			case '4':
+                fHelicopterMoney(blockchain, coinbase, userbase, initialReward);
+                break;
+            case '5':
+                fPrintBlocksOfBlockchain(blockchain);
+                break;
+            case '6':
+                if (fCreateJson(blockchain)){
+                    printf("blockchain.json a été créé.\n");
+                }
+                break;
+			default:
+				puts("Option non valide ou non implémentée");
+				break;
+		}
+		printf("Masse monétaire : %ld\n", fMoneyMass(userbase));
     }
-
-
 }
