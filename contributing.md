@@ -15,7 +15,7 @@
 
 **typedefs** are written in _PascalCase_
 
-**functions** start with an f and are written in _camelCase_. ex : ffactorFruits(...)
+**functions** start with an f and are written in _PascalCase_. ex : fFactorFruits(...)
 
 **Enums** start with an E and are written in _camelCase_. ex : EdayName
 
