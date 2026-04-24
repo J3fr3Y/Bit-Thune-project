@@ -22,34 +22,25 @@ typedef struct s_wallet Wallet;
 
 /* déclaration des fonctions */
 
-
-
-void fTransactionU1ToU2(ListTransaction* listTx, User* sender, User* receiver, long int amount);
-void fDetruireTransaction(Transaction* tx);
-
-void fPrintHash(BYTE hash[32]);
+void fPrintHash(BYTE hash[32]); //utils.h ?
 
 BYTE* fMerkleTree(ListTransaction* listeTx);
-ListTransaction* fCreateListTransaction();
 
 Blockchain* fCreateBlockchain(int difficulty, int initialreward, Block* genesis);
 Userbase* fCreateUserbase(int numberOfUsers, int baseMoney);
 void fViewUserbase(Userbase* userbase);
 User* fGetUser(Userbase* userbase, int userId);
-User* fPickMiner(User* users[], int nbUsers);
+User* fPickMiner(ListTransaction* listTx);
 void fview_userbase(Userbase* userbase);
 void fAddAmountWallet(Wallet* wallet, int amount);
 char* fGetUsername(User* user);
 Wallet* fCreateWallet(User* user, int amount);
-void fCalculateHashTransaction(Transaction *tx);
 void fCalculateHashcode(const Block * bloc, char hashRes[SHA256_BLOCK_SIZE * 2 + 1]);
 Block* fCreateGenesis(User * coinbase);
 int fGetWalletValue(User* user);
 void fAddAmountWallet(Wallet *wallet, int amount);
 void fRemoveAmountWallet(Wallet* wallet, int amount);
 int fget_wallet_value(User* user);
-Transaction* fCreateTransaction();
-BYTE* fHashBlock(Block* block);
 bool fMinerBloc(Block * bloc, const Blockchain * blockchain);
 void fPayU1toU2(User* sender, User* receiver, long int amount);
 

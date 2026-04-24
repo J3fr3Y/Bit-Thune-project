@@ -1,4 +1,5 @@
 #include "blockchain.h" //Inclure user.c plus tard
+#include "transaction.h"
 #include <time.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -8,7 +9,8 @@
 #include "Sha256/sha256_utils.h"
 
 #define HASH_HEX_SIZE (SHA256_BLOCK_SIZE * 2 + 1)
-#define FEESTX 1 //Frais de transaction (universel)
+#define FEES_TX 1 //Frais de transaction (universel)
+#define MAX_CAPACITY 10 //Buffer max de transaction
 
 typedef struct s_UTXO UTXO;
 
@@ -26,6 +28,7 @@ typedef struct s_transaction{
 typedef struct s_listTransaction{
     Transaction** tx;
     int size;
+	int capacity;
 } ListTransaction;
 
 typedef struct s_UTXO{
@@ -80,6 +83,24 @@ long int fGetUTXOUser(User* user) {
 		}
 	}
 	return sum;
+}
+
+/**
+ * Fonction to get the amount of an UTXO
+ * \param UTXO
+ * \return amount
+ */
+long int fGetAmountUTXO(UTXO* out) {
+	return out->amount;
+}
+
+/**
+ * Fonction to ge the owner of an UTXO
+ * \param UTXO
+ * \return owner
+ */
+User* fGetOwnerUTXO(UTXO* out) {
+	return out->owner;
 }
 
 /**
@@ -143,6 +164,7 @@ ListTransaction* fCreateListTransaction() {
     }
     listTx->size = 0;
     listTx->tx = NULL;
+	listTx->capacity = MAX_CAPACITY;
     return listTx;
 }
 
@@ -152,33 +174,45 @@ ListTransaction* fCreateListTransaction() {
  * \param sender
  * \param receiver
  * \param amount
+ * \return 0 if the transaction is done and -1 else
  */
-void fTransactionU1ToU2(ListTransaction* listTx, User* sender, User* receiver, long int amount) {
+int fTransactionU1ToU2(ListTransaction* listTx, User* sender, User* receiver, long int amount) {
 	if (fGetUTXOUser(sender) < amount) {
         printf("Impossible transaction : not enough BT.\n");
-        return;
+        return -1;
     }
-	Global* doTx = fInitGlobal();
-	global = fRemoveUTXOGlobal(sender, amount, doTx);
-    listTx->tx = realloc(listTx->tx, (listTx->size + 1) * sizeof(Transaction));
+	if (listTx->size + 1 > listTx->capacity) {
+		fprintf(stderr, "Maximum capacity has been reach, please create a new list of transaction\n");
+		return -1;
+	}
 
 	Transaction* transaction = NULL;
+	Global* doTx = fInitGlobal();
+	if (sender == receiver && strcmp(fGetUsername(sender), "coinbase")) { //Creation monaitaire de base
+		transaction->input = NULL;
+	} else {
+		global = fRemoveUTXOGlobal(sender, amount, doTx);
+		listTx->tx = realloc(listTx->tx, (listTx->size + 1) * sizeof(Transaction));
+		for (int i=0; i<doTx->size; i++) {
+			transaction->input[i] = doTx->listUTXO[i];
+		}
+	}
+
     transaction->sender = sender;
     transaction->receiver = receiver;
     transaction->amount = amount;
 	transaction->timestamp = time(NULL);
-
-	for (int i=0; i<doTx->size; i++) {
-		transaction->input[i] = doTx->listUTXO[i];
-	}
+	
 	fDestroyGlobal(&doTx);
 	transaction->output->owner = receiver;
-	transaction->output->amount = amount - FEESTX;
+	transaction->output->amount = amount - FEES_TX;
 	transaction->output->txSource = transaction;
 	fCalculateHashTransaction(transaction);
 	
 	fAddUTXOGlobal(transaction->output);
 	listTx->tx[listTx->size] = transaction;
+	listTx->size++;
+	return 0;
 }
 
 /**
@@ -197,6 +231,69 @@ void fCalculateHashTransaction(Transaction* tx) {
              tx->amount,
              tx->timestamp);
     sha256ofString((BYTE *) strTx, tx->hash);
+}
+
+/**
+ * Fonction to calculate the hash of a list of transaction
+ * \param ListTransaction
+ * \return list of hash
+ */
+BYTE* fListTxToListBYTE(ListTransaction* listTx) {
+    BYTE* liste = malloc(listTx->size * 32 * sizeof(BYTE));
+    for(int i = 0; i < listTx->size; i++) {
+        fHashTransaction(listTx->tx[i], &liste[i * 32]);
+    }
+    return liste;
+}
+
+/**
+ * Fonction to get the sender of a transaction
+ * \param transaction
+ * \return sender
+ */
+User* fGetSender(Transaction* tx) {
+	return tx->sender;
+}
+
+/**
+ * Fonction to get the hash of a transaction
+ * \param transaction
+ * \return hash
+ */
+char* fGetHashTx(Transaction* tx) {
+	return tx->hash;
+}
+
+/**
+ * Fonction to get the transaction at the index
+ * \param listTransaction
+ * \param index
+ * \return the transaction or NULL if out of index
+ */
+Transaction* fGetTxInList(ListTransaction* listTx, int index) {
+	if (index < listTx->size) {
+		return listTx->tx[index];
+	}
+	fprintf(stderr, "Index is out of range\n");
+	return NULL;
+}
+
+/**
+ * Fonction to get the size of a list of transaction
+ * \param listTransaction
+ * \return size
+ */
+int fGetListSize(ListTransaction* listTx) {
+	return listTx->size;
+}
+
+/**
+ * Fonction to calculate the difference between the capacity and the size
+ * \param ListTransaction
+ * \return 0 if capacity == size else the difference
+ */
+int fIsMaximumReach(ListTransaction* listTx) {
+	return listTx->capacity - listTx->size;
 }
 
 /**

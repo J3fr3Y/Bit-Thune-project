@@ -1,4 +1,5 @@
 #include "blockchain.h"
+#include "transaction.h"
 #include <time.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -43,31 +44,6 @@ typedef struct s_wallet{
     unsigned int amount;
 } Wallet;
 
-typedef struct s_transaction{
-    User* sender;
-    User* receiver;
-    long int amount;
-    int idKey;
-    time_t timestamp;
-    char hash[HASH_HEX_SIZE];
-} Transaction;
-
-typedef struct s_listTransaction{
-    Transaction* tx;
-    int size;
-} ListTransaction;
-
-ListTransaction* fCreateListTransaction() {
-    ListTransaction* listTx = malloc(sizeof(ListTransaction));
-    if(listTx == NULL){
-        perror("Eror malloc listTx");
-        exit(EXIT_FAILURE);
-    }
-    listTx->size = 0;
-    listTx->tx = NULL;
-    return listTx;
-}
-
 /**
  * Fonction to create the coinbase(Special user)
  *
@@ -98,17 +74,6 @@ static void fCombine2Hash(BYTE h1[32], BYTE h2[32], BYTE res[64]) {
     sha256_final(&ctx, res); //On met tout dans res
 }
 
-/*Parameters : transaction's list
-Fonction : free the transaction's list
-Return : nothing*/
-void fDestroyListTransaction(ListTransaction* listTx) {
-    if (listTx == NULL) {
-        return;
-    }
-    free(listTx->tx);
-    free(listTx);
-}
-
 /** Fonction to transform a binary hash SHA256 to a HEX strin
  *\param hashBin 32 bytes binary hash
  *\param hashHex Hex Strin of size HASH_HEX_SIZE
@@ -124,22 +89,6 @@ void fDestroyListTransaction(ListTransaction* listTx) {
     }
 
     hashHex[HASH_HEX_SIZE - 1] = '\0';
- }
-
-/*Entrée : transaction list, User sender, User receiver and amount
-Fonction : allocates memory and adds the transaction to the transaction list in input
-Return : nothing */
-void fTransactionU1ToU2(ListTransaction* listTx, User* sender, User* receiver, long int amount) {
-	if (fGetWalletValue(sender) < amount) {
-        printf("Impossible transaction : not enough BT.\n");
-        return;
-    }
-    listTx->tx = realloc(listTx->tx, (listTx->size + 1) * sizeof(Transaction));
-    listTx->tx[listTx->size].sender = sender;
-    listTx->tx[listTx->size].receiver = receiver;
-    listTx->tx[listTx->size].amount = amount;
-    listTx->size++;
-    fPayU1toU2(sender, receiver, amount);
 }
 
 /**
@@ -148,13 +97,6 @@ void fTransactionU1ToU2(ListTransaction* listTx, User* sender, User* receiver, l
 void fPayU1toU2(User* sender, User* receiver, long int amount){
     fRemoveAmountWallet(sender->wallet, amount);
     fAddAmountWallet(receiver->wallet, amount);
-}
-
-/*Entrée : une transaction
-Fonction : free la transaction
-Sortie : rien*/
-void fDetruireTransaction(Transaction* tx) {
-	free(tx);
 }
 
 /**
@@ -225,39 +167,6 @@ Block* fCreateBlock(){
     block->txList = NULL;
     return block;
 }
-/** Adds a transaction to the list of transactions
- * \param listTx
- * \param sender
- * \param receiver
- * \param amount
- *
- */
-void fAddTransactionToList(ListTransaction *listTx, User * sender, User * receiver, long int amount){
-    if(listTx == NULL || sender == NULL || receiver == NULL){
-        return;
-    }
-
-    Transaction * newTx = realloc(listTx->tx, (listTx->size + 1) * sizeof(Transaction));
-    if(newTx == NULL){
-        perror("Error realloc listTx");
-        exit(EXIT_FAILURE);
-    }
-
-    listTx->tx = newTx;
-
-    listTx->tx[listTx->size].sender = sender;
-    listTx->tx[listTx->size].receiver = receiver;
-    listTx->tx[listTx->size].amount = amount;
-    listTx->tx[listTx->size].idKey = 0;
-    listTx->tx[listTx->size].timestamp = time(NULL);
-    listTx->tx[listTx->size].hash[0] = '\0';
-
-    fCalculateHashTransaction(&listTx->tx[listTx->size]);
-
-    listTx->size++;
-
-
-}
 
 /**
  * Transaction from coinbase to each user
@@ -273,30 +182,30 @@ bool fHelicopterMoney(Blockchain* blockchain,User * coinbase, Userbase * userbas
         return false;
     }
 
-    User * users[userbase->numberOfUsers];
-    for(int i = 0; i < userbase->numberOfUsers; i++){
-        users[i] = &userbase->users[i];
-    }
+    //User * users[userbase->numberOfUsers];
+    //for(int i = 0; i < userbase->numberOfUsers; i++){
+    //    users[i] = &userbase->users[i];
+    //}
 
     for (int i = 0; i < userbase->numberOfUsers; i++){
         User * receiver = &userbase->users[i];
-        User * miner = fPickMiner(users,userbase->numberOfUsers);
-        Block *latestBlock = fGetLatestBlock(blockchain);
         Block *newBlock = fCreateBlock();
+        newBlock->txList= fCreateListTransaction();
+        User * miner = fPickMiner(newBlock->txList);
+        Block *latestBlock = fGetLatestBlock(blockchain);
         BYTE * merkleBin = NULL;
 
         if(miner == NULL || latestBlock == NULL){
             return false;
         }
 
-        newBlock->txList= fCreateListTransaction();
         newBlock->timestamp = time(NULL);
         newBlock->nonce = 0;
         newBlock->next = NULL;
         strcpy(newBlock->prevHash,latestBlock->hash);
 
         //coinbase gives money to receiver
-        fAddTransactionToList(newBlock->txList,coinbase,receiver,amount);
+        fTransactionU1ToU2(newBlock->txList,coinbase,receiver,amount);
 
         merkleBin = fMerkleTree(newBlock->txList);
         if(merkleBin == NULL){
@@ -348,44 +257,6 @@ long int fMoneyMass(Userbase *userbase){
 
     return total;
 }
-/** Function that initializes and empty transaction
- */
-Transaction* fCreateTransaction(){
-    Transaction* transaction = malloc(sizeof(Transaction));
-    if (transaction == NULL){
-        perror("Error transaction null");
-        exit(EXIT_FAILURE);
-    }
-
-    transaction->sender = NULL;
-    transaction->receiver = NULL;
-    transaction->amount = 0;
-    transaction->idKey = 0;
-    transaction->timestamp = 0;
-    transaction->hash[0] = '\0';
-    return transaction;
-}
-
-/**
- * Calculate de hash code of a transaction
- * \param transaction
- * \return Hashcode of the given transaction
- */
-void fCalculateHashTransaction(Transaction *tx) {
-    char strTx[512];
-
-    if (tx == NULL) {
-        return;
-    }
-
-    snprintf(strTx, sizeof(strTx), "%s|%s|%ld|%ld|%d",
-             tx->sender->nom,
-             tx->receiver->nom,
-             tx->amount,
-             (long) tx->timestamp,
-             tx->idKey);
-    sha256ofString((BYTE *) strTx, tx->hash);
-}
 
 void fRemoveAmountWallet(Wallet* wallet, int amount){
     wallet->amount -= amount;
@@ -418,16 +289,7 @@ Block* fCreateGenesis(User * coinbase) {
     genesis->prevHash[HASH_HEX_SIZE - 1] = '\0';
 
     ListTransaction * newList = fCreateListTransaction();
-    newList->size = 1;
-    newList->tx = fCreateTransaction();
-
-    newList->tx[0].sender = coinbase;
-    newList->tx[0].receiver = coinbase;
-    newList->tx[0].amount = 0;
-    newList->tx[0].idKey = 0;
-    newList->tx[0].timestamp = time(NULL);
-    newList->tx[0].hash[0]= '\0';
-    fCalculateHashTransaction(&newList->tx[0]);
+    fTransactionU1ToU2(newList, coinbase, coinbase, 0); //Creation monaitaire speciale
 
     genesis->txList = newList;
 
@@ -526,28 +388,6 @@ static int fSizeListeBYTE(BYTE* liste) {
     }
     return i;
 }
-/*Parameters : a transaction, the hash for the transaction
-Fonction : transform the transaction into char* then hash it
-Return : nothing*/
-static void fHashTransaction(Transaction transaction, BYTE hash[32]) {
-    SHA256_CTX ctx;
-    char strTx[256];
-    snprintf(strTx, sizeof(strTx), "%s send %ld BT to %s", transaction.sender->nom, transaction.amount, transaction.receiver->nom);
-    sha256_init(&ctx);
-    sha256_update(&ctx, (BYTE*)strTx, strlen(strTx));
-    sha256_final(&ctx, hash);
-}
-
-/*Parameters : a list of transactions
-Fonction : create a list of hashed transactions
-Return : list of hashed transactions*/
-static BYTE* fListTxToListBYTE(ListTransaction* listTx) {
-    BYTE* liste = malloc(listTx->size * 32 * sizeof(BYTE));
-    for(int i = 0; i < listTx->size; i++) {
-        fHashTransaction(listTx->tx[i], &liste[i * 32]);
-    }
-    return liste;
-}
 
 /*Parameters : a list of transactions
 Fonction : build the merkle tree of the list
@@ -575,22 +415,32 @@ BYTE* fMerkleTree(ListTransaction* listeTx) {
     return liste;
 }
 
-BYTE* fHashBlock(Block* block) {
-    SHA256_CTX ctx;
-    char strBlock[256];
-    snprintf(strBlock, sizeof(strBlock), "%s%d%s%s%s", block->next, block->nonce, block->prevHash, block->timestamp, block->merkleTree);
-    sha256_init(&ctx);
-    sha256_update(&ctx, (BYTE*)strBlock, strlen(strBlock));
-    sha256_final(&ctx, block->hash);
-    return block->hash;
+/** Fonction pour calculer le hashcode du block
+  * \param bloc Bloc dont on veut calculer son hashcode
+  * \param hashRes hashcode resultant
+ */
+void fCalculateHashcode(const Block * bloc, char hashRes[SHA256_BLOCK_SIZE * 2 + 1]){
+    //buffer pour stocker les donnees du bloc
+    char donneesBloc[1024];
+
+    if (bloc == NULL || hashRes == NULL) {
+        return;
+    }
+
+    snprintf(donneesBloc,sizeof(donneesBloc),"%s|%s|%ld|%u",
+    bloc->prevHash,
+    bloc->merkleTree,
+    (long) bloc->timestamp,
+    bloc->nonce);
+
+    sha256ofString((BYTE *) donneesBloc, hashRes);
 }
 
 int fVerifyBlockChain(Blockchain* bc) {
     if (bc->size == 0) {
         return 0;
     }
-    BYTE hNull;
-    if (bc->genesis->prevHash == hNull) { //If the genesis has a previous
+    if (!strcmp(bc->genesis->prevHash, "")) { //If the genesis has a previous
         return 1;
     }
     Block* cur = bc->genesis->next;
@@ -608,10 +458,14 @@ int fVerifyBlockChain(Blockchain* bc) {
         if (cur->timestamp < prev->timestamp) { //If the current block is younger than the previous
             return 1;
         }
-        if (cur->hash != fHashBlock(cur)) { //If the block has his right hash
+        char* hashCur = cur->hash;
+        fCalculateHashcode(cur, cur->hash);
+        if (!strcmp(cur->hash, hashCur)) { //If the block has his right hash
             return 1;
         }
-        if (fMerkleTree(cur->txList) != cur->merkleTree) { //If the just built merkle tree is different
+        char cmpMerkle[SHA256_BLOCK_SIZE * 2 + 1];
+        sha256ofString(fMerkleTree(cur->txList), cmpMerkle);
+        if (!strcmp(cur->merkleTree, cmpMerkle)) { //If the just built merkle tree is different
             return 1;
         }
         prev = cur;
@@ -643,12 +497,12 @@ void fPrintHash(BYTE hash[32]) {
  * \param nbUsers Nombre d'Users
  * \return Le mineur choisi ou NULL si il y a une erreur
 */
-User* fPickMiner(User* users[], int nbUsers){
-    if (users == NULL || nbUsers <= 0) {
+User* fPickMiner(ListTransaction* listTx){
+    if (listTx == NULL || fGetListSize(listTx) == 0) {
         return NULL;
     }
-    int indexMineur = rand() % nbUsers;
-    User * miner = users[indexMineur];
+    int indexMineur = rand() % fGetListSize(listTx);
+    User * miner = fGetSender(fGetTxInList(listTx, indexMineur));
     return miner;
 }
 
@@ -672,26 +526,7 @@ User* fPickMiner(User* users[], int nbUsers){
     return true;
  }
 
- /** Fonction pour calculer le hashcode du block
-  * \param bloc Bloc dont on veut calculer son hashcode
-  * \param hashRes hashcode resultant
- */
-void fCalculateHashcode(const Block * bloc, char hashRes[SHA256_BLOCK_SIZE * 2 + 1]){
-    //buffer pour stocker les donnees du bloc
-    char donneesBloc[1024];
 
-    if (bloc == NULL || hashRes == NULL) {
-        return;
-    }
-
-    snprintf(donneesBloc,sizeof(donneesBloc),"%s|%s|%ld|%u",
-    bloc->prevHash,
-    bloc->merkleTree,
-    (long) bloc->timestamp,
-    bloc->nonce);
-
-    sha256ofString((BYTE *) donneesBloc, hashRes);
-}
 
 
 /** Fonction qui fait le minage d'un bloc
@@ -730,8 +565,8 @@ bool fMinerBloc(Block * bloc, const Blockchain * blockchain){
  * \return Le mineur choisi, ou NULL en cas d'erreu
  */
 
-User * fMinageComplet(Block * bloc, User * Users[], int nbUsers, Blockchain * blockchain){
-    User* mineur = fPickMiner(Users,nbUsers);
+User * fMinageComplet(Block * bloc, Blockchain * blockchain){
+    User* mineur = fPickMiner(bloc->txList);
 
     if (mineur == NULL) {
         return NULL;
