@@ -17,10 +17,11 @@ Global* fDestroyGlobal();
 
 //List fonctions
 ListTransaction* fCreateListTransaction();
+Transaction* fCreateTransaction();
 int fTransactionU1ToU2(ListTransaction* listTx, User* sender, User* receiver, long int amount);
 void fCalculateHashTransaction(Transaction *tx);
 BYTE* fListTxToListBYTE(ListTransaction* listTx);
-
+void fAddTransactionToList(ListTransaction* listTx, User* sender, User* receiver, long int amount);
 //Getter
 User* fGetSender(Transaction* tx);
 User* fGetReceiver(Transaction* tx);
@@ -30,6 +31,8 @@ int fIsMaximumReach(ListTransaction* listTx);
 Transaction* fGetTransactionFromList(ListTransaction* list, int index);
 int fGetTxAmount(Transaction* tx);
 char* fGetHashTx(Transaction* tx);
+int fGetListTransactionSize(const ListTransaction * listTx);
+
 //Free
 void fDestroyTransaction(Transaction** tx);
 void fDestroyListTransaction(ListTransaction* listTx);

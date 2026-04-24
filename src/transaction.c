@@ -343,34 +343,37 @@ void fDetruireTransaction(Transaction* tx) {
 	free(tx);
 }
 
-/** Adds a transaction to the list of transactions
+/** Fonction to add a transaction to a Transaction List
  * \param listTx
  * \param sender
  * \param receiver
  * \param amount
- *
  */
-void fAddTransactionToList(ListTransaction *listTx, User * sender, User * receiver, long int amount){
-    if(listTx == NULL || sender == NULL || receiver == NULL){
+void fAddTransactionToList(ListTransaction* listTx, User* sender, User* receiver, long int amount){
+	if(listTx == NULL || sender == NULL || receiver == NULL){
         return;
     }
 
-    Transaction * newTx = realloc(listTx->tx, (listTx->size + 1) * sizeof(Transaction));
-    if(newTx == NULL){
+    //Resize the array of Transaction pointers
+    Transaction **newArray = realloc(listTx->tx, (listTx->size + 1) * sizeof(Transaction *));
+    if(newArray == NULL){
         perror("Error realloc listTx");
         exit(EXIT_FAILURE);
     }
 
-    listTx->tx = &newTx;
+    listTx->tx = newArray;
 
-    listTx->tx[listTx->size]->sender = sender;
-    listTx->tx[listTx->size]->receiver = receiver;
-    listTx->tx[listTx->size]->amount = amount;
-    listTx->tx[listTx->size]->timestamp = time(NULL);
-    listTx->tx[listTx->size]->hash[0] = '\0';
+    //Creates  new transaction
+    Transaction *transaction = fCreateTransaction();
+    transaction->sender = sender;
+    transaction->receiver = receiver;
+    transaction->amount = amount;
+    transaction->timestamp = time(NULL);
+    transaction->hash[0] = '\0';
+    fCalculateHashTransaction(transaction);
 
-    fCalculateHashTransaction(listTx->tx[listTx->size]);
-
+    //Add it to the list
+    listTx->tx[listTx->size] = transaction;
     listTx->size++;
 }
 
@@ -389,4 +392,12 @@ Transaction* fCreateTransaction(){
     transaction->timestamp = 0;
     transaction->hash[0] = '\0';
     return transaction;
+}
+
+/** Function to get the size of a Transaction list
+ * \param ListTx Transaction List
+ * \returns size of the Transaction list
+ */
+int fGetListTransactionSize(const ListTransaction * listTx){
+	return listTx->size;
 }

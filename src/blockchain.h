@@ -7,8 +7,6 @@
 #include "transaction.h"
 #include "user.h"
 #include "wallet.h"
-/* déclarations de constantes symboliques */
-//#define MACONSTANTE 1
 
 /* déclaration des types */
 

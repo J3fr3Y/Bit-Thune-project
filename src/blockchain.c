@@ -157,17 +157,7 @@ Block* fCreateGenesis(User * coinbase) {
     genesis->prevHash[HASH_HEX_SIZE - 1] = '\0';
 
     ListTransaction * newList = fCreateListTransaction();
-    newList->size = 1;
-    newList->tx = fCreateTransaction();
-
-    newList->tx[0].sender = coinbase;
-    newList->tx[0].receiver = coinbase;
-    newList->tx[0].amount = 0;
-    newList->tx[0].idKey = 0;
-    newList->tx[0].timestamp = time(NULL);
-    newList->tx[0].hash[0]= '\0';
-    fCalculateHashTransaction(&newList->tx[0]);
-
+    fAddTransactionToList(newList,coinbase,coinbase,0);
     genesis->txList = newList;
 
     char* merkleBin = fMerkleTree(newList);
