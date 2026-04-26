@@ -1,4 +1,6 @@
 #include "blockchain.h"
+#include "user.h"
+#include "transaction.h"
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -52,7 +54,7 @@ int main(void){
       				  User* u1 = fGetUser(userbase, sender);
       				  User* u2 = fGetUser(userbase, receiver);
       				  ListTransaction* listTx = fCreateListTransaction();
-      				  fTransactionU1ToU2(listTx, u1, u2, amount, blockchain, userbase);
+      				  fTransactionU1ToU2(listTx, u1, u2, amount);
       				  printf("%s - Solde actuel : %d BT\n", fGetUsername(u1), fGetWalletValue(u1));
       				  printf("%s - Solde actuel : %d BT\n", fGetUsername(u2), fGetWalletValue(u2));
 				}

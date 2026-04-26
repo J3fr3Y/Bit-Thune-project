@@ -3,6 +3,7 @@
 
 #include "Sha256/sha256_utils.h"
 #include "user.h"
+#include "time.h"
 typedef struct s_transaction Transaction;
 typedef struct s_listTransaction ListTransaction;
 typedef struct s_UTXO UTXO;
@@ -28,10 +29,14 @@ User* fGetReceiver(Transaction* tx);
 Transaction* fGetTxInList(ListTransaction* listTx, int index);
 int fGetListSize(ListTransaction* listTx);
 int fIsMaximumReach(ListTransaction* listTx);
-Transaction* fGetTransactionFromList(ListTransaction* list, int index);
+Transaction* fGetTxInList(ListTransaction* listTx, int index);
 int fGetTxAmount(Transaction* tx);
 char* fGetHashTx(Transaction* tx);
 int fGetListTransactionSize(const ListTransaction * listTx);
+time_t* fGetTxTimestamp(Transaction* tx);
+
+User* fGetTxSender(Transaction* tx);
+User* fGetTxReceiver(Transaction* tx);
 
 //Free
 void fDestroyTransaction(Transaction** tx);

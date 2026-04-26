@@ -1,7 +1,12 @@
 #ifndef __USER__
 #define __USER__
+#include "wallet.h"
 typedef struct s_user User;
 typedef struct s_userbase Userbase;
 int fGetNumberOfUsers(Userbase* userbase);
 char* fGetUsername(User* user);
+Userbase* fCreateUserbase(int numberOfUsers, int baseMoney);
+User* fCreateCoinbase();
+void fViewUserbase(Userbase* userbase);
+Wallet* fGetWalletFromUser(User* user);
 #endif

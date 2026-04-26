@@ -7,6 +7,7 @@
 #include "user.h"
 #include "transaction.h"
 #include "wallet.h"
+#include <time.h>
 
 /*Parameters : hashed transaction 1, hashed transaction 2, result of combine
 Fonction : combine the 2 hashs to stock it in the result
@@ -127,7 +128,7 @@ User* fPickMiner(Userbase* userbase){
  * \param bloc Bloc dont on veut calculer son hashcode
  * \param hashRes hashcode resultant
 */
-void fCalculateHashcode(const Block * bloc, char hashRes[SHA256_BLOCK_SIZE * 2 + 1]){
+void fCalculateHashcode(Block * bloc, char hashRes[SHA256_BLOCK_SIZE * 2 + 1]){
    //buffer pour stocker les donnees du bloc
    char donneesBloc[1024];
 
@@ -136,118 +137,11 @@ void fCalculateHashcode(const Block * bloc, char hashRes[SHA256_BLOCK_SIZE * 2 +
    }
 
    snprintf(donneesBloc,sizeof(donneesBloc),"%s|%s|%ld|%u",
-   bloc->prevHash,
-   bloc->merkleTree,
-   (long) bloc->timestamp,
-   bloc->nonce);
+       fGetBlockPrevHash(bloc),
+       fGetBlockMerkleTree(bloc),
+       fGetBlockTimestamp(bloc),
+       fGetBlockNonce(bloc));
 
    sha256ofString((BYTE *) donneesBloc, hashRes);
-}
 
-/** Fonction qui fait le minage d'un bloc
- * \param bloc Bloc de la Blockchain a miner
- * \return Indique si le minage du bloc a été réalisé
-*/
-
-bool fMinerBloc(Block * bloc, const Blockchain * blockchain){
-    if(bloc == NULL || blockchain == NULL){
-        return false;
-    }
-
-    //on initialise la nonce du bloc a 0
-    bloc->nonce = 0;
-
-    if (bloc->timestamp == 0) {
-        bloc->timestamp = time(NULL);
-    }
-
-    //premier calcul de la nonce
-    fCalculateHashcode(bloc,bloc->hash);
-    while(!fVerifyDifficulty(bloc,blockchain)){
-        bloc->nonce++;
-        //on recalcule le hash du bloc
-        fCalculateHashcode(bloc,bloc->hash);
-    }
-    return true;
-}
-
-
-bool fCreateJson(Blockchain* bc) {
-    FILE* f = fopen("blockchain.json", "w");
-    if (f == NULL) {
-        perror("Failed to open the file");
-        return false;
-    }
-    fprintf(f, "{\n");
-    fprintf(f, "\"Name\": \"Bit Thune\",\n");
-    fprintf(f, "\"Money supply\": %ld,\n", bc->initialReward * bc->size);
-    fprintf(f, "\"blockchain\":{\n");
-    fprintf(f, "\"Difficulty\": %u,\n", bc->difficulty);
-    fprintf(f, "\"Nb blocks\": %zu,\n", bc->size);
-    fprintf(f, "\"Actual reward\": %ld,\n", bc->initialReward);
-    fprintf(f, "\"blocks\":[\n");
-
-    Block* cur = bc->genesis;
-    int blockIndex = bc->size - 1;
-    while(cur != NULL) {
-        char date[100];
-        ctime_r(&cur->timestamp, date);
-        date[strcspn(date, "\n")] = 0;
-
-        fprintf(f, "{\n");
-        fprintf(f, "\"index\": %d,\n", blockIndex--);
-        fprintf(f, "\"time stamp\": \"%s\",\n", date);
-        fprintf(f, "\"previous hash\": \"%s\",\n", cur->prevHash);
-        fprintf(f, "\"Nb tx\": %d,\n", cur->txList->size);
-        fprintf(f, "\"transactions\":[\n");
-
-        for(int i = 0; i < cur->txList->size; i++) {
-            Transaction tx = cur->txList->tx[i];
-            char txDate[100];
-            ctime_r(&tx.timestamp, txDate);
-            txDate[strcspn(txDate, "\n")] = 0;
-
-            fprintf(f, "{\n");
-            fprintf(f, "\"TxId\": \"%s\",\n", tx.hash);
-            fprintf(f, "\"Timestamp\": \"%s\",\n", txDate);
-            fprintf(f, "\"Sender\": \"%s\",\n", tx.sender->nom);
-            fprintf(f, "\"Receiver\": \"%s\",\n", tx.receiver->nom);
-            fprintf(f, "\"Amount\": %ld,\n", tx.amount);
-            fprintf(f, "\"Nb inputs\": 0,\n");
-            fprintf(f, "\"Inputs list\":[],\n");
-            fprintf(f, "\"Nb outputs\": 1,\n");
-            fprintf(f, "\"Outputs list\":[\n");
-            fprintf(f, "{");
-            fprintf(f, "\"out index\": 0, ");
-            fprintf(f, "\"Categorie\": \"transfer\", ");
-            fprintf(f, "\"Timestamp\": \"%s\", ", txDate);
-            fprintf(f, "\"lock\": \"<tx sign %s><pubKey%s>DUPHASH\", ", tx.receiver->nom, tx.receiver->nom);
-            fprintf(f, "\"Amount\": %ld", tx.amount);
-            fprintf(f, "}\n");
-            fprintf(f, "]");
-            fprintf(f, ",\n\"Comments\": \"standard\"");
-            fprintf(f, "}");
-
-            if (i < cur->txList->size-1)
-                fprintf(f, ",");
-            fprintf(f, "\n");
-        }
-        fprintf(f, "],\n");
-        fprintf(f, "\"Merkle root\": \"%s\",\n", cur->merkleTree);
-        fprintf(f, "\"current hash\": \"%s\",\n", cur->hash);
-        fprintf(f, "\"nonce\": %u,\n", cur->nonce);
-        fprintf(f, "\"miner name\": \"coinbase\",\n");
-        fprintf(f, "\"comment\": \"block\"\n");
-        fprintf(f, "}");
-
-        if (cur->next != NULL)
-            fprintf(f, ",");
-        fprintf(f, "\n");
-        cur = cur->next;
-    }
-    fprintf(f, "]\n");
-    fprintf(f, "}\n");
-    fprintf(f, "}\n");
-    fclose(f);
-    return true;
 }

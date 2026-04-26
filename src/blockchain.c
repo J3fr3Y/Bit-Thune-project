@@ -35,7 +35,7 @@ void fPrintBlocksOfBlockchain(Blockchain* blockchain){
         printf("Block (%s) créé à %ld\nHash précédent : %s\n", current->hash, current->timestamp, current->prevHash);
         for (int i = 0; i < fGetListSize(current->txList); i++){
             Transaction* currentTx = fGetTxInList(current->txList, i);
-            printf("%s a envoyé %d BT à %s (%s)\n", fGetUsername(fGetSender(currentTx)), fGetTxAmount(currentTx), fGetUsername(fGetReceiver(currentTx)), fGetHashTx(currentTx));
+            printf("%s a envoyé %d BT à %s (%s)\n", fGetUsername(fGetTxSender(currentTx)), fGetTxAmount(currentTx), fGetUsername(fGetTxReceiver(currentTx)), fGetHashTx(currentTx));
 
         }
         printf("-------------------\n");
@@ -60,6 +60,23 @@ Block* fGetLatestBlock(Blockchain * blockchain){
     }
     return block;
 }
+
+char* fGetBlockPrevHash(Block* block){
+    return block->prevHash;
+}
+
+char* fGetBlockMerkleTree(Block* block){
+    return block->merkleTree;
+}
+
+time_t fGetBlockTimestamp(Block* block){
+    return block->timestamp;
+}
+
+unsigned int fGetBlockNonce(Block* block){
+    return block->nonce;
+}
+
 /** Fonction that creates and initializes it and new block
  * \returns New empty block
 */
@@ -79,6 +96,7 @@ Block* fCreateBlock(){
     block->txList = NULL;
     return block;
 }
+
 char* fGetHashBlock(Block* block){
     char strBlock[256];
     char* strBlockFinal = malloc(256*sizeof(char));
@@ -86,12 +104,14 @@ char* fGetHashBlock(Block* block){
     sha256ofString((BYTE*)strBlock, strBlockFinal);
     return strBlockFinal;
 }
+
 char* fHashBlock(Block* block) {
     char strBlock[256];
     snprintf(strBlock, sizeof(strBlock), "%s%d%s%ld%s", (char*)block->next, block->nonce, block->prevHash, block->timestamp, block->merkleTree);
     sha256ofString((BYTE*)strBlock, block->hash);
     return block->hash;
 }
+
 bool fMine(Blockchain* blockchain, User* sender, User* receiver, Userbase* userbase, int amount){
     User* miner = fPickMiner(userbase);
     Block* latestBlock = fGetLatestBlock(blockchain);
@@ -278,4 +298,110 @@ int fVerifyBlockChain(Blockchain* bc) {
         return false;
     }
     return true;
+ }
+ /** Fonction qui fait le minage d'un bloc
+  * \param bloc Bloc de la Blockchain a miner
+  * \return Indique si le minage du bloc a été réalisé
+ */
+
+ bool fMinerBloc(Block * bloc, const Blockchain * blockchain){
+     if(bloc == NULL || blockchain == NULL){
+         return false;
+     }
+
+     //on initialise la nonce du bloc a 0
+     bloc->nonce = 0;
+
+     if (bloc->timestamp == 0) {
+         bloc->timestamp = time(NULL);
+     }
+
+     //premier calcul de la nonce
+     fCalculateHashcode(bloc,bloc->hash);
+     while(!fVerifyDifficulty(bloc,blockchain)){
+         bloc->nonce++;
+         //on recalcule le hash du bloc
+         fCalculateHashcode(bloc,bloc->hash);
+     }
+     return true;
+ }
+
+bool fCreateJson(Blockchain* bc) {
+     FILE* f = fopen("blockchain.json", "w");
+     if (f == NULL) {
+         perror("Failed to open the file");
+         return false;
+     }
+     fprintf(f, "{\n");
+     fprintf(f, "\"Name\": \"Bit Thune\",\n");
+     fprintf(f, "\"Money supply\": %ld,\n", bc->initialReward * bc->size);
+     fprintf(f, "\"blockchain\":{\n");
+     fprintf(f, "\"Difficulty\": %u,\n", bc->difficulty);
+     fprintf(f, "\"Nb blocks\": %zu,\n", bc->size);
+     fprintf(f, "\"Actual reward\": %ld,\n", bc->initialReward);
+     fprintf(f, "\"blocks\":[\n");
+
+     Block* cur = bc->genesis;
+     int blockIndex = bc->size - 1;
+     while(cur != NULL) {
+         char date[100];
+         ctime_r(&cur->timestamp, date);
+         date[strcspn(date, "\n")] = 0;
+
+         fprintf(f, "{\n");
+         fprintf(f, "\"index\": %d,\n", blockIndex--);
+         fprintf(f, "\"time stamp\": \"%s\",\n", date);
+         fprintf(f, "\"previous hash\": \"%s\",\n", cur->prevHash);
+         fprintf(f, "\"Nb tx\": %d,\n", fGetListSize(cur->txList));
+         fprintf(f, "\"transactions\":[\n");
+
+         for(int i = 0; i < fGetListSize(cur->txList); i++) {
+             Transaction* tx = fGetTxInList(cur->txList, i);
+             char txDate[100];
+             ctime_r(fGetTxTimestamp(tx), txDate);
+             txDate[strcspn(txDate, "\n")] = 0;
+
+             fprintf(f, "{\n");
+             fprintf(f, "\"TxId\": \"%s\",\n", fGetHashTx(tx));
+             fprintf(f, "\"Timestamp\": \"%s\",\n", txDate);
+             fprintf(f, "\"Sender\": \"%s\",\n", fGetUsername(fGetTxSender(tx)));
+             fprintf(f, "\"Receiver\": \"%s\",\n", fGetUsername(fGetTxReceiver(tx)));
+             fprintf(f, "\"Amount\": %d,\n", fGetTxAmount(tx));
+             fprintf(f, "\"Nb inputs\": 0,\n");
+             fprintf(f, "\"Inputs list\":[],\n");
+             fprintf(f, "\"Nb outputs\": 1,\n");
+             fprintf(f, "\"Outputs list\":[\n");
+             fprintf(f, "{");
+             fprintf(f, "\"out index\": 0, ");
+             fprintf(f, "\"Categorie\": \"transfer\", ");
+             fprintf(f, "\"Timestamp\": \"%s\", ", txDate);
+             fprintf(f, "\"lock\": \"<tx sign %s><pubKey%s>DUPHASH\", ", fGetUsername(fGetTxReceiver(tx)), fGetUsername(fGetTxReceiver(tx)));
+             fprintf(f, "\"Amount\": %d", fGetTxAmount(tx));
+             fprintf(f, "}\n");
+             fprintf(f, "]");
+             fprintf(f, ",\n\"Comments\": \"standard\"");
+             fprintf(f, "}");
+
+             if (i < fGetListSize(cur->txList)-1)
+                 fprintf(f, ",");
+             fprintf(f, "\n");
+         }
+         fprintf(f, "],\n");
+         fprintf(f, "\"Merkle root\": \"%s\",\n", cur->merkleTree);
+         fprintf(f, "\"current hash\": \"%s\",\n", cur->hash);
+         fprintf(f, "\"nonce\": %u,\n", cur->nonce);
+         fprintf(f, "\"miner name\": \"coinbase\",\n");
+         fprintf(f, "\"comment\": \"block\"\n");
+         fprintf(f, "}");
+
+         if (cur->next != NULL)
+             fprintf(f, ",");
+         fprintf(f, "\n");
+         cur = cur->next;
+     }
+     fprintf(f, "]\n");
+     fprintf(f, "}\n");
+     fprintf(f, "}\n");
+     fclose(f);
+     return true;
  }

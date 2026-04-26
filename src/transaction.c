@@ -1,3 +1,4 @@
+#include "transaction.h"
 #include "blockchain.h"
 #include "utils.h"
 #include "wallet.h"
@@ -21,7 +22,7 @@ typedef struct s_transaction{
     User* receiver;
     long int amount;
     //int idKey;
-    time_t timestamp;
+    time_t* timestamp;
     char hash[HASH_HEX_SIZE];
 	UTXO** input;
 	UTXO* output;
@@ -94,6 +95,10 @@ long int fGetUTXOUser(User* user) {
  */
 long int fGetAmountUTXO(UTXO* out) {
 	return out->amount;
+}
+
+int fGetTxAmount(Transaction *tx){
+    return tx->amount;
 }
 
 /**
@@ -203,9 +208,9 @@ int fTransactionU1ToU2(ListTransaction* listTx, User* sender, User* receiver, lo
     transaction->sender = sender;
     transaction->receiver = receiver;
     transaction->amount = amount;
-	transaction->timestamp = time(NULL);
+    time(transaction->timestamp);
 
-	fDestroyGlobal(&doTx);
+	fDestroyGlobal();
 	transaction->output->owner = receiver;
 	transaction->output->amount = amount - FEES_TX;
 	transaction->output->txSource = transaction;
@@ -227,11 +232,11 @@ void fCalculateHashTransaction(Transaction* tx) {
         return;
     }
 
-    snprintf(strTx, sizeof(strTx), "%s|%s|%ld|%ld",
+    snprintf(strTx, sizeof(strTx), "%s|%s|%ld|%jd",
              fGetUsername(tx->sender),
              fGetUsername(tx->receiver),
              tx->amount,
-             tx->timestamp);
+             *tx->timestamp);
     sha256ofString((BYTE *) strTx, tx->hash);
 }
 /*Parameters : a transaction, the hash for the transaction
@@ -271,6 +276,18 @@ User* fGetSender(Transaction* tx) {
  */
 char* fGetHashTx(Transaction* tx) {
 	return tx->hash;
+}
+
+time_t* fGetTxTimestamp(Transaction* tx){
+    return tx->timestamp;
+}
+
+User* fGetTxSender(Transaction* tx){
+    return tx->sender;
+}
+
+User* fGetTxReceiver(Transaction* tx){
+    return tx->receiver;
 }
 
 /**
@@ -368,7 +385,7 @@ void fAddTransactionToList(ListTransaction* listTx, User* sender, User* receiver
     transaction->sender = sender;
     transaction->receiver = receiver;
     transaction->amount = amount;
-    transaction->timestamp = time(NULL);
+    time(transaction->timestamp);
     transaction->hash[0] = '\0';
     fCalculateHashTransaction(transaction);
 

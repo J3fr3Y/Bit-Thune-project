@@ -2,7 +2,7 @@
 #include <stdlib.h>
 #include <stdio.h>
 
-typedef struct s_Wallet{
+typedef struct s_wallet{
     User* user;
     unsigned int amount;
 } Wallet;

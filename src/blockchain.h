@@ -7,7 +7,7 @@
 #include "transaction.h"
 #include "user.h"
 #include "wallet.h"
-
+#include "time.h"
 /* déclaration des types */
 
 typedef struct s_block Block;
@@ -22,7 +22,7 @@ User* fGetUser(Userbase* userbase, int userId);
 bool fMine(Blockchain* blockchain, User* sender, User* receiver, Userbase* userbase, int amount);
 char* fGetUsername(User* user);
 Wallet* fCreateWallet(User* user, int amount);
-void fCalculateHashcode(const Block * bloc, char hashRes[SHA256_BLOCK_SIZE * 2 + 1]);
+void fCalculateHashcode(Block* bloc, char hashRes[SHA256_BLOCK_SIZE * 2 + 1]);
 Block* fCreateGenesis(User * coinbase);
 bool fMinerBloc(Block * bloc, const Blockchain * blockchain);
 void fPayU1toU2(User* sender, User* receiver, long int amount);
@@ -31,4 +31,10 @@ long int fMoneyMass(Userbase *userbase);
 bool fHelicopterMoney(Blockchain* blockchain,User * coinbase, Userbase * userbase,long int amount);
 void fPrintBlocksOfBlockchain(Blockchain* blockchain);
 Block* fGetLatestBlock(Blockchain * blockchain);
+char* fGetBlockPrevHash(Block* block);
+char* fGetBlockMerkleTree(Block* block);
+time_t fGetBlockTimestamp(Block* block);
+unsigned int fGetBlockNonce(Block* block);
+bool fCreateJson(Blockchain* bc);
+
 #endif

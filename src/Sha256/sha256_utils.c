@@ -21,8 +21,7 @@
 #include <memory.h>
 #include <string.h>
 #include <stdlib.h>
-//#include "sha256.h"
-#include "sha256_utils.h"
+#include "sha256.h"
 
 /*********************** FUNCTION DEFINITIONS ***********************/
 
