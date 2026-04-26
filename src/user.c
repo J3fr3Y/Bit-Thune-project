@@ -73,6 +73,9 @@ User* fGetUser(Userbase* userbase, int userId){
 }
 
 char* fGetUsername(User* user){
+    if (user == NULL){
+        return NULL;
+    }
     return user->nom;
 }
 

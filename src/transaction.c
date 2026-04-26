@@ -208,7 +208,7 @@ int fTransactionU1ToU2(ListTransaction* listTx, User* sender, User* receiver, lo
     transaction->sender = sender;
     transaction->receiver = receiver;
     transaction->amount = amount;
-    time(transaction->timestamp);
+    *transaction->timestamp = time(NULL);
 
 	fDestroyGlobal();
 	transaction->output->owner = receiver;
@@ -227,12 +227,12 @@ int fTransactionU1ToU2(ListTransaction* listTx, User* sender, User* receiver, lo
  * \param transaction
  */
 void fCalculateHashTransaction(Transaction* tx) {
-    char strTx[512];
+    char* strTx = malloc(sizeof(char)*256);
     if (tx == NULL) {
         return;
     }
-
-    snprintf(strTx, sizeof(strTx), "%s|%s|%ld|%jd",
+    snprintf(strTx, sizeof(strTx), "%s", fGetUsername(tx->sender));
+    snprintf(strTx, sizeof(strTx), "%s|%s|%ld|%ld",
              fGetUsername(tx->sender),
              fGetUsername(tx->receiver),
              tx->amount,
@@ -255,7 +255,7 @@ static void fHashTransaction(Transaction transaction, char hash[32]) {
 BYTE* fListTxToListBYTE(ListTransaction* listTx) {
     BYTE* liste = malloc(listTx->size * 32 * sizeof(BYTE));
     for(int i = 0; i < listTx->size; i++) {
-        fHashTransaction(*listTx->tx[i], &liste[i * 32]);
+        fHashTransaction(*listTx->tx[i], (char*) &liste[i * 32]);
     }
     return liste;
 }
@@ -370,16 +370,13 @@ void fAddTransactionToList(ListTransaction* listTx, User* sender, User* receiver
 	if(listTx == NULL || sender == NULL || receiver == NULL){
         return;
     }
-
     //Resize the array of Transaction pointers
     Transaction **newArray = realloc(listTx->tx, (listTx->size + 1) * sizeof(Transaction *));
     if(newArray == NULL){
         perror("Error realloc listTx");
         exit(EXIT_FAILURE);
     }
-
     listTx->tx = newArray;
-
     //Creates  new transaction
     Transaction *transaction = fCreateTransaction();
     transaction->sender = sender;
@@ -388,7 +385,6 @@ void fAddTransactionToList(ListTransaction* listTx, User* sender, User* receiver
     time(transaction->timestamp);
     transaction->hash[0] = '\0';
     fCalculateHashTransaction(transaction);
-
     //Add it to the list
     listTx->tx[listTx->size] = transaction;
     listTx->size++;
@@ -406,7 +402,7 @@ Transaction* fCreateTransaction(){
     transaction->sender = NULL;
     transaction->receiver = NULL;
     transaction->amount = 0;
-    transaction->timestamp = 0;
+    transaction->timestamp = malloc(sizeof(time_t));
     transaction->hash[0] = '\0';
     return transaction;
 }

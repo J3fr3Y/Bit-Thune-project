@@ -357,7 +357,7 @@ bool fCreateJson(Blockchain* bc) {
 
          for(int i = 0; i < fGetListSize(cur->txList); i++) {
              Transaction* tx = fGetTxInList(cur->txList, i);
-             char txDate[100];
+             char* txDate = malloc(sizeof(char) * 100);
              ctime_r(fGetTxTimestamp(tx), txDate);
              txDate[strcspn(txDate, "\n")] = 0;
 
