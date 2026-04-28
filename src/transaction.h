@@ -25,7 +25,6 @@ BYTE* fListTxToListBYTE(ListTransaction* listTx);
 void fAddTransactionToList(ListTransaction* listTx, User* sender, User* receiver, long int amount);
 //Getter
 User* fGetSender(Transaction* tx);
-User* fGetReceiver(Transaction* tx);
 Transaction* fGetTxInList(ListTransaction* listTx, int index);
 int fGetListSize(ListTransaction* listTx);
 int fIsMaximumReach(ListTransaction* listTx);

@@ -12,7 +12,7 @@ const int numberOfUsers = 10;
 int main(void){
     Block* genesis;
     Blockchain* blockchain;
-    Userbase* userbase = nullptr;
+    Userbase* userbase;
     User* coinbase = fCreateCoinbase();
     printf("==== Main intéractif ====\n");
     char input = '+'; // poor string handling unsure abt that
@@ -38,7 +38,7 @@ int main(void){
 				int receiver = -1;
 				int amount;
 
-				if (userbase == nullptr) {
+				if (userbase == NULL) {
 				    printf("Blockchain non initialisée, lancement des fonction de création.");
 					genesis = fCreateGenesis(coinbase);
 					blockchain = fCreateBlockchain(diffculty, initialReward, genesis);

@@ -6,5 +6,6 @@
 
 char* fMerkleTree(ListTransaction* listeTx);
 User* fPickMiner(Userbase* userbase);
+time_t fGetTimeStamp();
 
 #endif

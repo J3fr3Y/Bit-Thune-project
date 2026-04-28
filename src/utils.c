@@ -145,3 +145,9 @@ void fCalculateHashcode(Block * bloc, char hashRes[SHA256_BLOCK_SIZE * 2 + 1]){
    sha256ofString((BYTE *) donneesBloc, hashRes);
 
 }
+
+time_t fGetTimeStamp() {
+    time_t ltime;
+    time(&ltime);
+    return ltime;
+}
