@@ -115,7 +115,7 @@ User* fGetOwnerUTXO(UTXO* out) {
  * \return NULL for the global list
  */
 Global* fDestroyGlobal() {
-	free(&global->listUTXO);
+	free(global->listUTXO);
 	free(global);
 	return NULL;
 }
