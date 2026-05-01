@@ -88,6 +88,9 @@ int main(void){
                 if (coinbase != NULL){
                     fDestroyUser(coinbase);
                 }
+                if(global != NULL){
+                    fDestroyGlobal(global);
+                }
                 exit(EXIT_SUCCESS);
 			default:
 				puts("Option non valide ou non implémentée");

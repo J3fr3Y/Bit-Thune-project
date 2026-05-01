@@ -44,6 +44,7 @@ void fDestroyBlockchain(Blockchain* blockchain){
         fDestroyBlock(current);
         current = next;
     }
+    free(blockchain);
 }
 
 void fPrintBlocksOfBlockchain(Blockchain* blockchain){

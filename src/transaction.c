@@ -426,8 +426,10 @@ int fIsMaximumReach(ListTransaction* listTx) {
  * Fonction to free a transaction
  * \param transaction
  */
-void fDestroyTransaction(Transaction** tx) {
-	free(tx);
+void fDestroyTransaction(Transaction* tx) {
+    free(tx->input);
+    free(tx->output);
+    free(tx);
 }
 
 /**
@@ -436,7 +438,7 @@ void fDestroyTransaction(Transaction** tx) {
  */
 void fDestroyListTransaction(ListTransaction* listTx) {
 	for (int i=0; i<listTx->size; i++) {
-		fDestroyTransaction(&listTx->tx[i]);
+		fDestroyTransaction(listTx->tx[i]);
 	}
     if (listTx == NULL) {
         return;

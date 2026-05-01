@@ -38,7 +38,7 @@ User* fGetTxSender(Transaction* tx);
 User* fGetTxReceiver(Transaction* tx);
 
 //Free
-void fDestroyTransaction(Transaction** tx);
+void fDestroyTransaction(Transaction* tx);
 void fDestroyListTransaction(ListTransaction* listTx);
 
 #endif

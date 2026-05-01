@@ -69,7 +69,6 @@ void fDestroyUser(User* user){
 
 void fDestroyUserbase(Userbase* userbase){
     for (int i = 0; i < userbase->numberOfUsers; i++){
-        fDestroyWallet(userbase->users[i].wallet);
         fDestroyUser(&userbase->users[i]);
     }
     free(userbase->users);
