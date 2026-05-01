@@ -3,6 +3,10 @@ CC = gcc
 DEBUGFLAGS = -ggdb -Wall -Wextra -pedantic -fanalyzer
 PROGRAMNAME = bitthunes
 GNUFLAGS = -std=$(CVER) $(DEBUGFLAGS)
+SOURCEDIR = src/
+SOURCEFILENAMES = main
+
+.PHONY: doc
 
 objects = src/Sha256/sha256_utils.o src/user.o src/utils.o src/wallet.o src/main.o src/transaction.o  src/blockchain.o src/Sha256/sha256.o
 bitthunes: $(objects)
@@ -18,3 +22,7 @@ $(objects): %.o: %.c
 
 clean:
 	rm -f blockchain.json bitthunes all src/*.o src/Sha256/*.o $(PROGRAMNAME)
+
+doc:
+	doxygen doxygen.conf
+	echo "documentation built"
