@@ -50,20 +50,43 @@ typedef struct s_global{
 
 Global* global;
 
+Global* fCreateGlobal(){
+   	Global* globalList = malloc(sizeof(Global));
+   	if(globalList == NULL){
+        perror("Error malloc global");
+        exit(EXIT_FAILURE);
+    }
+   	globalList->listUTXO = NULL;
+   	globalList->size = 0;
+    return globalList;
+}
+
 /**
  * Fonction to initialise the global UTXO list
  * \return global
  */
 Global* fInitGlobal() {
-	Global* globalList = malloc(sizeof(Global));
-	if(globalList == NULL){
-        perror("Error malloc global");
+    if (global == NULL){
+        printf("Global initialized.\n");
+        global = fCreateGlobal();
+    }
+    return global;
+}
+
+
+
+Transaction* fCreateTransaction(){
+    Transaction* transaction = malloc(sizeof(Transaction));
+    if (transaction == NULL){
+        perror("Error malloc transaction");
         exit(EXIT_FAILURE);
     }
-	globalList->listUTXO = NULL;
-	globalList->size = 0;
-	global = globalList;
-	return global;
+    transaction->timestamp = malloc(sizeof(time_t));
+    if (transaction->timestamp == NULL){
+        perror("Error malloc timestamp");
+        exit(EXIT_FAILURE);
+    }
+    return transaction;
 }
 
 /**
@@ -214,7 +237,7 @@ ListTransaction* fCreateListTransaction() {
  * \return 0 if the transaction is done and -1 else
  */
 int fTransactionU1ToU2(ListTransaction* listTx, User* sender, User* receiver, long int amount) {
-	if (fGetUTXOUser(sender) < amount) {
+	if (fGetUTXOUser(sender) < amount && strcmp("coinbase", fGetUsername(sender))) {
         printf("Impossible transaction : not enough BT.\n");
         return -1;
     }
@@ -223,13 +246,13 @@ int fTransactionU1ToU2(ListTransaction* listTx, User* sender, User* receiver, lo
 		return -1;
 	}
 
-	Transaction* transaction = malloc(sizeof(Transaction));
+	Transaction* transaction = fCreateTransaction();
 	if (transaction == NULL) {
 		fprintf(stderr, "Allocation error of transaction\n");
 		return -1;
 	}
-	Global* doTx = fInitGlobal();
-	if (!strcmp(fGetUsername(sender), "coinbase")) { //L'algorithme greedy a mettre ici
+	Global* doTx = fCreateGlobal();
+	if (strcmp(fGetUsername(sender), "coinbase")) { //L'algorithme greedy a mettre ici
 		global = fRemoveUTXOGlobal(sender, amount, doTx, transaction);
 		transaction->input = malloc(doTx->size * sizeof(UTXO*));
 		if (transaction->input == NULL) {
