@@ -10,7 +10,7 @@ typedef struct s_UTXO UTXO;
 typedef struct s_global Global;
 
 //Global
-Global* fInitGlobal();
+Global* fInitGlobal(Global* g);
 long int fGetUTXOUser(User* user);
 long int fGetAmountUTXO(UTXO* out);
 User* fGetOwnerUTXO(UTXO* out);
