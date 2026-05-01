@@ -55,13 +55,14 @@ Global* global;
  * \return global
  */
 Global* fInitGlobal() {
-	Global* global = malloc(sizeof(Global));
-	if(global == NULL){
+	Global* globalList = malloc(sizeof(Global));
+	if(globalList == NULL){
         perror("Error malloc global");
         exit(EXIT_FAILURE);
     }
-	global->listUTXO = NULL;
-	global->size = 0;
+	globalList->listUTXO = NULL;
+	globalList->size = 0;
+	global = globalList;
 	return global;
 }
 
@@ -130,7 +131,8 @@ User* fGetOwnerUTXO(UTXO* out) {
  */
 Global* fDestroyGlobal(Global* globale) {
 	if (globale == NULL) {
-		return;
+	    printf("Warning : Global list is NULL.\n");
+		return NULL;
 	}
 	free(globale->listUTXO);
 	free(globale);
@@ -277,16 +279,16 @@ int fTransactionU1ToU2(ListTransaction* listTx, User* sender, User* receiver, lo
 		free(transaction);
     	return -1;
 	}
-	
+
 	transaction->output[0]->txSource = transaction;
 	transaction->output[0]->type = TX;
 	transaction->output[0]->owner = receiver;
 	transaction->output[0]->amount = amount;
-	transaction->timestamp = fGetTimeStamp();
+	*transaction->timestamp = fGetTimeStamp();
 	fAddUTXOGlobal(transaction->output[0]);
 	fCalculateHashTransaction(transaction);
 
-	Transaction* temp = realloc(listTx->tx, (listTx->size + 1) * sizeof(Transaction));
+	Transaction** temp = realloc(listTx->tx, (listTx->size + 1) * sizeof(Transaction));
 	if (temp == NULL) {
 		fprintf(stderr, "Allocation error growing the size of the list of transactions");
 	}

@@ -14,7 +14,7 @@ Global* fInitGlobal();
 long int fGetUTXOUser(User* user);
 long int fGetAmountUTXO(UTXO* out);
 User* fGetOwnerUTXO(UTXO* out);
-Global* fDestroyGlobal();
+Global* fDestroyGlobal(Global* globale);
 
 //List fonctions
 ListTransaction* fCreateListTransaction();
