@@ -73,15 +73,15 @@ Global* fInitGlobal(Global* g) {
     return g;
 }
 
+// not sure, temporary fix to use "global" global variable
+void fUseGlobal(Global* g){
+    global = g;
+}
+
 Transaction* fCreateTransaction(){
     Transaction* transaction = malloc(sizeof(Transaction));
     if (transaction == NULL){
         perror("Error malloc transaction");
-        exit(EXIT_FAILURE);
-    }
-    transaction->timestamp = malloc(sizeof(time_t));
-    if (transaction->timestamp == NULL){
-        perror("Error malloc timestamp");
         exit(EXIT_FAILURE);
     }
     return transaction;
@@ -116,6 +116,7 @@ static Global* fAddUTXOGlobal(UTXO* output) {
  */
 long int fGetUTXOUser(User* user) {
 	int sum = 0;
+	printf("DEBUG global : %d\n", global->size);
 	for (int i=0; i<global->size; i++) {
 		if (global->listUTXO[i]->owner == user) {
 			sum += global->listUTXO[i]->amount;
@@ -378,7 +379,7 @@ char* fGetHashTx(Transaction* tx) {
 }
 
 time_t* fGetTxTimestamp(Transaction* tx){
-    return tx->timestamp;
+    return &tx->timestamp;
 }
 
 User* fGetTxSender(Transaction* tx){
