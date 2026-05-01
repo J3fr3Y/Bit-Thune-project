@@ -29,6 +29,23 @@ typedef struct s_blockchain{
     long int initialReward;
 } Blockchain;
 
+void fDestroyBlock(Block* block){
+    if (block != NULL){
+        fDestroyListTransaction(block->txList);
+        free(block);
+    }
+}
+
+void fDestroyBlockchain(Blockchain* blockchain){
+    Block* current = blockchain->genesis;
+    Block* next;
+    while (current != NULL){
+        next = current->next;
+        fDestroyBlock(current);
+        current = next;
+    }
+}
+
 void fPrintBlocksOfBlockchain(Blockchain* blockchain){
     Block* current = blockchain->genesis;
     while (current != NULL){

@@ -436,12 +436,12 @@ void fDestroyTransaction(Transaction** tx) {
  * \param ListTransaction
  */
 void fDestroyListTransaction(ListTransaction* listTx) {
-	for (int i=0; i<listTx->size; i++) {
-		fDestroyTransaction(&listTx->tx[i]);
-	}
     if (listTx == NULL) {
         return;
     }
+	for (int i=0; i<listTx->size; i++) {
+		fDestroyTransaction(&listTx->tx[i]);
+	}
     free(listTx);
 }
 

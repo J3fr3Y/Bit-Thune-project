@@ -14,7 +14,7 @@ typedef struct s_block Block;
 typedef struct s_blockchain Blockchain;
 
 /* déclaration des fonctions */
-
+void fDestroyBlockchain(Blockchain* blockchain);
 void fPrintHash(BYTE hash[32]);
 char* fHashBlock(Block* block);
 Blockchain* fCreateBlockchain(int difficulty, int initialreward, Block* genesis);
