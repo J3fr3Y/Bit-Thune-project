@@ -68,9 +68,12 @@ void fPrintBlocksOfBlockchain(Blockchain* blockchain){
  */
 
 Block* fGetLatestBlock(Blockchain * blockchain){
-    Block* block = blockchain->genesis;
 
-    if(blockchain == NULL || block == NULL){
+    if (blockchain == NULL){
+        return NULL;
+    }
+    Block* block = blockchain->genesis;
+    if (block == NULL){
         return NULL;
     }
     while (block->next != NULL){
@@ -136,7 +139,17 @@ bool fMine(Blockchain* blockchain, User* sender, User* receiver, Userbase* userb
     Block* newBlock = fCreateBlock();
     char* merkleBin = NULL;
 
-    if (miner == NULL || latestBlock == NULL){
+    if (miner == NULL){
+        fDestroyBlock(newBlock);
+        return false;
+    }
+    if (latestBlock == NULL){
+        fDestroyBlock(newBlock);
+        return false;
+    }
+    if (newBlock == NULL){
+        fDestroyBlock(newBlock);
+        fDestroyBlock(latestBlock);
         return false;
     }
 
@@ -150,6 +163,8 @@ bool fMine(Blockchain* blockchain, User* sender, User* receiver, Userbase* userb
     fTransactionU1ToU2(newBlock->txList,sender,receiver,amount);
     merkleBin = fMerkleTree(newBlock->txList);
     if(merkleBin == NULL){
+        fDestroyBlock(newBlock);
+        fDestroyBlock(latestBlock);
         return false;
     }
 
@@ -158,6 +173,8 @@ bool fMine(Blockchain* blockchain, User* sender, User* receiver, Userbase* userb
 
     //Mine the new bloc
     if(!fMinerBloc(newBlock,blockchain)){
+        fDestroyBlock(newBlock);
+        fDestroyBlock(latestBlock);
         return false;
     }
 
