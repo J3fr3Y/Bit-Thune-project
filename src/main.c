@@ -23,7 +23,7 @@ int main(void){
         printf("4. Activer l'helicopter money\n");
         printf("5. Afficher les blocks de la blockchain\n");
         printf("6. Exporter vers un fichier .json\n");
-        printf("7. Destroy all\n");
+        printf("7. Destroy all (currently broken)\n");
 		scanf(" %c", &input);
 		printf("\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"); //lul
 		switch(input){

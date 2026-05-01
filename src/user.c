@@ -71,7 +71,6 @@ void fDestroyUserbase(Userbase* userbase){
     for (int i = 0; i < userbase->numberOfUsers; i++){
         fDestroyUser(&userbase->users[i]);
     }
-    free(userbase->users);
     free(userbase);
 }
 

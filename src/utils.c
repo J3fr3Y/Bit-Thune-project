@@ -13,10 +13,15 @@
 Fonction : combine the 2 hashs to stock it in the result
 Return : nothing*/
 static void fCombine2Hash(char h1[32], char h2[32], char res[64]) {
-    char* combiner;
+    char* combiner = malloc(sizeof(char)*64);
+    if (combiner == NULL){
+        perror("Error malloc combiner");
+        exit(EXIT_FAILURE);
+    }
     memcpy(combiner, h1, 32);
     memcpy(combiner+32, h2, 32);
     sha256ofString((BYTE*)combiner, res);
+    free(combiner);
 }
 
 /**
@@ -31,11 +36,6 @@ static void fCombine2Hash(char h1[32], char h2[32], char res[64]) {
 bool fHelicopterMoney(Blockchain* blockchain,User * coinbase, Userbase * userbase,long int amount){
     if(blockchain == NULL || coinbase == NULL || userbase == NULL){
         return false;
-    }
-
-    User * users[fGetNumberOfUsers(userbase)];
-    for (int i = 0; i < fGetNumberOfUsers(userbase); i++){
-        users[i] = fGetUser(userbase, i);
     }
 
     for (int i = 0; i <fGetNumberOfUsers(userbase) ; i++){
