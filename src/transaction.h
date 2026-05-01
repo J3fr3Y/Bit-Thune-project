@@ -29,7 +29,7 @@ Transaction* fGetTxInList(ListTransaction* listTx, int index);
 int fGetListSize(ListTransaction* listTx);
 int fIsMaximumReach(ListTransaction* listTx);
 Transaction* fGetTxInList(ListTransaction* listTx, int index);
-int fGetTxAmount(Transaction* tx);
+long int fGetTxAmount(Transaction* tx);
 char* fGetHashTx(Transaction* tx);
 int fGetListTransactionSize(const ListTransaction * listTx);
 time_t* fGetTxTimestamp(Transaction* tx);

@@ -135,7 +135,7 @@ long int fGetAmountUTXO(UTXO* out) {
 	return out->amount;
 }
 
-int fGetTxAmount(Transaction *tx){
+long int fGetTxAmount(Transaction *tx){
     return tx->amount;
 }
 
@@ -188,11 +188,12 @@ static Global* fRemoveUTXOGlobal(User* user, long int amount, Global* doTx, Tran
 			}
 			global->listUTXO[global->size] = NULL;
 			global->size--;
-			global = realloc(global, (global->size) * sizeof(UTXO) + 2 * sizeof(int));
-			if (global == NULL) {
+			UTXO** temp = realloc(global->listUTXO, (global->size) * sizeof(UTXO));
+			if (temp == NULL) {
 				fprintf(stderr, "Allocation error in removing an UTXO in the global list\n");
-				return NULL;
+				return global;
 			}
+			global->listUTXO = temp;
 		}
 	}
 

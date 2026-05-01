@@ -35,7 +35,7 @@ void fPrintBlocksOfBlockchain(Blockchain* blockchain){
         printf("Block (%s) créé à %ld\nHash précédent : %s\n", current->hash, current->timestamp, current->prevHash);
         for (int i = 0; i < fGetListSize(current->txList); i++){
             Transaction* currentTx = fGetTxInList(current->txList, i);
-            printf("%s a envoyé %d BT à %s (%s)\n", fGetUsername(fGetTxSender(currentTx)), fGetTxAmount(currentTx), fGetUsername(fGetTxReceiver(currentTx)), fGetHashTx(currentTx));
+            printf("%s a envoyé %ld BT à %s (%s)\n", fGetUsername(fGetTxSender(currentTx)), fGetTxAmount(currentTx), fGetUsername(fGetTxReceiver(currentTx)), fGetHashTx(currentTx));
 
         }
         printf("-------------------\n");
@@ -357,16 +357,15 @@ bool fCreateJson(Blockchain* bc) {
 
         for(int i = 0; i < fGetListSize(cur->txList); i++) {
             Transaction* tx = fGetTxInList(cur->txList, i);
-            char* txDate = malloc(sizeof(char) * 100);
-            txDate = ctime(fGetTxTimestamp(tx));
-            txDate[strcspn(txDate, "\n")] = 0; //Enleve le \n qui gene
+            char* date = ctime(&cur->timestamp);
+            date[strcspn(date, "\n")] = 0;
 
             fprintf(f, "{\n");
             fprintf(f, "\"TxId\": \"%s\",\n", fGetHashTx(tx));
-            fprintf(f, "\"Timestamp\": \"%s\",\n", txDate);
+            fprintf(f, "\"Timestamp\": \"%s\",\n", date);
             fprintf(f, "\"Sender\": \"%s\",\n", fGetUsername(fGetTxSender(tx)));
             fprintf(f, "\"Receiver\": \"%s\",\n", fGetUsername(fGetTxReceiver(tx)));
-            fprintf(f, "\"Amount\": %d,\n", fGetTxAmount(tx));
+            fprintf(f, "\"Amount\": %ld,\n", fGetTxAmount(tx));
             fprintf(f, "\"Nb inputs\": 0,\n");
             fprintf(f, "\"Inputs list\":[],\n");
             fprintf(f, "\"Nb outputs\": 1,\n");
@@ -374,9 +373,9 @@ bool fCreateJson(Blockchain* bc) {
             fprintf(f, "{");
             fprintf(f, "\"out index\": 0, ");
             fprintf(f, "\"Categorie\": \"transfer\", ");
-            fprintf(f, "\"Timestamp\": \"%s\", ", txDate);
+            fprintf(f, "\"Timestamp\": \"%s\", ", date);
             fprintf(f, "\"lock\": \"<tx sign %s><pubKey%s>DUPHASH\", ", fGetUsername(fGetTxReceiver(tx)), fGetUsername(fGetTxReceiver(tx)));
-            fprintf(f, "\"Amount\": %d", fGetTxAmount(tx));
+            fprintf(f, "\"Amount\": %ld", fGetTxAmount(tx));
             fprintf(f, "}\n");
             fprintf(f, "]");
             fprintf(f, ",\n\"Comments\": \"standard\"");
@@ -385,7 +384,6 @@ bool fCreateJson(Blockchain* bc) {
             if (i < fGetListSize(cur->txList)-1)
                fprintf(f, ",");
             fprintf(f, "\n");
-            free(txDate);
         }
         fprintf(f, "],\n");
         fprintf(f, "\"Merkle root\": \"%s\",\n", cur->merkleTree);
