@@ -13,7 +13,8 @@
 
 #define HASH_HEX_SIZE (SHA256_BLOCK_SIZE * 2 + 1)
 #define FEES_TX 1 //Frais de transaction (universel)
-#define MAX_CAPACITY 10 //Buffer max de transaction
+#define TX 0
+#define CHANGE 1
 
 typedef struct s_UTXO UTXO;
 
@@ -25,7 +26,8 @@ typedef struct s_transaction{
     time_t* timestamp;
     char hash[HASH_HEX_SIZE];
 	UTXO** input;
-	UTXO* output;
+	UTXO** output;
+	int type;
 } Transaction;
 
 typedef struct s_listTransaction{
@@ -38,6 +40,7 @@ typedef struct s_UTXO{
 	User* owner;
 	Transaction* txSource;
 	long int amount;
+	int type;
 } UTXO;
 
 typedef struct s_global{
@@ -68,9 +71,20 @@ Global* fInitGlobal() {
  * \return global
  */
 static Global* fAddUTXOGlobal(UTXO* output) {
-	global = realloc(global, (global->size + 1) * sizeof(UTXO) + sizeof(global->size));
-	global->listUTXO[global->size] = output;
-	return global;
+	if (global == NULL) {
+        fprintf(stderr, "global is NULL\n");
+        return NULL;
+    }
+    UTXO** temp = realloc(global->listUTXO, (global->size + 1) * sizeof(UTXO*));
+    if (temp == NULL) {
+        fprintf(stderr, "Allocation error in adding an UTXO in the global list\n");
+        return global; //Ancien etat
+    }
+
+    global->listUTXO = temp;
+    global->listUTXO[global->size] = output;
+    global->size++;
+    return global;
 }
 
 /**
@@ -114,9 +128,12 @@ User* fGetOwnerUTXO(UTXO* out) {
  * Fonction to free the global UTXO list
  * \return NULL for the global list
  */
-Global* fDestroyGlobal() {
-	free(global->listUTXO);
-	free(global);
+Global* fDestroyGlobal(Global* globale) {
+	if (globale == NULL) {
+		return;
+	}
+	free(globale->listUTXO);
+	free(globale);
 	return NULL;
 }
 
@@ -124,9 +141,11 @@ Global* fDestroyGlobal() {
  * Fonction to remove an UTXO from the global list
  * \param user who we remove
  * \param amount
+ * \param tempGlobal
+ * \param sourceTransaction
  * \return global
  */
-static Global* fRemoveUTXOGlobal(User* user, long int amount, Global* doTx) {
+static Global* fRemoveUTXOGlobal(User* user, long int amount, Global* doTx, Transaction* tx) {
 	if (fGetUTXOUser(user) < amount) {
 		printf("%s hasn't enough BT.\n", fGetUsername(user));
 		return global;
@@ -144,15 +163,24 @@ static Global* fRemoveUTXOGlobal(User* user, long int amount, Global* doTx) {
 			}
 			global->listUTXO[global->size] = NULL;
 			global->size--;
-			global = realloc(global, (global->size) * sizeof(UTXO) + sizeof(global->size));
+			global = realloc(global, (global->size) * sizeof(UTXO) + 2 * sizeof(int));
+			if (global == NULL) {
+				fprintf(stderr, "Allocation error in removing an UTXO in the global list\n");
+				return NULL;
+			}
 		}
 	}
 
 	if (userAmount > amount) { //Tx vers soit même
-		UTXO* out;
-		out->amount = amount - userAmount;
+		UTXO* out = malloc(sizeof(UTXO));
+		if (out == NULL) {
+			fprintf(stderr, "allocation error in creation of an UTXO of change\n");
+			return NULL;
+		}
+		out->amount = userAmount - amount;
 		out->owner = user;
-		out->txSource = NULL; //N'est pas une transaction techniquement
+		out->txSource = tx;
+		out->type = CHANGE;
 		fAddUTXOGlobal(out);
 		global->size++;
 	}
@@ -171,7 +199,7 @@ ListTransaction* fCreateListTransaction() {
     }
     listTx->size = 0;
     listTx->tx = NULL;
-	listTx->capacity = MAX_CAPACITY;
+	listTx->capacity = (rand() % 10) + 20; //Entre 20 et 30 transactions dans une liste
     return listTx;
 }
 
@@ -193,30 +221,76 @@ int fTransactionU1ToU2(ListTransaction* listTx, User* sender, User* receiver, lo
 		return -1;
 	}
 
-	Transaction* transaction = NULL;
+	Transaction* transaction = malloc(sizeof(Transaction));
+	if (transaction == NULL) {
+		fprintf(stderr, "Allocation error of transaction\n");
+		return -1;
+	}
 	Global* doTx = fInitGlobal();
-	if (sender == receiver && strcmp(fGetUsername(sender), "coinbase")) { //Creation monaitaire de base
-		transaction->input = NULL;
-	} else {
-		global = fRemoveUTXOGlobal(sender, amount, doTx);
-		listTx->tx = realloc(listTx->tx, (listTx->size + 1) * sizeof(Transaction));
+	if (!strcmp(fGetUsername(sender), "coinbase")) { //L'algorithme greedy a mettre ici
+		global = fRemoveUTXOGlobal(sender, amount, doTx, transaction);
+		transaction->input = malloc(doTx->size * sizeof(UTXO*));
+		if (transaction->input == NULL) {
+			fprintf(stderr, "Allocation error input[]\n");
+			free(transaction);
+			doTx = fDestroyGlobal(doTx);
+			return -1;
+		}
 		for (int i=0; i<doTx->size; i++) {
 			transaction->input[i] = doTx->listUTXO[i];
 		}
+	} else {
+		transaction->input = malloc(sizeof(UTXO*));
 	}
 
+	doTx = fDestroyGlobal(doTx);
     transaction->sender = sender;
     transaction->receiver = receiver;
     transaction->amount = amount;
-    *transaction->timestamp = time(NULL);
-
-	fDestroyGlobal();
-	transaction->output->owner = receiver;
-	transaction->output->amount = amount - FEES_TX;
-	transaction->output->txSource = transaction;
+	transaction->output = malloc(2 * sizeof(UTXO*));
+	if (transaction->output == NULL) {
+    	fprintf(stderr, "Allocation error output of transaction\n");
+		if (transaction->input != NULL) {
+			free(transaction->input);
+		}
+		free(transaction);
+    	return -1;
+	}
+	transaction->output[0] = malloc(sizeof(UTXO));
+	if (transaction->output[0] == NULL) {
+    	fprintf(stderr, "Allocation error output[0] of transaction\n");
+		if (transaction->input != NULL) {
+			free(transaction->input);
+		}
+		free(transaction->output);
+		free(transaction);
+    	return -1;
+	}
+	transaction->output[1] = malloc(sizeof(UTXO));
+	if (transaction->output[1] == NULL) {
+    	fprintf(stderr, "Allocation error output[1] of transaction\n");
+		if (transaction->input != NULL) {
+			free(transaction->input);
+		}
+		free(transaction->output[0]);
+		free(transaction->output);
+		free(transaction);
+    	return -1;
+	}
+	
+	transaction->output[0]->txSource = transaction;
+	transaction->output[0]->type = TX;
+	transaction->output[0]->owner = receiver;
+	transaction->output[0]->amount = amount;
+	transaction->timestamp = fGetTimeStamp();
+	fAddUTXOGlobal(transaction->output[0]);
 	fCalculateHashTransaction(transaction);
 
-	fAddUTXOGlobal(transaction->output);
+	Transaction* temp = realloc(listTx->tx, (listTx->size + 1) * sizeof(Transaction));
+	if (temp == NULL) {
+		fprintf(stderr, "Allocation error growing the size of the list of transactions");
+	}
+	listTx->tx = temp;
 	listTx->tx[listTx->size] = transaction;
 	listTx->size++;
 	return 0;
@@ -227,16 +301,17 @@ int fTransactionU1ToU2(ListTransaction* listTx, User* sender, User* receiver, lo
  * \param transaction
  */
 void fCalculateHashTransaction(Transaction* tx) {
-    char* strTx = malloc(sizeof(char)*256);
+    char strTx[256];
     if (tx == NULL) {
+		fprintf(stderr, "This transaction is NULL\n");
         return;
     }
     snprintf(strTx, sizeof(strTx), "%s", fGetUsername(tx->sender));
     snprintf(strTx, sizeof(strTx), "%s|%s|%ld|%ld",
-             fGetUsername(tx->sender),
-             fGetUsername(tx->receiver),
-             tx->amount,
-             *tx->timestamp);
+            fGetUsername(tx->sender),
+            fGetUsername(tx->receiver),
+            tx->amount,
+            *tx->timestamp);
     sha256ofString((BYTE *) strTx, tx->hash);
 }
 /*Parameters : a transaction, the hash for the transaction
@@ -341,7 +416,6 @@ void fDestroyListTransaction(ListTransaction* listTx) {
     if (listTx == NULL) {
         return;
     }
-    free(listTx->tx);
     free(listTx);
 }
 
@@ -351,60 +425,6 @@ void fDestroyListTransaction(ListTransaction* listTx) {
 void fPayU1toU2(User* sender, User* receiver, long int amount){
     fRemoveAmountWallet(fGetWalletFromUser(sender), amount);
     fAddAmountWallet(fGetWalletFromUser(receiver), amount);
-}
-
-/*Entrée : une transaction
-Fonction : free la transaction
-Sortie : rien*/
-void fDetruireTransaction(Transaction* tx) {
-	free(tx);
-}
-
-/** Fonction to add a transaction to a Transaction List
- * \param listTx
- * \param sender
- * \param receiver
- * \param amount
- */
-void fAddTransactionToList(ListTransaction* listTx, User* sender, User* receiver, long int amount){
-	if(listTx == NULL || sender == NULL || receiver == NULL){
-        return;
-    }
-    //Resize the array of Transaction pointers
-    Transaction **newArray = realloc(listTx->tx, (listTx->size + 1) * sizeof(Transaction *));
-    if(newArray == NULL){
-        perror("Error realloc listTx");
-        exit(EXIT_FAILURE);
-    }
-    listTx->tx = newArray;
-    //Creates  new transaction
-    Transaction *transaction = fCreateTransaction();
-    transaction->sender = sender;
-    transaction->receiver = receiver;
-    transaction->amount = amount;
-    time(transaction->timestamp);
-    transaction->hash[0] = '\0';
-    fCalculateHashTransaction(transaction);
-    //Add it to the list
-    listTx->tx[listTx->size] = transaction;
-    listTx->size++;
-}
-
-/** Function that initializes and empty transaction
- */
-Transaction* fCreateTransaction(){
-    Transaction* transaction = malloc(sizeof(Transaction));
-    if (transaction == NULL){
-        perror("Error transaction null");
-        exit(EXIT_FAILURE);
-    }
-
-    transaction->sender = NULL;
-    transaction->receiver = NULL;
-    transaction->amount = 0;
-    transaction->timestamp = malloc(sizeof(time_t));
-    transaction->hash[0] = '\0';
-    return transaction;
 }
 
 /** Function to get the size of a Transaction list
