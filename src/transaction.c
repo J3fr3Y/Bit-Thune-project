@@ -23,7 +23,7 @@ typedef struct s_transaction{
     User* receiver;
     long int amount;
     //int idKey;
-    time_t* timestamp;
+    time_t timestamp;
     char hash[HASH_HEX_SIZE];
 	UTXO** input;
 	UTXO** output;
@@ -65,12 +65,12 @@ Global* fCreateGlobal(){
  * Fonction to initialise the global UTXO list
  * \return global
  */
-Global* fInitGlobal() {
-    if (global == NULL){
+Global* fInitGlobal(Global* g) {
+    if (g == NULL){
         printf("Global initialized.\n");
-        global = fCreateGlobal();
+        g = fCreateGlobal();
     }
-    return global;
+    return g;
 }
 
 
@@ -308,7 +308,7 @@ int fTransactionU1ToU2(ListTransaction* listTx, User* sender, User* receiver, lo
 	transaction->output[0]->type = TX;
 	transaction->output[0]->owner = receiver;
 	transaction->output[0]->amount = amount;
-	*transaction->timestamp = fGetTimeStamp();
+	transaction->timestamp = fGetTimeStamp();
 	fAddUTXOGlobal(transaction->output[0]);
 	fCalculateHashTransaction(transaction);
 
@@ -337,7 +337,7 @@ void fCalculateHashTransaction(Transaction* tx) {
             fGetUsername(tx->sender),
             fGetUsername(tx->receiver),
             tx->amount,
-            *tx->timestamp);
+            tx->timestamp);
     sha256ofString((BYTE *) strTx, tx->hash);
 }
 /*Parameters : a transaction, the hash for the transaction
@@ -436,12 +436,12 @@ void fDestroyTransaction(Transaction** tx) {
  * \param ListTransaction
  */
 void fDestroyListTransaction(ListTransaction* listTx) {
-    if (listTx == NULL) {
-        return;
-    }
 	for (int i=0; i<listTx->size; i++) {
 		fDestroyTransaction(&listTx->tx[i]);
 	}
+    if (listTx == NULL) {
+        return;
+    }
     free(listTx);
 }
 
@@ -459,4 +459,103 @@ void fPayU1toU2(User* sender, User* receiver, long int amount){
  */
 int fGetListTransactionSize(const ListTransaction * listTx){
 	return listTx->size;
+}
+
+Global* fGreedy(long int minValue, long int* change) {
+    Global* res = fInitGlobal(NULL);
+	UTXO ** unspent = global->listUTXO;
+	int size = global->size;
+	if (size == 0) {
+		return res;
+	}
+	
+	UTXO** lessers = malloc(size * sizeof(UTXO*));
+	if (lessers == NULL) {
+		fprintf(stderr, "Allocation error lessers\n");
+		free(res);
+		res = NULL;
+		return res;
+	}
+	UTXO** greaters = malloc(size * sizeof(UTXO*));
+	if (greaters == NULL) {
+		fprintf(stderr, "Allocation error greaters\n");
+		free(res);
+		res = NULL;
+		return NULL;
+	}
+	int lSize = 0, gSize = 0;
+	for (int i=0; i<size; i++) {
+		if (unspent[i]->amount < minValue) {
+			lessers[lSize] = unspent[i];
+			lSize++;
+		} else {
+			greaters[gSize++] = unspent[i];
+			gSize++;
+		}
+	}
+
+	if (gSize > 0) {
+		UTXO* minGreater = greaters[0];
+		for (int i=1; i<gSize; i++) {
+			if (greaters[i]->amount < minGreater->amount)
+				minGreater = greaters[i];
+		}
+
+		res->listUTXO = malloc(sizeof(UTXO*));
+		if (res->listUTXO == NULL) {
+			fprintf(stderr, "Allocation error 1 res->listUTXO\n");
+			free(res);
+			res = NULL;
+			free(lessers);
+			free(greaters);
+			return NULL;
+		}
+		res->listUTXO[0] = minGreater;
+		res->size = 1;
+		*change = minGreater->amount - minValue;
+		free(lessers);
+		free(greaters);
+		return res;
+	}
+
+	for (int i=0; i<lSize-1; i++) {
+		for (int j=0; j<lSize-i-1; j++) {
+			if (lessers[j]->amount < lessers[j+1]->amount) {
+				UTXO* tmp = lessers[j];
+				lessers[j] = lessers[j+1];
+				lessers[j+1] = tmp;
+			}
+		}
+	}
+
+	res->listUTXO = malloc(lSize * sizeof(UTXO*));
+	if (res->listUTXO == NULL) {
+		fprintf(stderr, "Allocation error 2 res->listUTXO\n");
+		free(res);
+		res = NULL;
+		free(lessers);
+		free(greaters);
+		return NULL;
+	}
+	long int somLessers = 0;
+	for (int i=0; i<lSize; i++) {
+		res->listUTXO[res->size] = lessers[i];
+		res->size++;
+		somLessers += lessers[i]->amount;
+
+		if (somLessers >= minValue) {
+			*change = somLessers - minValue;
+			free(lessers);
+			free(greaters);
+			return res;
+		}
+	}
+
+	free(res->listUTXO);
+	res->listUTXO = NULL;
+	res->size = 0;
+	*change = 0;
+	free(lessers);
+	free(greaters);
+	return res;
 }
