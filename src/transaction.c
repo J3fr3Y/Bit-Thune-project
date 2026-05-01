@@ -567,7 +567,7 @@ UTXO* fMakeChange(User* user, long amount, Transaction* tx){
         perror("Error malloc change");
         exit(EXIT_FAILURE);
     }
-    change->amount = amount;
+    change->amount = fGetTxAmount(tx) - amount;
     change->txSource = tx;
     change->owner = user;
     change->type = CHANGE;
