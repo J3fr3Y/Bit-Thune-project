@@ -73,8 +73,6 @@ Global* fInitGlobal(Global* g) {
     return g;
 }
 
-
-
 Transaction* fCreateTransaction(){
     Transaction* transaction = malloc(sizeof(Transaction));
     if (transaction == NULL){
@@ -468,7 +466,7 @@ Global* fGreedy(long int minValue, long int* change) {
 	if (size == 0) {
 		return res;
 	}
-	
+
 	UTXO** lessers = malloc(size * sizeof(UTXO*));
 	if (lessers == NULL) {
 		fprintf(stderr, "Allocation error lessers\n");
@@ -558,4 +556,17 @@ Global* fGreedy(long int minValue, long int* change) {
 	free(lessers);
 	free(greaters);
 	return res;
+}
+
+UTXO* fMakeChange(User* user, long amount, Transaction* tx){
+    UTXO* change = malloc(sizeof(UTXO));
+    if (change == NULL){
+        perror("Error malloc change");
+        exit(EXIT_FAILURE);
+    }
+    change->amount = amount;
+    change->txSource = tx;
+    change->owner = user;
+    change->type = CHANGE;
+    return change;
 }
