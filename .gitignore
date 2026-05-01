@@ -1,4 +1,5 @@
 doc/
 .DS_Store
 vgcore*
-*.o
+src/*.o
+src/Sha256/*.o
