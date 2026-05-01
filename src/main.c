@@ -23,6 +23,7 @@ int main(void){
         printf("4. Activer l'helicopter money\n");
         printf("5. Afficher les blocks de la blockchain\n");
         printf("6. Exporter vers un fichier .json\n");
+        printf("7. Destroy all\n");
 		scanf(" %c", &input);
 		printf("\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"); //lul
 		switch(input){
@@ -75,6 +76,17 @@ int main(void){
                     printf("blockchain.json a été créé.\n");
                 }
                 break;
+            case '7':
+                if (blockchain != NULL){
+                    fDestroyBlockchain(blockchain);
+                }
+                if (userbase != NULL){
+                    fDestroyUserbase(userbase);
+                }
+                if (coinbase != NULL){
+                    fDestroyUser(coinbase);
+                }
+                exit(EXIT_SUCCESS);
 			default:
 				puts("Option non valide ou non implémentée");
 				break;
