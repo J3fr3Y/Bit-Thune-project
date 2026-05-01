@@ -3,3 +3,5 @@ doc/
 vgcore*
 src/*.o
 src/Sha256/*.o
+bitthunes
+blockchain.json
