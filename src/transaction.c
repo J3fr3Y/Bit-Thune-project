@@ -400,12 +400,8 @@ int fTransactionU1ToU2(Buffer* buffer, User* sender, User* receiver, long int am
     }
 
 	Transaction* transaction = fCreateTransaction();
-	if (transaction == NULL) {
-		fprintf(stderr, "Allocation error of transaction\n");
-		return -1;
-	}
 	Global* doTx = fCreateGlobal();
-	if (strcmp(fGetUsername(sender), "coinbase")) {
+	if (strcmp(fGetUsername(sender), "coinbase") != 0) {
 		long int change;
 		fGreedy(doTx, amount, &change);
 		global = fRemoveUTXOGlobal(doTx, change, sender, buffer);
@@ -478,7 +474,6 @@ void fCalculateHashTransaction(Transaction* tx) {
 		fprintf(stderr, "This transaction is NULL\n");
         return;
     }
-    snprintf(strTx, sizeof(strTx), "%s", fGetUsername(tx->sender));
     snprintf(strTx, sizeof(strTx), "%s|%s|%ld|%ld",
             fGetUsername(tx->sender),
             fGetUsername(tx->receiver),
@@ -491,8 +486,12 @@ Fonction : transform the transaction into char* then hash it
 Return : nothing*/
 static void fHashTransaction(Transaction transaction, char hash[32]) {
     char strTx[256];
-    snprintf(strTx, sizeof(strTx), "%s send %ld BT to %s", fGetUsername(transaction.sender), transaction.amount, fGetUsername(transaction.receiver));
-    sha256ofString((BYTE *)strTx, transaction.hash);
+    snprintf(strTx, sizeof(strTx), "%s|%s|%ld|%ld",
+                fGetUsername(tx->sender),
+                fGetUsername(tx->receiver),
+                tx->amount,
+                tx->timestamp);
+    sha256ofString((BYTE *)strTx, hash);
 }
 /**
  * Fonction to calculate the hash of a list of transaction

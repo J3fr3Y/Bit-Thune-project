@@ -6,14 +6,15 @@
 #include "blockchain.h"
 #include "user.h"
 #include "transaction.h"
+#include "transaction.h"
 #include "wallet.h"
 #include <time.h>
-
+#define HASH_HEX_SIZE (SHA256_BLOCK_SIZE * 2 + 1)
 /*Parameters : hashed transaction 1, hashed transaction 2, result of combine
 Fonction : combine the 2 hashs to stock it in the result
 Return : nothing*/
-static void fCombine2Hash(char h1[32], char h2[32], char res[64]) {
-    char* combiner = malloc(sizeof(char)*64);
+static void fCombine2Hash(char h1[32], char h2[32], char res[HASH_HEX_SIZE]) {
+    char* combiner = malloc(sizeof(char)*HASH_HEX_SIZE);
     if (combiner == NULL){
         perror("Error malloc combiner");
         exit(EXIT_FAILURE);
