@@ -1,6 +1,7 @@
 #include "blockchain.h"
 #include "user.h"
 #include "transaction.h"
+#include "utils.h"
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -14,6 +15,8 @@ int main(void){
     Blockchain* blockchain;
     Userbase* userbase;
     User* coinbase = fCreateCoinbase();
+    Buffer* buffer = fCreateBuffer();
+
     printf("==== Main intéractif ====\n");
     char input = '+'; // poor string handling unsure abt that
     while (1){
@@ -31,7 +34,7 @@ int main(void){
 			    Global* global;
 				global = fInitGlobal(global);
 				fUseGlobal(global);
-				genesis = fCreateGenesis(coinbase);
+				genesis = fCreateGenesis(coinbase, buffer);
 				blockchain = fCreateBlockchain(diffculty, initialReward, genesis);
 				userbase = fCreateUserbase(numberOfUsers, defaultAmount);
 				fViewUserbase(userbase);
@@ -44,7 +47,7 @@ int main(void){
 
 				if (userbase == NULL) {
 				    printf("Blockchain non initialisée, lancement des fonction de création.");
-					genesis = fCreateGenesis(coinbase);
+					genesis = fCreateGenesis(coinbase, buffer);
 					blockchain = fCreateBlockchain(diffculty, initialReward, genesis);
 					userbase = fCreateUserbase(numberOfUsers, defaultAmount);
 				} else {
@@ -57,18 +60,17 @@ int main(void){
       				  scanf("%d", &amount);
       				  User* u1 = fGetUser(userbase, sender);
       				  User* u2 = fGetUser(userbase, receiver);
-      				  ListTransaction* listTx = fCreateListTransaction();
-      				  fTransactionU1ToU2(listTx, u1, u2, amount);
+      				  ListTransaction* listTx = fCreateListTransaction(buffer);
+      				  fTransactionU1ToU2(buffer, u1, u2, amount);
       				  printf("%s - Solde actuel : %d BT\n", fGetUsername(u1), fGetWalletValue(u1));
       				  printf("%s - Solde actuel : %d BT\n", fGetUsername(u2), fGetWalletValue(u2));
 				}
 				break;
 			case '3':
-			    int value = 0;
 				fVerifyBlockChain(blockchain);
 			    break;
 			case '4':
-                fHelicopterMoney(blockchain, coinbase, userbase, initialReward);
+                fHelicopterMoney(blockchain, coinbase, userbase, initialReward, buffer);
                 break;
             case '5':
                 fPrintBlocksOfBlockchain(blockchain);
@@ -88,7 +90,7 @@ int main(void){
                 if (coinbase != NULL){
                     fDestroyUser(coinbase);
                 }
-                if(global != NULL){
+                if (global != NULL){
                     fDestroyGlobal(global);
                 }
                 exit(EXIT_SUCCESS);

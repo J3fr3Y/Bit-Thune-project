@@ -133,7 +133,7 @@ char* fHashBlock(Block* block) {
     return block->hash;
 }
 
-bool fMine(Blockchain* blockchain, User* sender, User* receiver, Userbase* userbase, int amount){
+bool fMine(Blockchain* blockchain, User* sender, User* receiver, Userbase* userbase, int amount, Buffer* buffer){
     User* miner = fPickMiner(userbase);
     Block* latestBlock = fGetLatestBlock(blockchain);
     Block* newBlock = fCreateBlock();
@@ -153,14 +153,14 @@ bool fMine(Blockchain* blockchain, User* sender, User* receiver, Userbase* userb
         return false;
     }
 
-    newBlock->txList= fCreateListTransaction();
+    newBlock->txList= fCreateListTransaction(buffer);
     newBlock->timestamp = time(NULL);
     newBlock->nonce = 0;
     newBlock->next = NULL;
     strcpy(newBlock->prevHash,latestBlock->hash);
 
     //sender gives money to receiver
-    fTransactionU1ToU2(newBlock->txList,sender,receiver,amount);
+    fTransactionU1ToU2(buffer,sender,receiver,amount);
     merkleBin = fMerkleTree(newBlock->txList);
     if(merkleBin == NULL){
         fDestroyBlock(newBlock);
@@ -197,7 +197,7 @@ bool fMine(Blockchain* blockchain, User* sender, User* receiver, Userbase* userb
  * Allocates the genesis block, initialize it then returns it.
  * \returns The Genesis block
  */
-Block* fCreateGenesis(User * coinbase) {
+Block* fCreateGenesis(User * coinbase, Buffer* buffer) {
     Block* genesis = fCreateBlock();
     genesis->timestamp = time(NULL);
     genesis->nonce = 0;
@@ -211,8 +211,8 @@ Block* fCreateGenesis(User * coinbase) {
     }
     genesis->prevHash[HASH_HEX_SIZE - 1] = '\0';
 
-    ListTransaction * newList = fCreateListTransaction();
-    fTransactionU1ToU2(newList, coinbase, coinbase, 0);
+    ListTransaction * newList = fCreateListTransaction(buffer);
+    fTransactionU1ToU2(buffer, coinbase, coinbase, 0);
     genesis->txList = newList;
 
     char* merkleBin = fMerkleTree(newList);

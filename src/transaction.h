@@ -9,10 +9,10 @@ typedef struct s_listTransaction ListTransaction;
 typedef struct s_UTXO UTXO;
 typedef struct s_global Global;
 typedef struct s_node NodeTx;
-typedef struct s_buffer Buffer;
+typedef struct s_bufferTx Buffer;
 
 //Buffer
-
+Buffer* fCreateBuffer();
 //Global
 Global* fInitGlobal(Global* g);
 long int fGetUTXOUser(User* user);

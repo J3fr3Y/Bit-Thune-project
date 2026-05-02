@@ -33,14 +33,14 @@ static void fCombine2Hash(char h1[32], char h2[32], char res[64]) {
  * \return Boolean to check if Helicopter money worked as expected
 */
 
-bool fHelicopterMoney(Blockchain* blockchain,User * coinbase, Userbase * userbase,long int amount){
+bool fHelicopterMoney(Blockchain* blockchain,User * coinbase, Userbase * userbase,long int amount, Buffer* buffer){
     if(blockchain == NULL || coinbase == NULL || userbase == NULL){
         return false;
     }
 
     for (int i = 0; i <fGetNumberOfUsers(userbase) ; i++){
         User* receiver = fGetUser(userbase, i);
-        if (!fMine(blockchain, coinbase, receiver, userbase, amount)){
+        if (!fMine(blockchain, coinbase, receiver, userbase, amount, buffer)){
             perror("Mining went wrong");
             exit(EXIT_FAILURE);
         }
@@ -75,7 +75,7 @@ long int fMoneyMass(Userbase *userbase){
 Fonction : build the merkle tree of the list
 Sortie : the merkle tree*/
 char* fMerkleTree(ListTransaction* listeTx) {
-    char* liste = fListTxToListBYTE(listeTx);
+    char* liste = (char*)fListTxToListBYTE(listeTx);
     int t = fGetListSize(listeTx);
     while(t > 1) {
         int newT = (t+1)/2;

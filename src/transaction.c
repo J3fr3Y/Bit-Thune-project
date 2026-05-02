@@ -170,7 +170,6 @@ static Global* fAddUTXOGlobal(UTXO* output) {
  */
 long int fGetUTXOUser(User* user) {
 	int sum = 0;
-	printf("DEBUG global : %d\n", global->size);
 	for (int i=0; i<global->size; i++) {
 		if (global->listUTXO[i]->owner == user) {
 			sum += global->listUTXO[i]->amount;
@@ -205,14 +204,14 @@ static void fMakeChange(User* user, long int change, Global* doTx, Buffer* buffe
     UTXO* out = malloc(sizeof(UTXO));
 	if (out == NULL) {
 		fprintf(stderr, "allocation error in creation of an UTXO of change\n");
-		return NULL;
+		return;
 	}
 	out->amount = change;
 	out->owner = user;
 	Transaction* tx = fCreateTransaction();
 	tx->amount = change;
 	tx->input = doTx->listUTXO;
-	tx->output = out;
+	tx->output[0] = out;
 	tx->sender = user;
 	tx->receiver = user;
 	tx->timestamp = fGetTimeStamp();
@@ -247,7 +246,7 @@ Global* fDestroyGlobal(Global* globale) {
 static Global* fRemoveUTXOGlobal(Global* doTx, long int change, User* user, Buffer* buffer) {
 	int j=0;
 	for (int i=0; i<global->size && j<doTx->size; i++) {
-		if (global->listUTXO[i]->owner == doTx->listUTXO[j]) {
+		if (global->listUTXO[i] == doTx->listUTXO[j]) {
 
 			for (int k=i; k<global->size-1; k++) {
 				global->listUTXO[k] = global->listUTXO[k+1];
@@ -411,7 +410,7 @@ int fTransactionU1ToU2(Buffer* buffer, User* sender, User* receiver, long int am
 	}
 	Global* doTx = fCreateGlobal();
 	if (strcmp(fGetUsername(sender), "coinbase")) {
-		int change;
+		long int change;
 		fGreedy(amount, &change);
 		global = fRemoveUTXOGlobal(doTx, change, sender, buffer);
 		transaction->input = malloc(doTx->size * sizeof(UTXO*));
