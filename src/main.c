@@ -31,8 +31,7 @@ int main(void){
 		printf("\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"); //lul
 		switch(input){
 			case '1':
-			    Global* global;
-				global = fInitGlobal(global);
+			    Global* global = fCreateGlobal();
 				fUseGlobal(global);
 				genesis = fCreateGenesis(coinbase, buffer);
 				blockchain = fCreateBlockchain(diffculty, initialReward, genesis);
