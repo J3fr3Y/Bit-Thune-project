@@ -105,14 +105,14 @@ int main(void){
                 signal(SIGINT, INThandler);
                 while (!out){
                     if (nbCycles%nbCyclesToHalve == 0){
-                        rewardValue = rewardValue/ 2;
+                        rewardValue = rewardValue / 2;
                     }
-                    if (rewardValue  <0){
+                    if (rewardValue < 0){
                         printf("Fin de la phase d'inflation.\n");
                         printf("La valeur de la récompense à atteint 0.\n");
                         printf("Masse monétaire : %ld\n",fMoneyMass());
                     }
-                    int n = rand()%300;
+                    int n = rand() % 300;
                     for (int i = 0; i < n; i++){
                         if (fRandomTx(userbase, buffer, maxAmountRandom)){
                             perror("Error while making random transaction.");

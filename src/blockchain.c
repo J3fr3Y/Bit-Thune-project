@@ -111,7 +111,7 @@ Block* fCreateBlock(){
     block->hash[0] = '\0';
     block->prevHash[0] = '\0';
     block->merkleTree[0] = '\0';
-    block->timestamp = 0;
+    block->timestamp = time(NULL);
     block->nonce = 0;
     block->next = NULL;
     block->txList = NULL;
@@ -153,16 +153,13 @@ bool fMine(Blockchain* blockchain, User* sender, User* receiver, Userbase* userb
         return false;
     }
 
-    newBlock->txList= fCreateListTransaction(buffer);
-    newBlock->timestamp = time(NULL);
-    newBlock->nonce = 0;
-    newBlock->next = NULL;
+    newBlock->txList = fCreateListTransaction(buffer);
     strcpy(newBlock->prevHash,latestBlock->hash);
 
-    //sender gives money to receiver
+    //coinbase rewards the miner
     fTransactionU1ToU2(buffer,coinbase,miner,amount);
     merkleBin = fMerkleTree(newBlock->txList);
-    if(merkleBin == NULL){
+    if (merkleBin == NULL){
         fDestroyBlock(newBlock);
         fDestroyBlock(latestBlock);
         return false;
@@ -178,8 +175,6 @@ bool fMine(Blockchain* blockchain, User* sender, User* receiver, Userbase* userb
         return false;
     }
 
-    //reward miner
-    //fAddAmountWallet(fGetWalletFromUser(miner),blockchain->initialReward);
     //add new block to the blockchain
     latestBlock->next = newBlock;
     blockchain->size++;
@@ -286,9 +281,9 @@ int fVerifyBlockChain(Blockchain* bc) {
             return 6;
 
         }
-        char yo[65];
-        fCalculateHashcode(cur, yo);
-        if (strcmp(cur->hash, yo) != 0) { //If the block has his right hash
+        char hash[65];
+        fCalculateHashcode(cur, hash);
+        if (strcmp(cur->hash, hash) != 0) { //If the block has his right hash
                 printf("%s expected %s\n", cur->hash, fGetHashBlock(cur));
                 printf("7\n");
             return 7;
