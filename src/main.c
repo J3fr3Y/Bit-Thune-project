@@ -4,11 +4,34 @@
 #include "utils.h"
 #include <stdio.h>
 #include <stdlib.h>
+#include <signal.h>
 
 const int diffculty = 4;
-const int initialReward = 50000; // unsure abt those two
+int rewardValue = 50000; // unsure abt those two
 const int defaultAmount = 50;
 const int numberOfUsers = 10;
+const int maxAmountRandom = 50000;
+int out = 0;
+int nbCycles = 1;
+int nbCyclesToHalve = 30;
+
+void  INThandler(int sig) {
+    char c;
+    signal(sig, SIG_IGN);
+    printf("Arrêt à = %d cycles\n",nbCycles);
+    printf("Masse monétaire : %ld\n",fMoneyMass());
+    printf("Valeur de la récompense actuelle : %d\n", rewardValue);
+    printf("Voulez-vous vraiment arrêter le processus ? [y/n] ");
+    c = getchar();
+    if (c == 'y' || c == 'Y'){
+        printf("Fin blockchain. \n");
+        out = 1;
+    } else {
+        printf("Je reprends au cycle %d\n",nbCycles);
+        signal(SIGINT, INThandler);
+    }
+     getchar(); // Get new line character
+}
 
 int main(void){
     Block* genesis;
@@ -26,7 +49,8 @@ int main(void){
         printf("4. Activer l'helicopter money\n");
         printf("5. Afficher les blocks de la blockchain\n");
         printf("6. Exporter vers un fichier .json\n");
-        printf("7. Destroy all (currently broken)\n");
+        printf("7. Démarrage du cycle\n");
+        printf("8. Destroy all (currently broken)\n");
 		scanf(" %c", &input);
 		printf("\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"); //lul
 		switch(input){
@@ -34,20 +58,18 @@ int main(void){
 			    Global* global = fCreateGlobal();
 				fUseGlobal(global);
 				genesis = fCreateGenesis(coinbase, buffer);
-				blockchain = fCreateBlockchain(diffculty, initialReward, genesis);
+				blockchain = fCreateBlockchain(diffculty, rewardValue, genesis);
 				userbase = fCreateUserbase(numberOfUsers, defaultAmount);
 				fViewUserbase(userbase);
 				break;
-
 			case '2':
 				int sender = -1;
 				int receiver = -1;
 				int amount;
-
 				if (userbase == NULL) {
 				    printf("Blockchain non initialisée, lancement des fonction de création.");
 					genesis = fCreateGenesis(coinbase, buffer);
-					blockchain = fCreateBlockchain(diffculty, initialReward, genesis);
+					blockchain = fCreateBlockchain(diffculty, rewardValue, genesis);
 					userbase = fCreateUserbase(numberOfUsers, defaultAmount);
 				} else {
       				  printf("Création d'une transaction.\n");
@@ -69,7 +91,7 @@ int main(void){
 				fVerifyBlockChain(blockchain);
 			    break;
 			case '4':
-                fHelicopterMoney(blockchain, coinbase, userbase, initialReward, buffer);
+                fHelicopterMoney(blockchain, coinbase, userbase, rewardValue, buffer);
                 break;
             case '5':
                 fPrintBlocksOfBlockchain(blockchain);
@@ -80,6 +102,28 @@ int main(void){
                 }
                 break;
             case '7':
+                signal(SIGINT, INThandler);
+                while (!out){
+                    if (nbCycles%nbCyclesToHalve == 0){
+                        rewardValue = rewardValue/ 2;
+                    }
+                    if (rewardValue  <0){
+                        printf("Fin de la phase d'inflation.\n");
+                        printf("La valeur de la récompense à atteint 0.\n");
+                        printf("Masse monétaire : %ld\n",fMoneyMass());
+                    }
+                    int n = rand()%300;
+                    for (int i = 0; i < n; i++){
+                        if (fRandomTx(userbase, buffer, maxAmountRandom)){
+                            perror("Error while making random transaction.");
+                            exit(EXIT_FAILURE);
+                        };
+                    }
+                    printf("Masse monétaire : %ld\n",fMoneyMass());
+                    nbCycles++;
+                }
+                break;
+            case '8':
                 if (blockchain != NULL){
                     fDestroyBlockchain(blockchain);
                 }
