@@ -624,3 +624,29 @@ long int fMoneyMass(){
 
     return total;
 }
+
+/** 
+ * Fonction to make random transaction between two users
+ * \param userbase
+ * \return 0 if random Tx was successful -1 otherwise
+ */
+int fRandomTx(Userbase * userbase){
+	if(userbase == NULL){
+		return -1;
+	}
+
+	long int amount = rand();
+	int indexUser1 = rand();
+	User * user1 = fGetUser(userbase,indexUser1);
+
+	int indexUser2 = rand();
+	while(indexUser1 == indexUser2){
+		indexUser2 = rand();
+	}
+	User * user2 = fGetUser(userbase,indexUser2);
+	Buffer * buff = fCreateBuffer();
+	fTransactionU1ToU2(buff,user1,user2, amount);
+	
+	fDestroyBuffer(buff);
+	return 0;
+}
