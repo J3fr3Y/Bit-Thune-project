@@ -1,3 +1,4 @@
+#include "Sha256/sha256.h"
 #include "stdio.h"
 #include "stdlib.h"
 #include "string.h"
@@ -60,7 +61,7 @@ bool fHelicopterMoney(Blockchain* blockchain,User * coinbase, Userbase * userbas
 /*Parameters : a list of transactions
 Fonction : build the merkle tree of the list
 Sortie : the merkle tree*/
-char* fMerkleTree(ListTransaction* listeTx) {
+char* fMerkleTreeOld(ListTransaction* listeTx) {
     char* liste = (char*)fListTxToListBYTE(listeTx);
     int t = fGetListSize(listeTx);
     while(t > 1) {
@@ -83,6 +84,40 @@ char* fMerkleTree(ListTransaction* listeTx) {
     return liste;
 }
 
+char* fMerkleTreeAuxiliary(char* hashList, int sizeOfHashlist){
+    printf("size : %d\n", sizeOfHashlist);
+    if (sizeOfHashlist <= 1){
+        return &hashList[0];
+    } else {
+        for (int i = 0; i < sizeOfHashlist; i+= 2){
+            char* temp = malloc(sizeof(char)*(HASH_HEX_SIZE*2+1)); // deux hash collés
+            temp[HASH_HEX_SIZE*2] = '\0';
+            if (i+1 > sizeOfHashlist){
+                int index = (i+1)*HASH_HEX_SIZE;
+                printf("Impair) H1 : %s, H2 : %s\n", &hashList[index], &hashList[index]);
+                strcpy(temp,&hashList[index]);
+                strcat(temp, &hashList[index]);
+                sha256ofString((BYTE*)temp, &hashList[index]);
+                printf("result : %s\n", &hashList[index]);
+            } else {
+                int index = i*HASH_HEX_SIZE;
+                printf("Pair) H1 : %s, H2 : %s\n", &hashList[index], &hashList[index+HASH_HEX_SIZE]);
+                strcpy(temp, &hashList[index]);
+                strcat(temp, &hashList[index+HASH_HEX_SIZE]);
+                sha256ofString((BYTE*)temp, &hashList[index]);
+                printf("result : %s\n", &hashList[index]);
+            }
+            free(temp);
+        }
+        return fMerkleTreeAuxiliary(hashList, sizeOfHashlist/2);
+    }
+}
+
+char* fMerkleTree(ListTransaction* listeTx){
+    char* hashList = fListTxToListBYTE(listeTx);
+    int sizeOfHashList = fGetListSize(listeTx);
+    return fMerkleTreeAuxiliary(hashList, sizeOfHashList);
+}
 
 
 /*Parameters : an hash

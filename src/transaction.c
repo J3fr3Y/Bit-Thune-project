@@ -493,16 +493,17 @@ static void fHashTransaction(Transaction* tx, char hash[HASH_HEX_SIZE]) {
                 tx->amount,
                 tx->timestamp);
     sha256ofString((BYTE *)strTx, hash);
+    printf("strTx = %s\n", hash);
 }
 /**
  * Fonction to calculate the hash of a list of transaction
  * \param ListTransaction
  * \return list of hash
  */
-BYTE* fListTxToListBYTE(ListTransaction* listTx) {
-    BYTE* liste = malloc(listTx->size * (HASH_HEX_SIZE * sizeof(BYTE)));
+char* fListTxToListBYTE(ListTransaction* listTx) {
+    char* liste = malloc(listTx->size * HASH_HEX_SIZE);
     for(int i = 0; i < listTx->size; i++) {
-        fHashTransaction(listTx->tx[i], (char*) &liste[i * 32]);
+        fHashTransaction(listTx->tx[i], &liste[i * HASH_HEX_SIZE]);
     }
     return liste;
 }
