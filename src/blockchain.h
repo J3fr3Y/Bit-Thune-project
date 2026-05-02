@@ -27,7 +27,6 @@ Block* fCreateGenesis(User * coinbase, Buffer* buffer);
 bool fMinerBloc(Block * bloc, const Blockchain * blockchain);
 void fPayU1toU2(User* sender, User* receiver, long int amount);
 int fVerifyBlockChain(Blockchain* bc);
-long int fMoneyMass(Userbase *userbase);
 
 void fPrintBlocksOfBlockchain(Blockchain* blockchain);
 Block* fGetLatestBlock(Blockchain * blockchain);

@@ -612,3 +612,18 @@ void fPayU1toU2(User* sender, User* receiver, long int amount){
 int fGetListTransactionSize(const ListTransaction * listTx){
 	return listTx->size;
 }
+
+/**
+ * Fonction to calculate the moneraty mass
+ * \param userbase
+ * \returns Monetary mass
+ */
+long int fMoneyMass(){
+    long int total = 0;
+    for(int i = 0; i < global->size; i++){
+
+        total += global->listUTXO[i]->amount;
+    }
+
+    return total;
+}

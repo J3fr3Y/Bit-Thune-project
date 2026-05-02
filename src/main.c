@@ -98,6 +98,6 @@ int main(void){
 				puts("Option non valide ou non implémentée");
 				break;
 		}
-		printf("Masse monétaire : %ld\n", fMoneyMass(userbase));
+		printf("Masse monétaire : %ld\n", fMoneyMass());
     }
 }

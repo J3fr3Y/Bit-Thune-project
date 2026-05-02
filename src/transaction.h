@@ -26,6 +26,7 @@ ListTransaction* fCreateListTransaction(Buffer* buffer);
 int fTransactionU1ToU2(Buffer* buffer, User* sender, User* receiver, long int amount);
 void fCalculateHashTransaction(Transaction *tx);
 BYTE* fListTxToListBYTE(ListTransaction* listTx);
+long int fMoneyMass();
 //Getter
 User* fGetSender(Transaction* tx);
 Transaction* fGetTxInList(ListTransaction* listTx, int index);
