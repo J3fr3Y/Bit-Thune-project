@@ -379,10 +379,8 @@ bool fCreateJson(Blockchain* bc) {
     Block* cur = bc->genesis;
     int blockIndex = bc->size - 1;
     while(cur != NULL) {
-        char date[100];
-        cur->timestamp = fGetTimeStamp();
+        char* date = ctime(&cur->timestamp);
         date[strcspn(date, "\n")] = 0;
-
         fprintf(f, "{\n");
         fprintf(f, "\"index\": %d,\n", blockIndex--);
         fprintf(f, "\"time stamp\": \"%s\",\n", date);
