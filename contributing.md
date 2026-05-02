@@ -7,6 +7,8 @@
 
 ### Code
 
+Code is written in c17
+
 **Constants** are written in _ALLCAPS_
 
 **variables** are written in _camelCase_

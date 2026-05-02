@@ -1,4 +1,4 @@
-CVER = c2x
+CVER = c17
 CC = gcc
 DEBUGFLAGS = -ggdb -Wall -Wextra -pedantic -fanalyzer
 PROGRAMNAME = bitthunes
