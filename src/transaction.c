@@ -40,7 +40,6 @@ typedef struct s_UTXO{
 	User* owner;
 	Transaction* txSource;
 	long int amount;
-	int type;
 } UTXO;
 
 typedef struct s_global{
@@ -48,7 +47,62 @@ typedef struct s_global{
 	int size;
 } Global;
 
+typedef struct s_node{
+	Transaction* tx;
+	NodeTx* next;
+} NodeTx;
+
+typedef struct s_bufferTx{
+	NodeTx* head;
+	NodeTx* tail;
+} Buffer;
+
 Global* global;
+
+Buffer* fCreateBuffer() {
+	Buffer* buffer = malloc(sizeof(Buffer));
+	if (buffer == NULL) {
+		fprintf(stderr, "Allocation error buffer\n");
+		return NULL;
+	}
+	buffer->head = NULL;
+	buffer->tail = NULL;
+	return buffer;
+}
+
+void fAddTxInBuffer(Buffer* buffer, Transaction* tx) {
+	NodeTx* node = malloc(sizeof(NodeTx));
+	if (node == NULL) {
+		return;
+	}
+	node->tx = tx;
+	node->next = NULL;
+	if (buffer->tail) {
+	    buffer->tail->next = node;
+	} else {
+	    buffer->head = node;
+	}
+	buffer->tail = node;
+}
+
+Transaction* fRemoveTxFromBuffer(Buffer* buf) {
+    if (buf->head == NULL) {
+		return NULL;
+	}
+    NodeTx* temp = buf->head;
+    Transaction* tx = temp->tx;
+    buf->head = temp->next;
+    if (buf->head == NULL) {
+		buf->tail = NULL;
+	}
+    free(temp);
+    return tx;
+}
+
+void fDestroyBuffer(Buffer* buffer) {
+	free(buffer);
+	buffer = NULL;
+}
 
 Global* fCreateGlobal(){
    	Global* globalList = malloc(sizeof(Global));
@@ -205,7 +259,6 @@ static Global* fRemoveUTXOGlobal(User* user, long int amount, Global* doTx, Tran
 		out->amount = userAmount - amount;
 		out->owner = user;
 		out->txSource = tx;
-		out->type = CHANGE;
 		fAddUTXOGlobal(out);
 		global->size++;
 	}
@@ -304,7 +357,6 @@ int fTransactionU1ToU2(ListTransaction* listTx, User* sender, User* receiver, lo
 	}
 
 	transaction->output[0]->txSource = transaction;
-	transaction->output[0]->type = TX;
 	transaction->output[0]->owner = receiver;
 	transaction->output[0]->amount = amount;
 	transaction->timestamp = fGetTimeStamp();
@@ -570,6 +622,5 @@ UTXO* fMakeChange(User* user, long amount, Transaction* tx){
     change->amount = fGetTxAmount(tx) - amount;
     change->txSource = tx;
     change->owner = user;
-    change->type = CHANGE;
     return change;
 }
