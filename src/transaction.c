@@ -481,10 +481,11 @@ void fCalculateHashTransaction(Transaction* tx) {
             tx->timestamp);
     sha256ofString((BYTE *) strTx, tx->hash);
 }
+
 /*Parameters : a transaction, the hash for the transaction
 Fonction : transform the transaction into char* then hash it
 Return : nothing*/
-static void fHashTransaction(Transaction transaction, char hash[32]) {
+static void fHashTransaction(Transaction* tx, char hash[HASH_HEX_SIZE]) {
     char strTx[256];
     snprintf(strTx, sizeof(strTx), "%s|%s|%ld|%ld",
                 fGetUsername(tx->sender),
@@ -499,10 +500,9 @@ static void fHashTransaction(Transaction transaction, char hash[32]) {
  * \return list of hash
  */
 BYTE* fListTxToListBYTE(ListTransaction* listTx) {
-    BYTE* liste = malloc(listTx->size * 32 * sizeof(BYTE));
-    printf("size : %d\n", listTx->size );
+    BYTE* liste = malloc(listTx->size * (HASH_HEX_SIZE * sizeof(BYTE)));
     for(int i = 0; i < listTx->size; i++) {
-        fHashTransaction(*listTx->tx[i], (char*) &liste[i * 32]);
+        fHashTransaction(listTx->tx[i], (char*) &liste[i * 32]);
     }
     return liste;
 }
@@ -624,7 +624,7 @@ long int fMoneyMass(){
     return total;
 }
 
-/** 
+/**
  * Fonction to make make a random transaction, between 2 random users, with a random amount
  * \param userbase
  * \param buffer
