@@ -9,6 +9,9 @@ typedef struct s_listTransaction ListTransaction;
 typedef struct s_UTXO UTXO;
 typedef struct s_global Global;
 typedef struct s_node NodeTx;
+typedef struct s_buffer Buffer;
+
+//Buffer
 
 //Global
 Global* fInitGlobal(Global* g);
@@ -18,12 +21,11 @@ User* fGetOwnerUTXO(UTXO* out);
 Global* fDestroyGlobal(Global* globale);
 void fUseGlobal(Global* g);
 //List fonctions
-ListTransaction* fCreateListTransaction();
 Transaction* fCreateTransaction();
-int fTransactionU1ToU2(ListTransaction* listTx, User* sender, User* receiver, long int amount);
+ListTransaction* fCreateListTransaction(Buffer* buffer);
+int fTransactionU1ToU2(Buffer* buffer, User* sender, User* receiver, long int amount);
 void fCalculateHashTransaction(Transaction *tx);
 BYTE* fListTxToListBYTE(ListTransaction* listTx);
-void fAddTransactionToList(ListTransaction* listTx, User* sender, User* receiver, long int amount);
 //Getter
 User* fGetSender(Transaction* tx);
 Transaction* fGetTxInList(ListTransaction* listTx, int index);

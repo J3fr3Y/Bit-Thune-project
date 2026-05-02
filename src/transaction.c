@@ -85,7 +85,7 @@ void fAddTxInBuffer(Buffer* buffer, Transaction* tx) {
 	buffer->tail = node;
 }
 
-Transaction* fRemoveTxFromBuffer(Buffer* buf) {
+static Transaction* fRemoveTxFromBuffer(Buffer* buf) {
     if (buf->head == NULL) {
 		return NULL;
 	}
@@ -201,6 +201,27 @@ User* fGetOwnerUTXO(UTXO* out) {
 	return out->owner;
 }
 
+static void fMakeChange(User* user, long int change, Global* doTx, Buffer* buffer){
+    UTXO* out = malloc(sizeof(UTXO));
+	if (out == NULL) {
+		fprintf(stderr, "allocation error in creation of an UTXO of change\n");
+		return NULL;
+	}
+	out->amount = change;
+	out->owner = user;
+	Transaction* tx = fCreateTransaction();
+	tx->amount = change;
+	tx->input = doTx->listUTXO;
+	tx->output = out;
+	tx->sender = user;
+	tx->receiver = user;
+	tx->timestamp = fGetTimeStamp();
+	tx->type = CHANGE;
+	out->txSource = tx;
+	fAddUTXOGlobal(out);
+	fAddTxInBuffer(buffer, tx);
+}
+
 /**
  * Fonction to free the global UTXO list
  * \return NULL for the global list
@@ -223,18 +244,10 @@ Global* fDestroyGlobal(Global* globale) {
  * \param sourceTransaction
  * \return global
  */
-static Global* fRemoveUTXOGlobal(User* user, long int amount, Global* doTx, Transaction* tx) {
-	if (fGetUTXOUser(user) < amount) {
-		printf("%s hasn't enough BT.\n", fGetUsername(user));
-		return global;
-	}
-
-	int userAmount = 0;
-	int i = 0;
-	while (i < global->size || userAmount >= amount) {
-		if (global->listUTXO[i]->owner == user) {
-			userAmount += global->listUTXO[i]->amount;
-			doTx = fAddUTXOGlobal(global->listUTXO[i]);
+static Global* fRemoveUTXOGlobal(Global* doTx, long int change, User* user, Buffer* buffer) {
+	int j=0;
+	for (int i=0; i<global->size && j<doTx->size; i++) {
+		if (global->listUTXO[i]->owner == doTx->listUTXO[j]) {
 
 			for (int k=i; k<global->size-1; k++) {
 				global->listUTXO[k] = global->listUTXO[k+1];
@@ -247,20 +260,12 @@ static Global* fRemoveUTXOGlobal(User* user, long int amount, Global* doTx, Tran
 				return global;
 			}
 			global->listUTXO = temp;
+			j++;
 		}
 	}
 
-	if (userAmount > amount) { //Tx vers soit même
-		UTXO* out = malloc(sizeof(UTXO));
-		if (out == NULL) {
-			fprintf(stderr, "allocation error in creation of an UTXO of change\n");
-			return NULL;
-		}
-		out->amount = userAmount - amount;
-		out->owner = user;
-		out->txSource = tx;
-		fAddUTXOGlobal(out);
-		global->size++;
+	if (change > 0) { //Tx vers soit même
+		fMakeChange(user, change, doTx, buffer);
 	}
 	return global;
 }
@@ -269,35 +274,135 @@ static Global* fRemoveUTXOGlobal(User* user, long int amount, Global* doTx, Tran
  * Fonction to create a list of transaction
  * \return list of transaction
  */
-ListTransaction* fCreateListTransaction() {
+ListTransaction* fCreateListTransaction(Buffer* buffer) {
     ListTransaction* listTx = malloc(sizeof(ListTransaction));
     if(listTx == NULL){
         perror("Error malloc listTx");
         exit(EXIT_FAILURE);
     }
     listTx->size = 0;
-    listTx->tx = NULL;
 	listTx->capacity = (rand() % 10) + 20; //Entre 20 et 30 transactions dans une liste
+	listTx->tx = malloc(listTx->capacity * sizeof(Transaction*));
+	for (; listTx->size<listTx->capacity; listTx->size++) {
+		if (buffer->head != NULL) {
+			listTx->tx[listTx->size] = fRemoveTxFromBuffer(buffer);
+		}
+	}
     return listTx;
+}
+
+static Global* fGreedy(long int amountTx, long int* change) {
+    Global* res = fInitGlobal(NULL);
+	UTXO ** unspent = global->listUTXO;
+	int size = global->size;
+	if (size == 0) {
+		return res;
+	}
+
+	UTXO** lessers = malloc(size * sizeof(UTXO*));
+	if (lessers == NULL) {
+		fprintf(stderr, "Allocation error lessers\n");
+		free(res);
+		res = NULL;
+		return res;
+	}
+	UTXO** greaters = malloc(size * sizeof(UTXO*));
+	if (greaters == NULL) {
+		fprintf(stderr, "Allocation error greaters\n");
+		free(res);
+		res = NULL;
+		return NULL;
+	}
+	int lSize = 0, gSize = 0;
+	for (int i=0; i<size; i++) {
+		if (unspent[i]->amount < amountTx) {
+			lessers[lSize] = unspent[i];
+			lSize++;
+		} else {
+			greaters[gSize++] = unspent[i];
+			gSize++;
+		}
+	}
+
+	if (gSize > 0) {
+		UTXO* minGreater = greaters[0];
+		for (int i=1; i<gSize; i++) {
+			if (greaters[i]->amount < minGreater->amount)
+				minGreater = greaters[i];
+		}
+
+		res->listUTXO = malloc(sizeof(UTXO*));
+		if (res->listUTXO == NULL) {
+			fprintf(stderr, "Allocation error 1 res->listUTXO\n");
+			free(res);
+			res = NULL;
+			free(lessers);
+			free(greaters);
+			return NULL;
+		}
+		res->listUTXO[0] = minGreater;
+		res->size = 1;
+		*change = minGreater->amount - amountTx;
+		free(lessers);
+		free(greaters);
+		return res;
+	}
+
+	for (int i=0; i<lSize-1; i++) {
+		for (int j=0; j<lSize-i-1; j++) {
+			if (lessers[j]->amount < lessers[j+1]->amount) {
+				UTXO* tmp = lessers[j];
+				lessers[j] = lessers[j+1];
+				lessers[j+1] = tmp;
+			}
+		}
+	}
+
+	res->listUTXO = malloc(lSize * sizeof(UTXO*));
+	if (res->listUTXO == NULL) {
+		fprintf(stderr, "Allocation error 2 res->listUTXO\n");
+		free(res);
+		res = NULL;
+		free(lessers);
+		free(greaters);
+		return NULL;
+	}
+	long int somLessers = 0;
+	for (int i=0; i<lSize; i++) {
+		res->listUTXO[res->size] = lessers[i];
+		res->size++;
+		somLessers += lessers[i]->amount;
+
+		if (somLessers >= amountTx) {
+			*change = somLessers - amountTx;
+			free(lessers);
+			free(greaters);
+			return res;
+		}
+	}
+
+	free(res->listUTXO);
+	res->listUTXO = NULL;
+	res->size = 0;
+	*change = 0;
+	free(lessers);
+	free(greaters);
+	return res;
 }
 
 /**
  * Fonction to create a transaction
- * \param listTx
+ * \param buffer
  * \param sender
  * \param receiver
  * \param amount
  * \return 0 if the transaction is done and -1 else
  */
-int fTransactionU1ToU2(ListTransaction* listTx, User* sender, User* receiver, long int amount) {
-	if (fGetUTXOUser(sender) < amount && strcmp("coinbase", fGetUsername(sender))) {
+int fTransactionU1ToU2(Buffer* buffer, User* sender, User* receiver, long int amount) {
+	if (!strcmp("coinbase", fGetUsername(sender)) && fGetUTXOUser(sender) < amount) {
         printf("Impossible transaction : not enough BT.\n");
         return -1;
     }
-	if (listTx->size + 1 > listTx->capacity) {
-		fprintf(stderr, "Maximum capacity has been reach, please create a new list of transaction\n");
-		return -1;
-	}
 
 	Transaction* transaction = fCreateTransaction();
 	if (transaction == NULL) {
@@ -305,8 +410,10 @@ int fTransactionU1ToU2(ListTransaction* listTx, User* sender, User* receiver, lo
 		return -1;
 	}
 	Global* doTx = fCreateGlobal();
-	if (strcmp(fGetUsername(sender), "coinbase")) { //L'algorithme greedy a mettre ici
-		global = fRemoveUTXOGlobal(sender, amount, doTx, transaction);
+	if (strcmp(fGetUsername(sender), "coinbase")) {
+		int change;
+		fGreedy(amount, &change);
+		global = fRemoveUTXOGlobal(doTx, change, sender, buffer);
 		transaction->input = malloc(doTx->size * sizeof(UTXO*));
 		if (transaction->input == NULL) {
 			fprintf(stderr, "Allocation error input[]\n");
@@ -362,14 +469,7 @@ int fTransactionU1ToU2(ListTransaction* listTx, User* sender, User* receiver, lo
 	transaction->timestamp = fGetTimeStamp();
 	fAddUTXOGlobal(transaction->output[0]);
 	fCalculateHashTransaction(transaction);
-
-	Transaction** temp = realloc(listTx->tx, (listTx->size + 1) * sizeof(Transaction));
-	if (temp == NULL) {
-		fprintf(stderr, "Allocation error growing the size of the list of transactions");
-	}
-	listTx->tx = temp;
-	listTx->tx[listTx->size] = transaction;
-	listTx->size++;
+	fAddTxInBuffer(buffer, transaction);
 	return 0;
 }
 
@@ -512,115 +612,4 @@ void fPayU1toU2(User* sender, User* receiver, long int amount){
  */
 int fGetListTransactionSize(const ListTransaction * listTx){
 	return listTx->size;
-}
-
-Global* fGreedy(long int minValue, long int* change) {
-    Global* res = fInitGlobal(NULL);
-	UTXO ** unspent = global->listUTXO;
-	int size = global->size;
-	if (size == 0) {
-		return res;
-	}
-
-	UTXO** lessers = malloc(size * sizeof(UTXO*));
-	if (lessers == NULL) {
-		fprintf(stderr, "Allocation error lessers\n");
-		free(res);
-		res = NULL;
-		return res;
-	}
-	UTXO** greaters = malloc(size * sizeof(UTXO*));
-	if (greaters == NULL) {
-		fprintf(stderr, "Allocation error greaters\n");
-		free(res);
-		res = NULL;
-		return NULL;
-	}
-	int lSize = 0, gSize = 0;
-	for (int i=0; i<size; i++) {
-		if (unspent[i]->amount < minValue) {
-			lessers[lSize] = unspent[i];
-			lSize++;
-		} else {
-			greaters[gSize++] = unspent[i];
-			gSize++;
-		}
-	}
-
-	if (gSize > 0) {
-		UTXO* minGreater = greaters[0];
-		for (int i=1; i<gSize; i++) {
-			if (greaters[i]->amount < minGreater->amount)
-				minGreater = greaters[i];
-		}
-
-		res->listUTXO = malloc(sizeof(UTXO*));
-		if (res->listUTXO == NULL) {
-			fprintf(stderr, "Allocation error 1 res->listUTXO\n");
-			free(res);
-			res = NULL;
-			free(lessers);
-			free(greaters);
-			return NULL;
-		}
-		res->listUTXO[0] = minGreater;
-		res->size = 1;
-		*change = minGreater->amount - minValue;
-		free(lessers);
-		free(greaters);
-		return res;
-	}
-
-	for (int i=0; i<lSize-1; i++) {
-		for (int j=0; j<lSize-i-1; j++) {
-			if (lessers[j]->amount < lessers[j+1]->amount) {
-				UTXO* tmp = lessers[j];
-				lessers[j] = lessers[j+1];
-				lessers[j+1] = tmp;
-			}
-		}
-	}
-
-	res->listUTXO = malloc(lSize * sizeof(UTXO*));
-	if (res->listUTXO == NULL) {
-		fprintf(stderr, "Allocation error 2 res->listUTXO\n");
-		free(res);
-		res = NULL;
-		free(lessers);
-		free(greaters);
-		return NULL;
-	}
-	long int somLessers = 0;
-	for (int i=0; i<lSize; i++) {
-		res->listUTXO[res->size] = lessers[i];
-		res->size++;
-		somLessers += lessers[i]->amount;
-
-		if (somLessers >= minValue) {
-			*change = somLessers - minValue;
-			free(lessers);
-			free(greaters);
-			return res;
-		}
-	}
-
-	free(res->listUTXO);
-	res->listUTXO = NULL;
-	res->size = 0;
-	*change = 0;
-	free(lessers);
-	free(greaters);
-	return res;
-}
-
-UTXO* fMakeChange(User* user, long amount, Transaction* tx){
-    UTXO* change = malloc(sizeof(UTXO));
-    if (change == NULL){
-        perror("Error malloc change");
-        exit(EXIT_FAILURE);
-    }
-    change->amount = fGetTxAmount(tx) - amount;
-    change->txSource = tx;
-    change->owner = user;
-    return change;
 }
