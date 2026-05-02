@@ -40,13 +40,14 @@ bool fHelicopterMoney(Blockchain* blockchain,User * coinbase, Userbase * userbas
 
     for (int i = 0; i <fGetNumberOfUsers(userbase) ; i++){
         User* receiver = fGetUser(userbase, i);
-        if (!fMine(blockchain, coinbase, receiver, userbase, amount, buffer)){
+        if (!fMine(blockchain, coinbase, receiver, userbase, amount, buffer, coinbase)){
             perror("Mining went wrong");
             exit(EXIT_FAILURE);
         }
         //update of wallets
         //every users receives the inital money
-        fAddAmountWallet(fGetWalletFromUser(receiver),amount);
+        fTransactionU1ToU2(buffer, coinbase, receiver, amount);
+        // fAddAmountWallet(fGetWalletFromUser(receiver),amount);
         }
     return true;
 

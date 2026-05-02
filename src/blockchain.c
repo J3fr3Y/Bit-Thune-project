@@ -133,7 +133,7 @@ char* fHashBlock(Block* block) {
     return block->hash;
 }
 
-bool fMine(Blockchain* blockchain, User* sender, User* receiver, Userbase* userbase, int amount, Buffer* buffer){
+bool fMine(Blockchain* blockchain, User* sender, User* receiver, Userbase* userbase, int amount, Buffer* buffer, User* coinbase){
     User* miner = fPickMiner(userbase);
     Block* latestBlock = fGetLatestBlock(blockchain);
     Block* newBlock = fCreateBlock();
@@ -160,7 +160,7 @@ bool fMine(Blockchain* blockchain, User* sender, User* receiver, Userbase* userb
     strcpy(newBlock->prevHash,latestBlock->hash);
 
     //sender gives money to receiver
-    fTransactionU1ToU2(buffer,sender,receiver,amount);
+    fTransactionU1ToU2(buffer,coinbase,miner,amount);
     merkleBin = fMerkleTree(newBlock->txList);
     if(merkleBin == NULL){
         fDestroyBlock(newBlock);
@@ -179,7 +179,7 @@ bool fMine(Blockchain* blockchain, User* sender, User* receiver, Userbase* userb
     }
 
     //reward miner
-    fAddAmountWallet(fGetWalletFromUser(miner),blockchain->initialReward);
+    //fAddAmountWallet(fGetWalletFromUser(miner),blockchain->initialReward);
     //add new block to the blockchain
     latestBlock->next = newBlock;
     blockchain->size++;
@@ -222,7 +222,7 @@ Block* fCreateGenesis(User * coinbase, Buffer* buffer) {
     }
 
     //Conversion of the merkle tree root from Binary to Hex
-    sha256ofString((BYTE *) merkleBin, genesis->merkleTree);
+    //sha256ofString((BYTE *) merkleBin, genesis->merkleTree);
 
     //free the memory allocated for the binary merkle root
     free(merkleBin);

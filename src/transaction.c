@@ -282,10 +282,8 @@ ListTransaction* fCreateListTransaction(Buffer* buffer) {
     listTx->size = 0;
 	listTx->capacity = (rand() % 10) + 20; //Entre 20 et 30 transactions dans une liste
 	listTx->tx = malloc(listTx->capacity * sizeof(Transaction*));
-	for (; listTx->size<listTx->capacity; listTx->size++) {
-		if (buffer->head != NULL) {
-			listTx->tx[listTx->size] = fRemoveTxFromBuffer(buffer);
-		}
+	for (; buffer->head != NULL&&listTx->size<listTx->capacity; listTx->size++) {
+		listTx->tx[listTx->size] = fRemoveTxFromBuffer(buffer);
 	}
     return listTx;
 }
@@ -396,7 +394,7 @@ static void fGreedy(Global* res, long int amountTx, long int* change) {
  * \return 0 if the transaction is done and -1 else
  */
 int fTransactionU1ToU2(Buffer* buffer, User* sender, User* receiver, long int amount) {
-	if (!strcmp("coinbase", fGetUsername(sender)) && fGetUTXOUser(sender) < amount) {
+	if (strcmp("coinbase", fGetUsername(sender)) != 0 && fGetUTXOUser(sender) < amount) {
         printf("Impossible transaction : not enough BT.\n");
         return -1;
     }
@@ -503,6 +501,7 @@ static void fHashTransaction(Transaction transaction, char hash[32]) {
  */
 BYTE* fListTxToListBYTE(ListTransaction* listTx) {
     BYTE* liste = malloc(listTx->size * 32 * sizeof(BYTE));
+    printf("size : %d\n", listTx->size );
     for(int i = 0; i < listTx->size; i++) {
         fHashTransaction(*listTx->tx[i], (char*) &liste[i * 32]);
     }
