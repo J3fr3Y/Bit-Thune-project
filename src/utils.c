@@ -62,7 +62,7 @@ bool fHelicopterMoney(Blockchain* blockchain,User * coinbase, Userbase * userbas
 Fonction : build the merkle tree of the list
 Sortie : the merkle tree*/
 char* fMerkleTreeOld(ListTransaction* listeTx) {
-    char* liste = (char*)fListTxToListBYTE(listeTx);
+    char* liste = (char*)fListTxToListChar(listeTx);
     int t = fGetListSize(listeTx);
     while(t > 1) {
         int newT = (t+1)/2;
@@ -114,7 +114,7 @@ char* fMerkleTreeAuxiliary(char* hashList, int sizeOfHashlist){
 }
 
 char* fMerkleTree(ListTransaction* listeTx){
-    char* hashList = fListTxToListBYTE(listeTx);
+    char* hashList = fListTxToListChar(listeTx);
     int sizeOfHashList = fGetListSize(listeTx);
     return fMerkleTreeAuxiliary(hashList, sizeOfHashList);
 }

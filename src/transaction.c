@@ -500,7 +500,7 @@ static void fHashTransaction(Transaction* tx, char hash[HASH_HEX_SIZE]) {
  * \param ListTransaction
  * \return list of hash
  */
-char* fListTxToListBYTE(ListTransaction* listTx) {
+char* fListTxToListChar(ListTransaction* listTx) {
     char* liste = malloc(listTx->size * HASH_HEX_SIZE);
     for(int i = 0; i < listTx->size; i++) {
         fHashTransaction(listTx->tx[i], &liste[i * HASH_HEX_SIZE]);
