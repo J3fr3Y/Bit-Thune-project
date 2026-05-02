@@ -290,12 +290,11 @@ ListTransaction* fCreateListTransaction(Buffer* buffer) {
     return listTx;
 }
 
-static Global* fGreedy(long int amountTx, long int* change) {
-    Global* res = fInitGlobal(NULL);
+static void fGreedy(Global* res, long int amountTx, long int* change) {
 	UTXO ** unspent = global->listUTXO;
 	int size = global->size;
 	if (size == 0) {
-		return res;
+		return;
 	}
 
 	UTXO** lessers = malloc(size * sizeof(UTXO*));
@@ -303,14 +302,14 @@ static Global* fGreedy(long int amountTx, long int* change) {
 		fprintf(stderr, "Allocation error lessers\n");
 		free(res);
 		res = NULL;
-		return res;
+		return;
 	}
 	UTXO** greaters = malloc(size * sizeof(UTXO*));
 	if (greaters == NULL) {
 		fprintf(stderr, "Allocation error greaters\n");
 		free(res);
 		res = NULL;
-		return NULL;
+		return;
 	}
 	int lSize = 0, gSize = 0;
 	for (int i=0; i<size; i++) {
@@ -337,14 +336,13 @@ static Global* fGreedy(long int amountTx, long int* change) {
 			res = NULL;
 			free(lessers);
 			free(greaters);
-			return NULL;
+			return;
 		}
 		res->listUTXO[0] = minGreater;
 		res->size = 1;
 		*change = minGreater->amount - amountTx;
 		free(lessers);
 		free(greaters);
-		return res;
 	}
 
 	for (int i=0; i<lSize-1; i++) {
@@ -364,7 +362,7 @@ static Global* fGreedy(long int amountTx, long int* change) {
 		res = NULL;
 		free(lessers);
 		free(greaters);
-		return NULL;
+		return;
 	}
 	long int somLessers = 0;
 	for (int i=0; i<lSize; i++) {
@@ -376,7 +374,7 @@ static Global* fGreedy(long int amountTx, long int* change) {
 			*change = somLessers - amountTx;
 			free(lessers);
 			free(greaters);
-			return res;
+			return;
 		}
 	}
 
@@ -386,7 +384,7 @@ static Global* fGreedy(long int amountTx, long int* change) {
 	*change = 0;
 	free(lessers);
 	free(greaters);
-	return res;
+	return;
 }
 
 /**
@@ -411,7 +409,7 @@ int fTransactionU1ToU2(Buffer* buffer, User* sender, User* receiver, long int am
 	Global* doTx = fCreateGlobal();
 	if (strcmp(fGetUsername(sender), "coinbase")) {
 		long int change;
-		fGreedy(amount, &change);
+		fGreedy(doTx, amount, &change);
 		global = fRemoveUTXOGlobal(doTx, change, sender, buffer);
 		transaction->input = malloc(doTx->size * sizeof(UTXO*));
 		if (transaction->input == NULL) {
