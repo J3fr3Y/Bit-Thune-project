@@ -628,15 +628,16 @@ long int fMoneyMass(){
 /** 
  * Fonction to make make a random transaction, between 2 random users, with a random amount
  * \param userbase
- * \param buffer;
+ * \param buffer
+ * \param maxAmountRandom
  * \return 0 if random Tx was successful -1 otherwise
  */
-int fRandomTx(Userbase * userbase, Buffer * buffer){
+int fRandomTx(Userbase * userbase, Buffer * buffer,int maxAmountRandom){
 	if(userbase == NULL){
 		return -1;
 	}
 
-	long int amount = rand();
+	long int amount = rand() % maxAmountRandom;
 	int indexUser1 = rand() % fGetNumberOfUsers(userbase);
 	User * user1 = fGetUser(userbase,indexUser1);
 

@@ -24,6 +24,7 @@ void fUseGlobal(Global* g);
 Transaction* fCreateTransaction();
 ListTransaction* fCreateListTransaction(Buffer* buffer);
 int fTransactionU1ToU2(Buffer* buffer, User* sender, User* receiver, long int amount);
+int fRandomTx(Userbase * userbase, Buffer * buffer,int maxAmountRandom);
 void fCalculateHashTransaction(Transaction *tx);
 BYTE* fListTxToListBYTE(ListTransaction* listTx);
 long int fMoneyMass();
