@@ -126,7 +126,8 @@ int main(void){
                 }
                 break;
             case '8':
-
+                fViewUserbase(userbase);
+                break;
             case '9':
                 if (blockchain != NULL){
                     fDestroyBlockchain(blockchain);

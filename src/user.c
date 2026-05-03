@@ -1,6 +1,7 @@
 #include "blockchain.h"
 #include "stdio.h"
 #include "stdlib.h"
+#include "transaction.h"
 #include "wallet.h"
 #define USER_NAME_SIZE 16
 
@@ -102,6 +103,6 @@ Wallet* fGetWalletFromUser(User* user){
  */
 void fViewUserbase(Userbase* userbase){
     for (int i = 0; i < userbase->numberOfUsers; i++){
-        printf("User : %s, %d BT\n", userbase->users[i].nom, fGetWalletFromUser(&userbase->users[i]));
+        printf("User : %s, %ld BT\n", userbase->users[i].nom, fGetUTXOUser(&userbase->users[i]));
     }
 }
