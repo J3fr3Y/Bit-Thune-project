@@ -51,7 +51,8 @@ int main(void){
         printf("5. Afficher les blocks de la blockchain\n");
         printf("6. Exporter vers un fichier .json\n");
         printf("7. Démarrage du cycle\n");
-        printf("8. Destroy all (currently broken)\n");
+        printf("8. Voir UTXO des utilisateurs\n");
+        printf("9. Destroy all (currently broken)\n");
 		scanf(" %c", &input);
 		printf("\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"); //lul
 		switch(input){
@@ -84,6 +85,8 @@ int main(void){
       				  fTransactionU1ToU2(buffer, u1, u2, amount);
       				  printf("%s - Solde actuel : %d BT\n", fGetUsername(u1), fGetWalletFromUser(u1));
       				  printf("%s - Solde actuel : %d BT\n", fGetUsername(u2), fGetWalletFromUser(u2));
+      				  printf("%s - Solde actuel : %ld BT\n", fGetUsername(u1), fGetUTXOUser(u1));
+      				  printf("%s - Solde actuel : %ld BT\n", fGetUsername(u2), fGetUTXOUser(u2));
 				}
 				break;
 			case '3':
@@ -123,6 +126,8 @@ int main(void){
                 }
                 break;
             case '8':
+
+            case '9':
                 if (blockchain != NULL){
                     fDestroyBlockchain(blockchain);
                 }

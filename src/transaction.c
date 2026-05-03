@@ -162,7 +162,27 @@ static Global* fAddUTXOGlobal(UTXO* output) {
     global->size++;
     return global;
 }
+/**
+ * Fonction to add an UTXO to the global list
+ * \param output an Unspend Transaction Output
+ * \return global
+ */
+static Global* fAddUTXOToAGlobal(UTXO* output, Global* globalRes) {
+	if (globalRes == NULL) {
+        fprintf(stderr, "globalRes is NULL\n");
+        return NULL;
+    }
+    UTXO** temp = realloc(globalRes->listUTXO, (globalRes->size + 1) * sizeof(UTXO*));
+    if (temp == NULL) {
+        fprintf(stderr, "Allocation error in adding an UTXO in the globalRes list\n");
+        return globalRes; //Ancien etat
+    }
 
+    globalRes->listUTXO = temp;
+    globalRes->listUTXO[globalRes->size] = output;
+    globalRes->size++;
+    return globalRes;
+}
 /**
  * Fonction to get the amount of BT of a user
  * \param user
@@ -211,6 +231,7 @@ static void fMakeChange(User* user, long int change, Global* doTx, Buffer* buffe
 	Transaction* tx = fCreateTransaction();
 	tx->amount = change;
 	tx->input = doTx->listUTXO;
+	tx->output = malloc(sizeof(UTXO));
 	tx->output[0] = out;
 	tx->sender = user;
 	tx->receiver = user;
@@ -251,7 +272,7 @@ static Global* fRemoveUTXOGlobal(Global* doTx, long int change, User* user, Buff
 			for (int k=i; k<global->size-1; k++) {
 				global->listUTXO[k] = global->listUTXO[k+1];
 			}
-			global->listUTXO[global->size] = NULL;
+			global->listUTXO[global->size-1] = NULL;
 			global->size--;
 			UTXO** temp = realloc(global->listUTXO, (global->size) * sizeof(UTXO));
 			if (temp == NULL) {
@@ -288,7 +309,65 @@ ListTransaction* fCreateListTransaction(Buffer* buffer) {
     return listTx;
 }
 
-static void fGreedy(Global* res, long int amountTx, long int* change) {
+
+int compare (const void* a, const void* b){
+    return ((UTXO*)b)->amount - ((UTXO*)a)->amount;
+}
+
+void fGreedy(Global* userGlobal, long int amountTx, long int* change){
+    UTXO** users = userGlobal->listUTXO;
+    UTXO** lessers = malloc(userGlobal->size*sizeof(UTXO*));
+    UTXO** greaters = malloc(userGlobal->size*sizeof(UTXO*));
+    int lessersSize = 0;
+    int greatersSize = 0;
+    int minGreater = -1;
+    int indexMinGreater = -1;
+    for (int i = 0; i < userGlobal->size; i++){
+        if (users[i]->amount >= amountTx){
+            greaters[greatersSize] = users[i];
+            printf("Adding %ld to greaters.\n", users[i]->amount);
+            if (minGreater == -1 || minGreater > users[i]->amount){
+                minGreater = users[i]->amount;
+                indexMinGreater = i;
+            }
+            greatersSize++;
+        } else {
+            printf("Adding %ld to lessers.\n", users[i]->amount);
+            lessers[lessersSize] = users[i];
+            lessersSize++;
+        }
+    }
+    for (int i = 0; i < greatersSize; i++){
+        printf("%ld \n", greaters[i]->amount);
+    }
+    printf("Hey\n");
+    if (minGreater != -1){
+        *change = minGreater - amountTx;
+        free(lessers);
+        free(greaters);
+        free(userGlobal);
+        userGlobal = fCreateGlobal();
+        fAddUTXOToAGlobal(users[indexMinGreater], userGlobal);
+        return;
+    }
+    if (lessersSize > 0){
+        qsort(lessers, (lessersSize-1)*sizeof(UTXO*)/sizeof(UTXO*), sizeof(UTXO*),compare);
+    }
+    long int accum = 0;
+    free(greaters);
+    for (int i = 0; i < lessersSize; i++){
+        fAddUTXOToAGlobal(lessers[i], userGlobal);
+        accum += lessers[i]->amount;;
+        if (amountTx <= accum){
+            *change = accum - amountTx;
+            free(lessers);
+            printf("Le change est %ld\n", *change);
+            return;
+        }
+    }
+}
+
+static void fGreedy2(Global* res, long int amountTx, long int* change) {
 	UTXO ** unspent = global->listUTXO;
 	int size = global->size;
 	if (size == 0) {
@@ -315,7 +394,7 @@ static void fGreedy(Global* res, long int amountTx, long int* change) {
 			lessers[lSize] = unspent[i];
 			lSize++;
 		} else {
-			greaters[gSize++] = unspent[i];
+			greaters[gSize] = unspent[i];
 			gSize++;
 		}
 	}
@@ -385,6 +464,21 @@ static void fGreedy(Global* res, long int amountTx, long int* change) {
 	return;
 }
 
+
+// returns the a global of utxo of a user
+Global* fGetUserUTXO(User* user){
+    Global* res = fCreateGlobal();
+    if (global == NULL){
+        return NULL;
+    }
+    for (int i = 0; i < global->size; i++){
+        if (global->listUTXO[i]->owner == user){
+            fAddUTXOToAGlobal(global->listUTXO[i], res);
+        }
+    }
+    return res;
+}
+
 /**
  * Fonction to create a transaction
  * \param buffer
@@ -394,15 +488,16 @@ static void fGreedy(Global* res, long int amountTx, long int* change) {
  * \return 0 if the transaction is done and -1 else
  */
 int fTransactionU1ToU2(Buffer* buffer, User* sender, User* receiver, long int amount) {
+    printf("\nCurrent value of utxo of %s : %ld\n", fGetUsername(sender), fGetUTXOUser(sender));
 	if (strcmp("coinbase", fGetUsername(sender)) != 0 && fGetUTXOUser(sender) < amount) {
         printf("Impossible transaction : not enough BT.\n");
         return -1;
     }
 
 	Transaction* transaction = fCreateTransaction();
-	Global* doTx = fCreateGlobal();
+	Global* doTx = fGetUserUTXO(sender);
 	if (strcmp(fGetUsername(sender), "coinbase") != 0) {
-		long int change;
+		long int change = 0;
 		fGreedy(doTx, amount, &change);
 		global = fRemoveUTXOGlobal(doTx, change, sender, buffer);
 		transaction->input = malloc(doTx->size * sizeof(UTXO*));
