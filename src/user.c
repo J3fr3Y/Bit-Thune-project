@@ -102,6 +102,6 @@ Wallet* fGetWalletFromUser(User* user){
  */
 void fViewUserbase(Userbase* userbase){
     for (int i = 0; i < userbase->numberOfUsers; i++){
-        printf("User : %s, %d BT\n", userbase->users[i].nom, fGetWalletValue(&userbase->users[i]));
+        printf("User : %s, %d BT\n", userbase->users[i].nom, fGetWalletFromUser(&userbase->users[i]));
     }
 }

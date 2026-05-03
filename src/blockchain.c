@@ -193,7 +193,7 @@ bool fMine(Blockchain* blockchain, Userbase* userbase, int amount, Buffer* buffe
  * \returns The Genesis block
  */
 Block* fCreateGenesis(User * coinbase, Buffer* buffer) {
-    Block* genesis = fCreateBlock();
+    Block* genesis = fCreateBlock(buffer);
     genesis->timestamp = time(NULL);
     genesis->nonce = 0;
 
