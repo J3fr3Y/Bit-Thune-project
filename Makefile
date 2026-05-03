@@ -13,11 +13,8 @@ bitthunes: doc src/main.o src/blockchain.o src/transaction.o src/user.o src/util
 clean:
 	rm -f blockchain.json bitthunes all src/*.o src/Sha256/*.o
 
-force: $(wildcard src/*.o) $(wildcard src/Sha256.o)
-	$(DEBUGFLAGS) := -ggdb
-	$(CC) -o $(PROGRAMNAME) $(DEBUGFLAGS) $^
-
-
+force:
+	$(MAKE) DEBUGFLAGS=-ggdb
 
 doc: src/blockchain.c src/main.c src/transaction.c src/user.c src/utils.c src/wallet.c doxygen.conf
 	doxygen doxygen.conf
