@@ -2,6 +2,7 @@
 #include "transaction.h"
 #include <stdlib.h>
 #include <stdio.h>
+#include <string.h>
 
 typedef struct s_wallet{
     User* user;
