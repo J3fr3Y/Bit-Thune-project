@@ -5,11 +5,11 @@
 #include <stdlib.h>
 #include <unistd.h>
 #include <string.h>
-#include "stdbool.h"
+#include <stdbool.h>
 #include "utils.h"
 #include "Sha256/sha256_utils.h"
-
 #include "wallet.h"
+
 #define HASH_HEX_SIZE (SHA256_BLOCK_SIZE * 2 + 1)
 
 typedef struct s_block {
