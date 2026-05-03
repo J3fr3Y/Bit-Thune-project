@@ -29,6 +29,9 @@ void fCalculateHashTransaction(Transaction *tx);
 char* fListTxToListChar(ListTransaction* listTx);
 long int fMoneyMass();
 Global* fCreateGlobal();
+Global* fGetUserUTXOList(User* user);
+int fGetGlobalSize(Global* global);
+
 //Getter
 User* fGetSender(Transaction* tx);
 Transaction* fGetTxInList(ListTransaction* listTx, int index);
@@ -39,9 +42,10 @@ long int fGetTxAmount(Transaction* tx);
 char* fGetHashTx(Transaction* tx);
 int fGetListTransactionSize(const ListTransaction * listTx);
 time_t* fGetTxTimestamp(Transaction* tx);
-
 User* fGetTxSender(Transaction* tx);
 User* fGetTxReceiver(Transaction* tx);
+void fPrintUTXO(UTXO* utxo);
+UTXO* fGetUTXOFromSpecificGlobal(Global* global, int index);
 
 //Free
 void fDestroyTransaction(Transaction* tx);

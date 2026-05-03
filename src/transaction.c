@@ -238,6 +238,7 @@ static void fMakeChange(User* user, long int change, Global* doTx, Buffer* buffe
 	tx->timestamp = fGetTimeStamp();
 	tx->type = CHANGE;
 	out->txSource = tx;
+	fCalculateHashTransaction(tx);
 	fAddUTXOGlobal(out);
 	fAddTxInBuffer(buffer, tx);
 }
@@ -248,7 +249,6 @@ static void fMakeChange(User* user, long int change, Global* doTx, Buffer* buffe
  */
 Global* fDestroyGlobal(Global* globale) {
 	if (globale == NULL) {
-	    printf("Warning : Global list is NULL.\n");
 		return NULL;
 	}
 	free(globale->listUTXO);
@@ -314,10 +314,11 @@ int compare (const void* a, const void* b){
     return ((UTXO*)b)->amount - ((UTXO*)a)->amount;
 }
 
-void fGreedy(Global* userGlobal, long int amountTx, long int* change){
+Global* fGreedy(Global* userGlobal, long int amountTx, long int* change){
     UTXO** users = userGlobal->listUTXO;
     UTXO** lessers = malloc(userGlobal->size*sizeof(UTXO*));
     UTXO** greaters = malloc(userGlobal->size*sizeof(UTXO*));
+    Global* res = fCreateGlobal();
     int lessersSize = 0;
     int greatersSize = 0;
     int minGreater = -1;
@@ -325,30 +326,25 @@ void fGreedy(Global* userGlobal, long int amountTx, long int* change){
     for (int i = 0; i < userGlobal->size; i++){
         if (users[i]->amount >= amountTx){
             greaters[greatersSize] = users[i];
-            printf("Adding %ld to greaters.\n", users[i]->amount);
+            // printf("Adding %ld to greaters.\n", users[i]->amount);
             if (minGreater == -1 || minGreater > users[i]->amount){
                 minGreater = users[i]->amount;
                 indexMinGreater = i;
             }
             greatersSize++;
         } else {
-            printf("Adding %ld to lessers.\n", users[i]->amount);
+            // printf("Adding %ld to lessers.\n", users[i]->amount);
             lessers[lessersSize] = users[i];
             lessersSize++;
         }
     }
-    for (int i = 0; i < greatersSize; i++){
-        printf("%ld \n", greaters[i]->amount);
-    }
-    printf("Hey\n");
     if (minGreater != -1){
         *change = minGreater - amountTx;
         free(lessers);
         free(greaters);
-        free(userGlobal);
-        userGlobal = fCreateGlobal();
-        fAddUTXOToAGlobal(users[indexMinGreater], userGlobal);
-        return;
+        fAddUTXOToAGlobal(users[indexMinGreater], res);
+        free(users);
+        return res;
     }
     if (lessersSize > 0){
         qsort(lessers, (lessersSize-1)*sizeof(UTXO*)/sizeof(UTXO*), sizeof(UTXO*),compare);
@@ -356,15 +352,16 @@ void fGreedy(Global* userGlobal, long int amountTx, long int* change){
     long int accum = 0;
     free(greaters);
     for (int i = 0; i < lessersSize; i++){
-        fAddUTXOToAGlobal(lessers[i], userGlobal);
+        fAddUTXOToAGlobal(lessers[i], res);
         accum += lessers[i]->amount;;
         if (amountTx <= accum){
             *change = accum - amountTx;
             free(lessers);
-            printf("Le change est %ld\n", *change);
-            return;
+            // printf("Le change est %ld\n", *change);
+            return res;
         }
     }
+    return NULL;
 }
 
 static void fGreedy2(Global* res, long int amountTx, long int* change) {
@@ -488,33 +485,34 @@ Global* fGetUserUTXO(User* user){
  * \return 0 if the transaction is done and -1 else
  */
 int fTransactionU1ToU2(Buffer* buffer, User* sender, User* receiver, long int amount) {
-    printf("\nCurrent value of utxo of %s : %ld\n", fGetUsername(sender), fGetUTXOUser(sender));
+    // printf("\nCurrent value of utxo of %s : %ld\n", fGetUsername(sender), fGetUTXOUser(sender));
 	if (strcmp("coinbase", fGetUsername(sender)) != 0 && fGetUTXOUser(sender) < amount) {
         printf("Impossible transaction : not enough BT.\n");
         return -1;
     }
 
 	Transaction* transaction = fCreateTransaction();
-	Global* doTx = fGetUserUTXO(sender);
+	Global* userUTXO = fGetUserUTXO(sender);
+	Global* res = NULL;
 	if (strcmp(fGetUsername(sender), "coinbase") != 0) {
 		long int change = 0;
-		fGreedy(doTx, amount, &change);
-		global = fRemoveUTXOGlobal(doTx, change, sender, buffer);
-		transaction->input = malloc(doTx->size * sizeof(UTXO*));
+		res = fGreedy(userUTXO, amount, &change);
+		global = fRemoveUTXOGlobal(res, change, sender, buffer);
+		transaction->input = malloc(res->size * sizeof(UTXO*));
 		if (transaction->input == NULL) {
 			fprintf(stderr, "Allocation error input[]\n");
 			free(transaction);
-			doTx = fDestroyGlobal(doTx);
+			res = fDestroyGlobal(res);
 			return -1;
 		}
-		for (int i=0; i<doTx->size; i++) {
-			transaction->input[i] = doTx->listUTXO[i];
+		for (int i=0; i<res->size; i++) {
+			transaction->input[i] = res->listUTXO[i];
 		}
 	} else {
 		transaction->input = malloc(sizeof(UTXO*));
 	}
 
-	doTx = fDestroyGlobal(doTx);
+	res = fDestroyGlobal(res);
     transaction->sender = sender;
     transaction->receiver = receiver;
     transaction->amount = amount;
@@ -735,4 +733,26 @@ int fRandomTx(Userbase * userbase, Buffer * buffer,int maxAmountRandom){
 	User * user2 = fGetUser(userbase,indexUser2);
 	fTransactionU1ToU2(buffer,user1,user2, amount);
 	return 0;
+}
+
+Global* fGetUserUTXOList(User* user){
+    Global* list = fCreateGlobal();
+    for (int i = 0; i < global->size; i++){
+        if (global->listUTXO[i]->owner == user){
+            fAddUTXOToAGlobal(global->listUTXO[i], list);
+        }
+    }
+    return list;
+}
+
+int fGetGlobalSize(Global* global){
+    return global->size;
+}
+
+void fPrintUTXO(UTXO* utxo){
+    printf("Owner : %s of %ld from %s\n", fGetUsername(utxo->owner), utxo->amount, utxo->txSource->hash);
+}
+
+UTXO* fGetUTXOFromSpecificGlobal(Global* global, int index){
+    return global->listUTXO[index];
 }

@@ -14,19 +14,19 @@ int out = 0;
 int nbCycles = 1;
 int nbCyclesToHalve = 30;
 
-void  INThandler(int sig) {
+void INThandler(int sig) {
     char c;
     signal(sig, SIG_IGN);
     printf("Arrêt à = %d cycles\n",nbCycles);
     printf("Masse monétaire : %ld\n",fMoneyMass());
     printf("Valeur de la récompense actuelle : %d\n", rewardValue);
     printf("Voulez-vous vraiment arrêter le processus ? [y/n] ");
-    c = getchar();
+    scanf(" %c", &c);
     if (c == 'y' || c == 'Y'){
         printf("Fin blockchain. \n");
         out = 1;
     } else {
-        printf("Je reprends au cycle %d\n",nbCycles);
+        printf("Je reprends au cycle %d avec %d en reward.\n",nbCycles, rewardValue);
         signal(SIGINT, INThandler);
     }
      getchar(); // Get new line character
@@ -107,10 +107,11 @@ int main(void){
                     if (nbCycles%nbCyclesToHalve == 0){
                         rewardValue = rewardValue / 2;
                     }
-                    if (rewardValue < 0){
+                    if (rewardValue == 0){
                         printf("Fin de la phase d'inflation.\n");
                         printf("La valeur de la récompense à atteint 0.\n");
                         printf("Masse monétaire : %ld\n",fMoneyMass());
+                        out = 1;
                     }
                     int n = rand() % 300;
                     for (int i = 0; i < n; i++){
@@ -119,12 +120,12 @@ int main(void){
                             exit(EXIT_FAILURE);
                         };
                     }
-                    printf("Masse monétaire : %ld\n",fMoneyMass());
+                    printf("Cycle n°%d, masse monétaire : %ld, reward actuelle: %d\n",nbCycles, fMoneyMass(), rewardValue);
                     nbCycles++;
                 }
                 break;
             case '8':
-                fViewUserbase(userbase);
+                fViewDetailedUserbase(userbase);
                 break;
             case '9':
                 if (blockchain != NULL){

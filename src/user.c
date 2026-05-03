@@ -106,3 +106,12 @@ void fViewUserbase(Userbase* userbase){
         printf("User : %s, %ld BT\n", userbase->users[i].nom, fGetUTXOUser(&userbase->users[i]));
     }
 }
+
+void fViewDetailedUserbase(Userbase* userbase){
+    for (int i = 0; i < userbase->numberOfUsers; i++){
+        Global* list = fGetUserUTXOList(&userbase->users[i]);
+        for (int j = 0; j < fGetGlobalSize(list); j++){
+            fPrintUTXO(fGetUTXOFromSpecificGlobal(list, j));
+        }
+    }
+}
