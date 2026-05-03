@@ -83,8 +83,6 @@ int main(void){
       				  User* u2 = fGetUser(userbase, receiver);
       				  ListTransaction* listTx = fCreateListTransaction(buffer);
       				  fTransactionU1ToU2(buffer, u1, u2, amount);
-      				  printf("%s - Solde actuel : %d BT\n", fGetUsername(u1), fGetWalletFromUser(u1));
-      				  printf("%s - Solde actuel : %d BT\n", fGetUsername(u2), fGetWalletFromUser(u2));
       				  printf("%s - Solde actuel : %ld BT\n", fGetUsername(u1), fGetUTXOUser(u1));
       				  printf("%s - Solde actuel : %ld BT\n", fGetUsername(u2), fGetUTXOUser(u2));
 				}
