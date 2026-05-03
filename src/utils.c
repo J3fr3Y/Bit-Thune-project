@@ -1,12 +1,11 @@
 #include "Sha256/sha256.h"
-#include "stdio.h"
-#include "stdlib.h"
-#include "string.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 #include "Sha256/sha256_utils.h"
-#include "stdbool.h"
+#include <stdbool.h>
 #include "blockchain.h"
 #include "user.h"
-#include "transaction.h"
 #include "transaction.h"
 #include "wallet.h"
 #include <time.h>
