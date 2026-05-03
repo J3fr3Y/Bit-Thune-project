@@ -324,6 +324,7 @@ int fVerifyBlockChain(Blockchain* bc) {
     }
     expected[blockchain->difficulty] = '\0';
     strncpy(firstDigits, block->hash, blockchain->difficulty);
+    firstDigits[blockchain->difficulty] = '\0';
     if (strcmp(expected, firstDigits) != 0){
         return false;
     }
