@@ -8,7 +8,6 @@
 
 const int diffculty = 4;
 int rewardValue = 50000; // unsure abt those two
-const int defaultAmount = 50;
 const int numberOfUsers = 10;
 const int maxAmountRandom = 50000;
 int out = 0;
@@ -59,7 +58,7 @@ int main(void){
 				fUseGlobal(global);
 				genesis = fCreateGenesis(coinbase, buffer);
 				blockchain = fCreateBlockchain(diffculty, rewardValue, genesis);
-				userbase = fCreateUserbase(numberOfUsers, defaultAmount);
+				userbase = fCreateUserbase(numberOfUsers);
 				fViewUserbase(userbase);
 				break;
 			case '2':
@@ -70,7 +69,7 @@ int main(void){
 				    printf("Blockchain non initialisée, lancement des fonction de création.");
 					genesis = fCreateGenesis(coinbase, buffer);
 					blockchain = fCreateBlockchain(diffculty, rewardValue, genesis);
-					userbase = fCreateUserbase(numberOfUsers, defaultAmount);
+					userbase = fCreateUserbase(numberOfUsers);
 				} else {
       				  printf("Création d'une transaction.\n");
       				  printf("Qui sera l'émetteur de la transaction ? (ex: 50 pour user50)\n");

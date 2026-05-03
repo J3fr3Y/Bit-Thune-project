@@ -27,7 +27,7 @@ User * fCreateCoinbase(){
         exit(EXIT_FAILURE);
     }
     snprintf(coinbase->nom,USER_NAME_SIZE,"%s","coinbase");
-    coinbase->wallet = fCreateWallet(coinbase,0);
+    coinbase->wallet = fCreateWallet(coinbase);
 
     return coinbase;
 }
@@ -35,7 +35,7 @@ User * fCreateCoinbase(){
 /**
  * Allocates an array of users, intialize it and returns it.
  */
-Userbase* fCreateUserbase(int numberOfUsers, int baseMoney){
+Userbase* fCreateUserbase(int numberOfUsers){
     if(numberOfUsers <= 0){
         fprintf(stderr,"Number of users must be greater than 0\n");
         exit(EXIT_FAILURE);
@@ -55,7 +55,7 @@ Userbase* fCreateUserbase(int numberOfUsers, int baseMoney){
 
     for (int i = 0; i < numberOfUsers; i++){
         snprintf(users[i].nom,USER_NAME_SIZE,"user%d",i);
-        userbase->users[i].wallet = fCreateWallet(&userbase->users[i], baseMoney);
+        userbase->users[i].wallet = fCreateWallet(&userbase->users[i]);
     }
     return userbase;
 }

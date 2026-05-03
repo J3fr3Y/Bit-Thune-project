@@ -5,7 +5,7 @@ typedef struct s_user User;
 typedef struct s_userbase Userbase;
 int fGetNumberOfUsers(Userbase* userbase);
 char* fGetUsername(User* user);
-Userbase* fCreateUserbase(int numberOfUsers, int baseMoney);
+Userbase* fCreateUserbase(int numberOfUsers);
 User* fCreateCoinbase();
 void fViewUserbase(Userbase* userbase);
 Wallet* fGetWalletFromUser(User* user);

@@ -3,10 +3,7 @@
 
 typedef struct s_user User;
 typedef struct s_wallet Wallet;
-void fRemoveAmountWallet(Wallet* wallet, int amount);
-Wallet* fGetWalletFromUser(User* user);
-int fGetWalletValue(User* user);
-void fAddAmountWallet(Wallet* wallet, int amount);
-
+Wallet* fCreateWallet(User* user);
+long int fGetAmountWallet(Wallet* wallet);
 void fDestroyWallet(Wallet* wallet);
 #endif

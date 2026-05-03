@@ -101,7 +101,7 @@ unsigned int fGetBlockNonce(Block* block){
 /** Fonction that creates and initializes it and new block
  * \returns New empty block
 */
-Block* fCreateBlock(){
+Block* fCreateBlock(Buffer* buffer){
     Block * block = malloc(sizeof(Block));
     if (block == NULL){
         perror("Error malloc block");
@@ -114,7 +114,7 @@ Block* fCreateBlock(){
     block->timestamp = time(NULL);
     block->nonce = 0;
     block->next = NULL;
-    block->txList = NULL;
+    block->txList = fCreateListTransaction(buffer);
     return block;
 }
 
@@ -133,10 +133,10 @@ char* fHashBlock(Block* block) {
     return block->hash;
 }
 
-bool fMine(Blockchain* blockchain, User* sender, User* receiver, Userbase* userbase, int amount, Buffer* buffer, User* coinbase){
+bool fMine(Blockchain* blockchain, Userbase* userbase, int amount, Buffer* buffer, User* coinbase){
     User* miner = fPickMiner(userbase);
     Block* latestBlock = fGetLatestBlock(blockchain);
-    Block* newBlock = fCreateBlock();
+    Block* newBlock = fCreateBlock(buffer);
     char* merkleBin = NULL;
 
     if (miner == NULL){
@@ -180,9 +180,9 @@ bool fMine(Blockchain* blockchain, User* sender, User* receiver, Userbase* userb
     blockchain->size++;
 
     printf("%s reçoit %d BT de %s | Mineur = %s | Récompense = %ld BT\n",
-                   fGetUsername(receiver),
+                   fGetUsername(miner),
                    amount,
-                   fGetUsername(sender),
+                   "coinbase",
                    fGetUsername(miner),
                    blockchain->initialReward);
     return true;

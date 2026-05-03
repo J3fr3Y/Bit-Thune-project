@@ -11,6 +11,7 @@
 #include "wallet.h"
 #include <time.h>
 #define HASH_HEX_SIZE (SHA256_BLOCK_SIZE * 2 + 1)
+
 /*Parameters : hashed transaction 1, hashed transaction 2, result of combine
 Fonction : combine the 2 hashs to stock it in the result
 Return : nothing*/
@@ -34,7 +35,6 @@ static void fCombine2Hash(char h1[32], char h2[32], char res[HASH_HEX_SIZE]) {
  * \param amount money given to each user
  * \return Boolean to check if Helicopter money worked as expected
 */
-
 bool fHelicopterMoney(Blockchain* blockchain,User * coinbase, Userbase * userbase,long int amount, Buffer* buffer){
     if(blockchain == NULL || coinbase == NULL || userbase == NULL){
         return false;
@@ -42,21 +42,18 @@ bool fHelicopterMoney(Blockchain* blockchain,User * coinbase, Userbase * userbas
 
     for (int i = 0; i <fGetNumberOfUsers(userbase) ; i++){
         User* receiver = fGetUser(userbase, i);
-        if (!fMine(blockchain, coinbase, receiver, userbase, amount, buffer, coinbase)){
-            perror("Mining went wrong");
-            exit(EXIT_FAILURE);
-        }
+        
         //update of wallets
         //every users receives the inital money
         fTransactionU1ToU2(buffer, coinbase, receiver, amount);
         // fAddAmountWallet(fGetWalletFromUser(receiver),amount);
         }
+    if (!fMine(blockchain, userbase, amount, buffer, coinbase)){
+        perror("Mining went wrong");
+        exit(EXIT_FAILURE);
+    }
     return true;
-
 }
-
-
-
 
 /*Parameters : a list of transactions
 Fonction : build the merkle tree of the list

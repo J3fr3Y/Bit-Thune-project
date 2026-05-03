@@ -1,4 +1,5 @@
 #include "user.h"
+#include "transaction.h"
 #include <stdlib.h>
 #include <stdio.h>
 
@@ -12,15 +13,26 @@ typedef struct s_wallet{
  * @param[in] user, amount
  * @param[out] wallet
  */
-Wallet* fCreateWallet(User* user, int amount){
+Wallet* fCreateWallet(User* user){
     Wallet* wallet = malloc(sizeof(Wallet));
     if (wallet == NULL){
         perror("Error malloc wallet");
         exit(EXIT_FAILURE);
     }
+    if (strcmp(fGetUsername(user), "coinbase")){
+        wallet->amount = -1;
+    } else {
+        wallet->amount = fGetUTXOUser(user);
+    }
     wallet->user = user;
-    wallet->amount = amount;
     return wallet;
+}
+
+long int fGetAmountWallet(Wallet* wallet){
+    if (!strcmp(fGetUsername(wallet->user), "coinbase")){
+        wallet->amount = fGetUTXOUser(wallet->user);
+    }
+    return wallet->amount;
 }
 
 /**
@@ -28,24 +40,4 @@ Wallet* fCreateWallet(User* user, int amount){
  */
 void fDestroyWallet(Wallet* wallet){
     free(wallet);
-}
-
-// useless? function to be discussed
-void fSetAmountWallet(Wallet* wallet, int amount){
-    wallet->amount = amount;
-}
-
-void fAddAmountWallet(Wallet* wallet, int amount){
-    wallet->amount += amount;
-}
-void fRemoveAmountWallet(Wallet* wallet, int amount){
-    wallet->amount -= amount;
-}
-
-int fGetWalletValue(User* user){
-    if (user == NULL){
-        perror("Error user null");
-        exit(EXIT_FAILURE);
-    }
-    return fGetWalletFromUser(user)->amount;
 }

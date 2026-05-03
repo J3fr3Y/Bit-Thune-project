@@ -14,19 +14,19 @@ typedef struct s_block Block;
 typedef struct s_blockchain Blockchain;
 
 /* déclaration des fonctions */
+Block* fCreateBlock(Buffer* buffer);
 void fDestroyBlockchain(Blockchain* blockchain);
 void fPrintHash(BYTE hash[32]);
 char* fHashBlock(Block* block);
 Blockchain* fCreateBlockchain(int difficulty, int initialreward, Block* genesis);
 User* fGetUser(Userbase* userbase, int userId);
 char* fGetUsername(User* user);
-Wallet* fCreateWallet(User* user, int amount);
 void fCalculateHashcode(Block* bloc, char hashRes[SHA256_BLOCK_SIZE * 2 + 1]);
 Block* fCreateGenesis(User * coinbase, Buffer* buffer);
 bool fMinerBloc(Block * bloc, const Blockchain * blockchain);
 void fPayU1toU2(User* sender, User* receiver, long int amount);
 int fVerifyBlockChain(Blockchain* bc);
-bool fMine(Blockchain* blockchain, User* sender, User* receiver, Userbase* userbase, int amount, Buffer* buffer, User* coinbase);
+bool fMine(Blockchain* blockchain, Userbase* userbase, int amount, Buffer* buffer, User* coinbase);
 void fPrintBlocksOfBlockchain(Blockchain* blockchain);
 Block* fGetLatestBlock(Blockchain * blockchain);
 char* fGetBlockPrevHash(Block* block);
