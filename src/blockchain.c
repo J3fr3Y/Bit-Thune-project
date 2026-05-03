@@ -118,6 +118,11 @@ Block* fCreateBlock(Buffer* buffer){
     return block;
 }
 
+void fAddToBlockchain(Blockchain* blockchain, Block* block){
+    Block* latest = fGetLatestBlock(blockchain);
+    latest->next = block;
+}
+
 char* fGetHashBlock(Block* block){
     char strBlock[256];
     char* strBlockFinal = malloc(256*sizeof(char));

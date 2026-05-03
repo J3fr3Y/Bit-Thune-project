@@ -34,5 +34,6 @@ char* fGetBlockMerkleTree(Block* block);
 time_t fGetBlockTimestamp(Block* block);
 unsigned int fGetBlockNonce(Block* block);
 bool fCreateJson(Blockchain* bc);
+void fAddToBlockchain(Blockchain* blockchain, Block* block);
 
 #endif
