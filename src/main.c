@@ -33,9 +33,9 @@ void INThandler(int sig) {
 }
 
 int main(void){
-    Block* genesis;
-    Blockchain* blockchain;
-    Userbase* userbase;
+    Block* genesis = NULL;
+    Blockchain* blockchain = NULL;
+    Userbase* userbase = NULL;
     Global* global = fCreateGlobal();
     fUseGlobal(global);
     User* coinbase = fCreateCoinbase();
