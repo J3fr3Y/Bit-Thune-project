@@ -36,6 +36,8 @@ int main(void){
     Block* genesis;
     Blockchain* blockchain;
     Userbase* userbase;
+    Global* global = fCreateGlobal();
+    fUseGlobal(global);
     User* coinbase = fCreateCoinbase();
     Buffer* buffer = fCreateBuffer();
 
@@ -54,9 +56,7 @@ int main(void){
 		printf("\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"); //lul
 		switch(input){
 			case '1':
-			    Global* global = fCreateGlobal();
-				fUseGlobal(global);
-				genesis = fCreateGenesis(coinbase, buffer);
+			    	genesis = fCreateGenesis(coinbase, buffer);
 				blockchain = fCreateBlockchain(diffculty, rewardValue, genesis);
 				userbase = fCreateUserbase(numberOfUsers);
 				fViewUserbase(userbase);
@@ -82,8 +82,8 @@ int main(void){
       				  User* u2 = fGetUser(userbase, receiver);
       				  ListTransaction* listTx = fCreateListTransaction(buffer);
       				  fTransactionU1ToU2(buffer, u1, u2, amount);
-      				  printf("%s - Solde actuel : %d BT\n", fGetUsername(u1), fGetWalletValue(u1));
-      				  printf("%s - Solde actuel : %d BT\n", fGetUsername(u2), fGetWalletValue(u2));
+      				  printf("%s - Solde actuel : %d BT\n", fGetUsername(u1), fGetWalletFromUser(u1));
+      				  printf("%s - Solde actuel : %d BT\n", fGetUsername(u2), fGetWalletFromUser(u2));
 				}
 				break;
 			case '3':

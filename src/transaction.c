@@ -594,14 +594,6 @@ void fDestroyListTransaction(ListTransaction* listTx) {
     free(listTx);
 }
 
-/**
- * Remove amount from the sender and add amount to the receiver.
- * @param[in] sender, receiver, amount */
-void fPayU1toU2(User* sender, User* receiver, long int amount){
-    fRemoveAmountWallet(fGetWalletFromUser(sender), amount);
-    fAddAmountWallet(fGetWalletFromUser(receiver), amount);
-}
-
 /** Function to get the size of a Transaction list
  * \param ListTx Transaction List
  * \returns size of the Transaction list
