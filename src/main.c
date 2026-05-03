@@ -97,9 +97,17 @@ int main(void){
                 fPrintBlocksOfBlockchain(blockchain);
                 break;
             case '6':
-                if (fCreateJson(blockchain)){
-                    printf("blockchain.json a été créé.\n");
-                }
+		if (blockchain == NULL){
+			puts("Vous devez créer une blockchain pour l'exporter");
+		}
+		else {
+			if (fCreateJson(blockchain)){
+			    printf("blockchain.json a été créé.\n");
+			}
+			else {
+				puts("Erreur : blockchain.json non crée");
+			}
+		}
                 break;
             case '7':
                 signal(SIGINT, INThandler);
