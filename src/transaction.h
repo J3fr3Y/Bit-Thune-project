@@ -33,6 +33,13 @@ Global* fGetUserUTXOList(User* user);
 int fGetGlobalSize(Global* global);
 
 //Getter
+int fGetNbInput(Transaction* tx);
+int fGetNbOutput(Transaction* tx);
+UTXO* fGetUTXOInputIndex(Transaction* tx, int index);
+UTXO* fGetUTXOOutputIndex(Transaction* tx, int index);
+User* fGetOwnerUTXO(UTXO* utxo);
+Transaction* fGetTxSource(UTXO* utxo);
+long int fGetAmountUTXO(UTXO* utxo);
 User* fGetSender(Transaction* tx);
 Transaction* fGetTxInList(ListTransaction* listTx, int index);
 int fGetListSize(ListTransaction* listTx);

@@ -343,9 +343,7 @@ int fVerifyBlockChain(Blockchain* bc) {
      //on initialise la nonce du bloc a 0
      bloc->nonce = 0;
 
-     if (bloc->timestamp == 0) {
-         bloc->timestamp = time(NULL);
-     }
+     bloc->timestamp = fGetTimeStamp();
 
      //premier calcul de la nonce
      fCalculateHashcode(bloc,bloc->hash);
@@ -386,17 +384,54 @@ bool fCreateJson(Blockchain* bc) {
 
         for(int i = 0; i < fGetListSize(cur->txList); i++) {
             Transaction* tx = fGetTxInList(cur->txList, i);
-            char* date = ctime(&cur->timestamp);
+            char* date = ctime(fGetTxTimestamp(tx));
             date[strcspn(date, "\n")] = 0;
-
             fprintf(f, "{\n");
             fprintf(f, "\"TxId\": \"%s\",\n", fGetHashTx(tx));
             fprintf(f, "\"Timestamp\": \"%s\",\n", date);
             fprintf(f, "\"Sender\": \"%s\",\n", fGetUsername(fGetTxSender(tx)));
             fprintf(f, "\"Receiver\": \"%s\",\n", fGetUsername(fGetTxReceiver(tx)));
             fprintf(f, "\"Amount\": %ld,\n", fGetTxAmount(tx));
-            fprintf(f, "\"Nb inputs\": 0,\n");
-            fprintf(f, "\"Inputs list\":[],\n");
+            
+            int nbInput = fGetNbInput(tx);
+            fprintf(f, "\"Nb inputs\": %d,\n", nbInput);
+            fprintf(f, "\"Inputs list\":[\n");
+            for(int j=0; j<nbInput; j++) {
+                UTXO* in = fGetUTXOInputIndex(tx, j);
+                fprintf(f, "{");
+                fprintf(f, "\"owner\": \"%s\", ", fGetUsername(fGetOwnerUTXO(in)));
+                fprintf(f, "\"source tx\": \"%s\", ", fGetHashTx(fGetTxSource(in)));
+                fprintf(f, "\"amount\": %ld", fGetAmountUTXO(in));
+                fprintf(f, "}");
+                if (j < nbInput-1) {
+                    fprintf(f, ",");
+                }    
+                fprintf(f, "\n");
+            }
+            fprintf(f, "],\n");
+
+            int nbOutput = fGetNbOutput(tx);
+            fprintf(f, "\"Nb outputs\": %d,\n", nbOutput);
+            fprintf(f, "\"Outputs list\":[\n");
+            for(int k=0; k<nbOutput; k++) {
+                UTXO* out = fGetUTXOOutputIndex(tx, k);
+                fprintf(f, "{");
+                fprintf(f, "\"out index\": %d, ", k);
+                fprintf(f, "\"owner\": \"%s\", ", fGetUsername(fGetOwnerUTXO(out)));
+                fprintf(f, "\"amount\": %ld, ", fGetAmountUTXO(out));
+                if(fGetTxSource(out) != NULL) {
+                    fprintf(f, "\"source tx\": \"%s\"", fGetHashTx(fGetTxSource(out)));
+                } else {
+                    fprintf(f, "\"source tx\": \"null\"");
+                }
+                fprintf(f, "}");
+                if (k < nbOutput-1) {
+                    fprintf(f, ",");
+                }
+                fprintf(f, "\n");
+            }
+            fprintf(f, "]");
+
             fprintf(f, "\"Nb outputs\": 1,\n");
             fprintf(f, "\"Outputs list\":[\n");
             fprintf(f, "{");

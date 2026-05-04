@@ -198,6 +198,30 @@ long int fGetUTXOUser(User* user) {
 	return sum;
 }
 
+int fGetNbInput(Transaction* tx) {
+	int i=0;
+	for (; tx->input[i] != NULL; i++);
+	return i;
+}
+
+int fGetNbOutput(Transaction* tx) {
+	int i=0;
+	for (; tx->output[i] != NULL; i++);
+	return i;
+}
+
+UTXO* fGetUTXOInputIndex(Transaction* tx, int index) {
+	return tx->input[index];
+}
+
+UTXO* fGetUTXOOutputIndex(Transaction* tx, int index) {
+	return tx->output[index];
+}
+
+Transaction* fGetTxSource(UTXO* utxo) {
+	return utxo->txSource;
+}
+
 /**
  * Fonction to get the amount of an UTXO
  * \param UTXO
