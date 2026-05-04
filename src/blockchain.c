@@ -184,12 +184,7 @@ bool fMine(Blockchain* blockchain, Userbase* userbase, int amount, Buffer* buffe
     latestBlock->next = newBlock;
     blockchain->size++;
 
-    printf("%s reçoit %d BT de %s | Mineur = %s | Récompense = %ld BT\n",
-                   fGetUsername(miner),
-                   amount,
-                   "coinbase",
-                   fGetUsername(miner),
-                   blockchain->initialReward);
+    // printf("%s reçoit %d BT de %s\n",fGetUsername(miner),amount,"coinbase");
     return true;
 }
 

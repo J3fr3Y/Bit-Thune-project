@@ -586,7 +586,7 @@ static void fHashTransaction(Transaction* tx, char hash[HASH_HEX_SIZE]) {
                 tx->amount,
                 tx->timestamp);
     sha256ofString((BYTE *)strTx, hash);
-    printf("strTx = %s\n", hash);
+    // printf("strTx = %s\n", hash);
 }
 /**
  * Fonction to calculate the hash of a list of transaction

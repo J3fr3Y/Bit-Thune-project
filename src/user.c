@@ -109,6 +109,7 @@ void fViewUserbase(Userbase* userbase){
 
 void fViewDetailedUserbase(Userbase* userbase){
     for (int i = 0; i < userbase->numberOfUsers; i++){
+        printf("%s has %ld BT\n", fGetUsername(&userbase->users[i]), fGetUTXOUser(&userbase->users[i]));
         Global* list = fGetUserUTXOList(&userbase->users[i]);
         for (int j = 0; j < fGetGlobalSize(list); j++){
             fPrintUTXO(fGetUTXOFromSpecificGlobal(list, j));

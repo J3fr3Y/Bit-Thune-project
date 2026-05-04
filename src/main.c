@@ -112,7 +112,7 @@ int main(void){
             case '7':
                 signal(SIGINT, INThandler);
                 while (!out){
-                    fAddToBlockchain(blockchain, fCreateBlock(buffer));
+                    fMine(blockchain, userbase, rewardValue, buffer, coinbase);
                     if (nbCycles%nbCyclesToHalve == 0){
                         rewardValue = rewardValue / 2;
                     }
