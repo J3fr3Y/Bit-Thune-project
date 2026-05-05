@@ -382,9 +382,12 @@ bool fCreateJson(Blockchain* bc) {
         fprintf(f, "\"Nb tx\": %d,\n", fGetListSize(cur->txList));
         fprintf(f, "\"transactions\":[\n");
 
-        for(int i = 0; i < fGetListSize(cur->txList); i++) {
+        for(int i=0; i<fGetListSize(cur->txList); i++) {
+            printf("1 i = %d\n\n", i);
             Transaction* tx = fGetTxInList(cur->txList, i);
+            printf("2 i = %d\n\n", i);
             char* date = ctime(fGetTxTimestamp(tx));
+            printf("3 i = %d\n\n", i);
             date[strcspn(date, "\n")] = 0;
             fprintf(f, "{\n");
             fprintf(f, "\"TxId\": \"%s\",\n", fGetHashTx(tx));
@@ -431,18 +434,6 @@ bool fCreateJson(Blockchain* bc) {
                 fprintf(f, "\n");
             }
             fprintf(f, "]");
-
-            fprintf(f, "\"Nb outputs\": 1,\n");
-            fprintf(f, "\"Outputs list\":[\n");
-            fprintf(f, "{");
-            fprintf(f, "\"out index\": 0, ");
-            fprintf(f, "\"Categorie\": \"transfer\", ");
-            fprintf(f, "\"Timestamp\": \"%s\", ", date);
-            fprintf(f, "\"lock\": \"<tx sign %s><pubKey%s>DUPHASH\", ", fGetUsername(fGetTxReceiver(tx)), fGetUsername(fGetTxReceiver(tx)));
-            fprintf(f, "\"Amount\": %ld", fGetTxAmount(tx));
-            fprintf(f, "}\n");
-            fprintf(f, "]");
-            fprintf(f, ",\n\"Comments\": \"standard\"");
             fprintf(f, "}");
 
             if (i < fGetListSize(cur->txList)-1)
