@@ -85,8 +85,12 @@ char* fMerkleTreeAuxiliary(char* hashList, int sizeOfHashlist){
     if (sizeOfHashlist <= 1){
         return &hashList[0];
     } else {
-        for (int i = 0; i < sizeOfHashlist; i+= 2){
+        for (int i = 0; i < sizeOfHashlist-1; i+= 2){
             char* temp = malloc(sizeof(char)*(HASH_HEX_SIZE*2+1)); // deux hash collés
+            if (temp == NULL) {
+                fprintf(stderr, "Allocation error in concat Merkle Tree");
+                return "";
+            }
             temp[HASH_HEX_SIZE*2] = '\0';
             if (i+1 > sizeOfHashlist){
                 int index = i*HASH_HEX_SIZE;
@@ -99,7 +103,7 @@ char* fMerkleTreeAuxiliary(char* hashList, int sizeOfHashlist){
                 int index = i*HASH_HEX_SIZE;
                 // printf("Pair) H1 : %s, H2 : %s\n", &hashList[index], &hashList[index+HASH_HEX_SIZE]);
                 strcpy(temp, &hashList[index]);
-                strcat(temp, &hashList[index+HASH_HEX_SIZE]);
+                strcat(temp, &hashList[index+HASH_HEX_SIZE]); //PROBLEM HERE
                 sha256ofString((BYTE*)temp, &hashList[index]);
                 // printf("result : %s\n", &hashList[index]);
             }
