@@ -57,7 +57,7 @@ int main(void){
 		printf("\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"); //lul
 		switch(input){
 			case '1':
-			    	genesis = fCreateGenesis(coinbase, buffer);
+			    genesis = fCreateGenesis(coinbase, buffer);
 				blockchain = fCreateBlockchain(diffculty, rewardValue, genesis);
 				userbase = fCreateUserbase(numberOfUsers);
 				fViewUserbase(userbase);

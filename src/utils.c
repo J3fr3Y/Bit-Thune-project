@@ -89,7 +89,7 @@ char* fMerkleTreeAuxiliary(char* hashList, int sizeOfHashlist){
             char* temp = malloc(sizeof(char)*(HASH_HEX_SIZE*2+1)); // deux hash collés
             temp[HASH_HEX_SIZE*2] = '\0';
             if (i+1 > sizeOfHashlist){
-                int index = (i+1)*HASH_HEX_SIZE;
+                int index = i*HASH_HEX_SIZE;
                 // printf("Impair) H1 : %s, H2 : %s\n", &hashList[index], &hashList[index]);
                 strcpy(temp,&hashList[index]);
                 strcat(temp, &hashList[index]);
@@ -112,6 +112,15 @@ char* fMerkleTreeAuxiliary(char* hashList, int sizeOfHashlist){
 char* fMerkleTree(ListTransaction* listeTx){
     char* hashList = fListTxToListChar(listeTx);
     int sizeOfHashList = fGetListSize(listeTx);
+    if (sizeOfHashList == 0){
+        char* hashvoid = malloc(sizeof(char)*HASH_HEX_SIZE);
+        for (int i = 0; i <HASH_HEX_SIZE-1; i++){
+            hashvoid[i] = '0';
+        }
+        hashvoid[HASH_HEX_SIZE-1] = '\0';
+        free(hashList);
+        return hashvoid;
+    }
     return fMerkleTreeAuxiliary(hashList, sizeOfHashList);
 }
 

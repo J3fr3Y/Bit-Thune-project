@@ -255,7 +255,7 @@ static void fMakeChange(User* user, long int change, Global* doTx, Buffer* buffe
 	Transaction* tx = fCreateTransaction();
 	tx->amount = change;
 	tx->input = doTx->listUTXO;
-	tx->output = malloc(sizeof(UTXO));
+	tx->output = malloc(sizeof(UTXO**));
 	tx->output[0] = out;
 	tx->sender = user;
 	tx->receiver = user;
@@ -275,7 +275,6 @@ Global* fDestroyGlobal(Global* globale) {
 	if (globale == NULL) {
 		return NULL;
 	}
-	free(globale->listUTXO);
 	free(globale);
 	return NULL;
 }
@@ -369,9 +368,6 @@ Global* fGreedy(Global* userGlobal, long int amountTx, long int* change){
         fAddUTXOToAGlobal(users[indexMinGreater], res);
         free(users);
         return res;
-    }
-    if (lessersSize > 0){
-        qsort(lessers, (lessersSize-1)*sizeof(UTXO*)/sizeof(UTXO*), sizeof(UTXO*),compare);
     }
     long int accum = 0;
     free(greaters);
@@ -533,14 +529,15 @@ int fTransactionU1ToU2(Buffer* buffer, User* sender, User* receiver, long int am
 			transaction->input[i] = res->listUTXO[i];
 		}
 	} else {
-		transaction->input = malloc(sizeof(UTXO*));
+		transaction->input = NULL;
+		//coinbase n'a pas d'input
 	}
 
 	res = fDestroyGlobal(res);
     transaction->sender = sender;
     transaction->receiver = receiver;
     transaction->amount = amount;
-	transaction->output = malloc(2 * sizeof(UTXO*));
+	transaction->output = malloc(sizeof(UTXO*)); // repassé à 1
 	if (transaction->output == NULL) {
     	fprintf(stderr, "Allocation error output of transaction\n");
 		if (transaction->input != NULL) {
@@ -559,17 +556,18 @@ int fTransactionU1ToU2(Buffer* buffer, User* sender, User* receiver, long int am
 		free(transaction);
     	return -1;
 	}
-	transaction->output[1] = malloc(sizeof(UTXO));
-	if (transaction->output[1] == NULL) {
-    	fprintf(stderr, "Allocation error output[1] of transaction\n");
-		if (transaction->input != NULL) {
-			free(transaction->input);
-		}
-		free(transaction->output[0]);
-		free(transaction->output);
-		free(transaction);
-    	return -1;
-	}
+
+	//transaction->output[1] = malloc(sizeof(UTXO));
+	// if (transaction->output[1] == NULL) {
+ //    	fprintf(stderr, "Allocation error output[1] of transaction\n");
+	// 	if (transaction->input != NULL) {
+	// 		free(transaction->input);
+	// 	}
+	// 	free(transaction->output[0]);
+	// 	free(transaction->output);
+	// 	free(transaction);
+ //    	return -1;
+	// }
 
 	transaction->output[0]->txSource = transaction;
 	transaction->output[0]->owner = receiver;

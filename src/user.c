@@ -8,7 +8,7 @@
 typedef struct s_user{
     //int publicKey;
     //int privateKey;
-    char nom[USER_NAME_SIZE];
+    char* nom;
     Wallet* wallet;
 } User;
 
@@ -27,6 +27,7 @@ User * fCreateCoinbase(){
         perror("Error malloc coinbase");
         exit(EXIT_FAILURE);
     }
+    coinbase->nom = malloc(sizeof(char)*USER_NAME_SIZE);
     snprintf(coinbase->nom,USER_NAME_SIZE,"%s","coinbase");
     coinbase->wallet = fCreateWallet(coinbase);
 
@@ -55,6 +56,7 @@ Userbase* fCreateUserbase(int numberOfUsers){
     userbase->numberOfUsers = numberOfUsers;
 
     for (int i = 0; i < numberOfUsers; i++){
+        users[i].nom = malloc(sizeof(char)*USER_NAME_SIZE);
         snprintf(users[i].nom,USER_NAME_SIZE,"user%d",i);
         userbase->users[i].wallet = fCreateWallet(&userbase->users[i]);
     }
