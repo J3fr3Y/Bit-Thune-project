@@ -17,17 +17,23 @@ typedef struct s_userbase {
     int numberOfUsers;
 } Userbase;
 /**
- * Fonction to create the coinbase(Special user)
- *
- * \return Coinbase user created
+ * @brief Creates the Coinbase
+ * Fonction to allocate memory for a special user, the coinbase.
+ * 
+ * \return Coinbase user @
  */
-User * fCreateCoinbase(){
+User * fCreateCoinbase(void){
     User * coinbase = malloc(sizeof(User));
     if(coinbase == NULL){
         perror("Error malloc coinbase");
         exit(EXIT_FAILURE);
     }
     coinbase->nom = malloc(sizeof(char)*USER_NAME_SIZE);
+    if(coinbase->nom == NULL){
+        perror("Error malloc coinbase name");
+        free(coinbase);
+        exit(EXIT_FAILURE);
+    }
     snprintf(coinbase->nom,USER_NAME_SIZE,"%s","coinbase");
     coinbase->wallet = fCreateWallet(coinbase);
 
