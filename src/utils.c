@@ -30,8 +30,9 @@ static void fCombine2Hash(char h1[32], char h2[32], char res[HASH_HEX_SIZE]) {
  * Transaction from coinbase to each user
  * \param blockchain
  * \param coinbase
- * \param users list of users
+ * \param userbase list of users
  * \param amount money given to each user
+ * \param buffer 
  * \return Boolean to check if Helicopter money worked as expected
 */
 bool fHelicopterMoney(Blockchain* blockchain,User * coinbase, Userbase * userbase,long int amount, Buffer* buffer){
@@ -133,7 +134,7 @@ char* fMerkleTree(ListTransaction* listeTx){
 }
 
 
-/*Parameters : an hash
+/*Parameters : a hash
 Fonction : show the hash in the terminal
 Return : nothing*/
 void fPrintHash(BYTE hash[32]) {
@@ -143,11 +144,10 @@ void fPrintHash(BYTE hash[32]) {
     printf("\n");
 }
 
-/** Fonction pour choisir un mineur.
- * Le mineur est tiré au hasard parmi la liste des Users.
- * \param Users Liste des Users
- * \param nbUsers Nombre d'Users
- * \return Le mineur choisi ou NULL si il y a une erreur
+/** @brief Picks a random miner.
+ * Miner is picked between the users in the User base
+ * \param userbase Liste of Users
+ * \return The miner picked or NULL in case of error
 */
 User* fPickMiner(Userbase* userbase){
     if (fGetNumberOfUsers(userbase) <= 0) {
