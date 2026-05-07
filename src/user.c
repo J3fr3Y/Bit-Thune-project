@@ -71,15 +71,19 @@ Userbase* fCreateUserbase(int numberOfUsers){
 
 void fDestroyUser(User* user){
     if (user != NULL){
+        free(user->nom);
         fDestroyWallet(user->wallet);
-        free(user);
     }
 }
 
 void fDestroyUserbase(Userbase* userbase){
+    if (userbase == NULL) {
+        return;
+    }
     for (int i = 0; i < userbase->numberOfUsers; i++){
         fDestroyUser(&userbase->users[i]);
     }
+    free(userbase->users);
     free(userbase);
 }
 
