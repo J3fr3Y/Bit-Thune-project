@@ -6,6 +6,6 @@
 
 char* fMerkleTree(ListTransaction* listeTx);
 User* fPickMiner(Userbase* userbase);
-time_t fGetTimeStamp();
+time_t fGetTimeStamp(void);
 bool fHelicopterMoney(Blockchain* blockchain,User * coinbase, Userbase * userbase,long int amount, Buffer* buffer);
 #endif
