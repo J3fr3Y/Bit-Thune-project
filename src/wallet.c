@@ -11,8 +11,8 @@ typedef struct s_wallet{
 
 /**
  * Creates a wallet linked to the specified user and with a specified amount of BT
- * @param[in] user, amount
- * @param[out] wallet
+ * \param user
+ * \return new Wallet @
  */
 Wallet* fCreateWallet(User* user){
     Wallet* wallet = malloc(sizeof(Wallet));
