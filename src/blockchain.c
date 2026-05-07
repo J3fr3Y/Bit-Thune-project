@@ -306,9 +306,9 @@ int fVerifyBlockChain(Blockchain* bc) {
 }
 
 /** Fonction qui verifie le critère "difficulté" du bloc
- * \param bloc Bloc de la blockchain
+ * \param block Bloc de la blockchain
  * \param blockchain Diffuculté de la blockchain
- * \return Indique si le bloc respecte bien le critère de "difficulté"
+ * \return Boolean indiquant si le bloc respecte bien le critère de "difficulté"
  */
 
  bool fVerifyDifficulty(const Block* block, const Blockchain *blockchain){
@@ -332,7 +332,8 @@ int fVerifyBlockChain(Blockchain* bc) {
  }
  /** Fonction qui fait le minage d'un bloc
   * \param bloc Bloc de la Blockchain a miner
-  * \return Indique si le minage du bloc a été réalisé
+  * \param blockchain 
+  * \return Boolean indiquant si le minage du bloc a été réalisé
  */
 
  bool fMinerBloc(Block * bloc, const Blockchain * blockchain){

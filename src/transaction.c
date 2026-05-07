@@ -591,8 +591,8 @@ int fTransactionU1ToU2(Buffer* buffer, User* sender, User* receiver, long int am
 }
 
 /**
- * Fonction to calculate the hash of a transaction
- * \param transaction
+ * Fonction to calculate and print the hash of a transaction
+ * \param tx : transaction
  */
 void fCalculateHashTransaction(Transaction* tx) {
     char strTx[256];
