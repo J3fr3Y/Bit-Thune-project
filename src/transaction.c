@@ -58,8 +58,11 @@ typedef struct s_bufferTx{
 } Buffer;
 
 Global* global;
-
-Buffer* fCreateBuffer() {
+/**
+ * Fonction to allocate space and initialize a Buffer
+ * @returns New buffer @
+ */
+Buffer* fCreateBuffer(void) {
 	Buffer* buffer = malloc(sizeof(Buffer));
 	if (buffer == NULL) {
 		fprintf(stderr, "Allocation error buffer\n");
@@ -104,7 +107,11 @@ void fDestroyBuffer(Buffer* buffer) {
 	buffer = NULL;
 }
 
-Global* fCreateGlobal(){
+/**
+ * Fonction to allocate space and initialize a global list
+ * @returns New global list @
+ */
+Global* fCreateGlobal(void){
    	Global* globalList = malloc(sizeof(Global));
    	if(globalList == NULL){
         perror("Error malloc global");
@@ -132,7 +139,11 @@ void fUseGlobal(Global* g){
     global = g;
 }
 
-Transaction* fCreateTransaction(){
+/** 
+ * Fonction to allocate memory and initalize a Transaction
+ * @returns New transaction @
+ */
+Transaction* fCreateTransaction(void){
     Transaction* transaction = malloc(sizeof(Transaction));
     if (transaction == NULL){
         perror("Error malloc transaction");
@@ -719,10 +730,9 @@ int fGetListTransactionSize(const ListTransaction * listTx){
 
 /**
  * Fonction to calculate the moneraty mass
- * \param userbase
  * \returns Monetary mass
  */
-long int fMoneyMass(){
+long int fMoneyMass(void){
     long int total = 0;
     for(int i = 0; i < global->size; i++){
 

@@ -12,7 +12,7 @@ typedef struct s_node NodeTx;
 typedef struct s_bufferTx Buffer;
 
 //Buffer
-Buffer* fCreateBuffer();
+Buffer* fCreateBuffer(void);
 //Global
 Global* fInitGlobal(Global* g);
 long int fGetUTXOUser(User* user);
@@ -21,14 +21,14 @@ User* fGetOwnerUTXO(UTXO* out);
 Global* fDestroyGlobal(Global* globale);
 void fUseGlobal(Global* g);
 //List fonctions
-Transaction* fCreateTransaction();
+Transaction* fCreateTransaction(void);
 ListTransaction* fCreateListTransaction(Buffer* buffer);
 int fTransactionU1ToU2(Buffer* buffer, User* sender, User* receiver, long int amount);
 int fRandomTx(Userbase * userbase, Buffer * buffer,int maxAmountRandom);
 void fCalculateHashTransaction(Transaction *tx);
 char* fListTxToListChar(ListTransaction* listTx);
-long int fMoneyMass();
-Global* fCreateGlobal();
+long int fMoneyMass(void);
+Global* fCreateGlobal(void);
 Global* fGetUserUTXOList(User* user);
 int fGetGlobalSize(Global* global);
 
