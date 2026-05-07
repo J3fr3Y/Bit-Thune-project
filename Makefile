@@ -1,11 +1,18 @@
 CVER = c17
 CC = gcc
-DEBUGFLAGS = -ggdb -Wall -Wextra -pedantic -fanalyzer
+DEBUGFLAGS = -ggdb -Wall -Wextra -pedantic 
 PROGRAMNAME = bitthunes
 GNUFLAGS = -std=$(CVER) $(DEBUGFLAGS)
 
 .POSIX:
 .PHONY: doc 
+
+ifneq ($(OS),Windows_NT)
+    UNAME_S := $(shell uname -s)
+    ifneq ($(UNAME_S),Darwin)
+        DEBUGFLAGS += -fanalyzer
+    endif
+endif
 
 bitthunes: doc src/main.o src/blockchain.o src/transaction.o src/user.o src/utils.o src/wallet.o src/Sha256/sha256.o src/Sha256/sha256_utils.o 
 	$(CC) -o $@ src/main.o src/blockchain.o src/transaction.o src/user.o src/utils.o src/wallet.o src/Sha256/sha256.o src/Sha256/sha256_utils.o
