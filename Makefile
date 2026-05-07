@@ -1,6 +1,13 @@
 CVER = c17
+UNAME_S := $(shell uname -s)
 CC = gcc
 DEBUGFLAGS = -ggdb -Wall -Wextra -pedantic -fanalyzer
+# Adjustments when using macos
+ifeq ($(UNAME_S), Darwin)
+    CC = clang
+    DEBUGFLAGS = -g -Wall -Wextra -pedantic -fsanitize=address
+endif
+
 PROGRAMNAME = bitthunes
 GNUFLAGS = -std=$(CVER) $(DEBUGFLAGS)
 
@@ -8,10 +15,10 @@ GNUFLAGS = -std=$(CVER) $(DEBUGFLAGS)
 .PHONY: doc 
 
 bitthunes: doc src/main.o src/blockchain.o src/transaction.o src/user.o src/utils.o src/wallet.o src/Sha256/sha256.o src/Sha256/sha256_utils.o 
-	$(CC) -o $@ src/main.o src/blockchain.o src/transaction.o src/user.o src/utils.o src/wallet.o src/Sha256/sha256.o src/Sha256/sha256_utils.o
+	$(CC) $(GNUFLAGS) -o $@ src/main.o src/blockchain.o src/transaction.o src/user.o src/utils.o src/wallet.o src/Sha256/sha256.o src/Sha256/sha256_utils.o
 
 clean:
-	rm -f blockchain.json bitthunes all src/*.o src/Sha256/*.o
+	rm -rf blockchain.json bitthunes all src/*.o src/Sha256/*.o *.dSYM
 
 force:
 	$(MAKE) DEBUGFLAGS=-ggdb
