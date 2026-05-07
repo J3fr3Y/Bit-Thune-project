@@ -118,6 +118,10 @@ char* fMerkleTree(ListTransaction* listeTx){
     int sizeOfHashList = fGetListSize(listeTx);
     if (sizeOfHashList == 0){
         char* hashvoid = malloc(sizeof(char)*HASH_HEX_SIZE);
+        if (hashvoid == NULL) {
+            fprintf(stderr, "Allocation error of hashvoid\n");
+            return "";
+        }
         for (int i = 0; i <HASH_HEX_SIZE-1; i++){
             hashvoid[i] = '0';
         }
