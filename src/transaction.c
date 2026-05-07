@@ -235,21 +235,26 @@ Transaction* fGetTxSource(UTXO* utxo) {
 
 /**
  * Fonction to get the amount of an UTXO
- * \param UTXO
- * \return amount
+ * \param out: UTXO
+ * \return UTXO amount
  */
 long int fGetAmountUTXO(UTXO* out) {
 	return out->amount;
 }
 
+/**
+ * @brief Transaction amount getter
+ * \param tx: Transaction
+ * \return Transaction amount
+ */
 long int fGetTxAmount(Transaction *tx){
     return tx->amount;
 }
 
 /**
- * Fonction to ge the owner of an UTXO
- * \param UTXO
- * \return owner
+ * UTXO owner getter
+ * \param out: UTXO
+ * \return Owner : User *
  */
 User* fGetOwnerUTXO(UTXO* out) {
 	return out->owner;
@@ -623,8 +628,8 @@ static void fHashTransaction(Transaction* tx, char hash[HASH_HEX_SIZE]) {
 }
 /**
  * Fonction to calculate the hash of a list of transaction
- * \param ListTransaction
- * \return list of hash
+ * \param listTx: Transactions list
+ * \return list of hashed transactions
  */
 char* fListTxToListChar(ListTransaction* listTx) {
     char* liste = malloc(listTx->size * HASH_HEX_SIZE);
@@ -636,8 +641,8 @@ char* fListTxToListChar(ListTransaction* listTx) {
 
 /**
  * Fonction to get the sender of a transaction
- * \param transaction
- * \return sender
+ * \param tx: transaction
+ * \return Sender : User *
  */
 User* fGetSender(Transaction* tx) {
 	return tx->sender;
@@ -645,8 +650,8 @@ User* fGetSender(Transaction* tx) {
 
 /**
  * Fonction to get the hash of a transaction
- * \param transaction
- * \return hash
+ * \param tx: Transaction
+ * \return hash transaction
  */
 char* fGetHashTx(Transaction* tx) {
 	return tx->hash;
@@ -665,8 +670,9 @@ User* fGetTxReceiver(Transaction* tx){
 }
 
 /**
+ * @brief Gets a transaction at the given index
  * Fonction to get the transaction at the index
- * \param listTransaction
+ * \param listTx: Transactions list
  * \param index
  * \return the transaction or NULL if out of index
  */
@@ -679,9 +685,9 @@ Transaction* fGetTxInList(ListTransaction* listTx, int index) {
 }
 
 /**
- * Fonction to get the size of a list of transaction
- * \param listTransaction
- * \return size
+ * Transaction list size getter
+ * \param listTx: Transaction list
+ * \return Size of transaction list: int
  */
 int fGetListSize(ListTransaction* listTx) {
 	return listTx->size;
@@ -689,7 +695,7 @@ int fGetListSize(ListTransaction* listTx) {
 
 /**
  * Fonction to calculate the difference between the capacity and the size
- * \param ListTransaction
+ * \param listTx: Transaction list
  * \return 0 if capacity == size else the difference
  */
 int fIsMaximumReach(ListTransaction* listTx) {
@@ -698,7 +704,7 @@ int fIsMaximumReach(ListTransaction* listTx) {
 
 /**
  * Fonction to free a transaction
- * \param transaction
+ * \param tx: transaction
  */
 void fDestroyTransaction(Transaction* tx) {
     free(tx->input);
@@ -708,7 +714,7 @@ void fDestroyTransaction(Transaction* tx) {
 
 /**
  * Fonction to free a list of transaction
- * \param ListTransaction
+ * \param listTx: Transaction list
  */
 void fDestroyListTransaction(ListTransaction* listTx) {
 	for (int i=0; i<listTx->size; i++) {
@@ -721,7 +727,7 @@ void fDestroyListTransaction(ListTransaction* listTx) {
 }
 
 /** Function to get the size of a Transaction list
- * \param ListTx Transaction List
+ * \param listTx Transaction List
  * \returns size of the Transaction list
  */
 int fGetListTransactionSize(const ListTransaction * listTx){
