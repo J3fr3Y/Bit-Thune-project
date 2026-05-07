@@ -5,3 +5,4 @@ src/*.o
 src/Sha256/*.o
 bitthunes
 blockchain.json
+doxygen.conf.bak
