@@ -26,7 +26,9 @@ typedef struct s_transaction{
     time_t timestamp;
     char hash[HASH_HEX_SIZE];
 	UTXO** input;
+	int sizeInput;
 	UTXO** output;
+	int sizeOutput;
 	int type;
 } Transaction;
 
@@ -139,7 +141,7 @@ void fUseGlobal(Global* g){
     global = g;
 }
 
-/** 
+/**
  * Fonction to allocate memory and initalize a Transaction
  * @returns New transaction @
  */
@@ -149,6 +151,8 @@ Transaction* fCreateTransaction(void){
         perror("Error malloc transaction");
         exit(EXIT_FAILURE);
     }
+    transaction->sizeInput = 0;
+    transaction->sizeOutput = 0;
     return transaction;
 }
 
@@ -210,15 +214,11 @@ long int fGetUTXOUser(User* user) {
 }
 
 int fGetNbInput(Transaction* tx) {
-	int i=0;
-	for (; tx->input[i] != NULL; i++);
-	return i;
+	return tx->sizeInput;
 }
 
 int fGetNbOutput(Transaction* tx) {
-	int i=0;
-	for (; tx->output[i] != NULL; i++);
-	return i;
+	return tx->sizeOutput;
 }
 
 UTXO* fGetUTXOInputIndex(Transaction* tx, int index) {
@@ -271,8 +271,10 @@ static void fMakeChange(User* user, long int change, Global* doTx, Buffer* buffe
 	Transaction* tx = fCreateTransaction();
 	tx->amount = change;
 	tx->input = doTx->listUTXO;
+	tx->sizeInput = fGetGlobalSize(doTx);
 	tx->output = malloc(sizeof(UTXO**));
 	tx->output[0] = out;
+	tx->sizeOutput = 1;
 	tx->sender = user;
 	tx->receiver = user;
 	tx->timestamp = fGetTimeStamp();
@@ -569,6 +571,7 @@ int fTransactionU1ToU2(Buffer* buffer, User* sender, User* receiver, long int am
 		for (int i=0; i<res->size; i++) {
 			transaction->input[i] = res->listUTXO[i];
 		}
+		transaction->sizeInput = res->size;
 	} else {
 		transaction->input = NULL;
 		//coinbase n'a pas d'input
@@ -587,6 +590,7 @@ int fTransactionU1ToU2(Buffer* buffer, User* sender, User* receiver, long int am
 		free(transaction);
     	return -1;
 	}
+	transaction->sizeOutput = 1;
 	transaction->output[0] = malloc(sizeof(UTXO));
 	if (transaction->output[0] == NULL) {
     	fprintf(stderr, "Allocation error output[0] of transaction\n");
