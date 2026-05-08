@@ -52,7 +52,7 @@ int main(void){
         printf("6. Exporter vers un fichier .json\n");
         printf("7. Démarrage du cycle\n");
         printf("8. Voir UTXO des utilisateurs\n");
-        printf("9. Destroy all (currently broken)\n");
+        printf("9. Destroy all\n");
 		scanf(" %c", &input);
 		printf("\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"); //lul
 		switch(input){
