@@ -5,7 +5,7 @@ DEBUGFLAGS = -ggdb -Wall -Wextra -pedantic -fanalyzer
 # Adjustments when using macos
 ifeq ($(UNAME_S), Darwin)
     CC = clang
-    DEBUGFLAGS = -g -Wall -Wextra -pedantic -fsanitize=address
+    DEBUGFLAGS = -g -Wall -Wextra -pedantic #-fsanitize=address
 endif
 
 PROGRAMNAME = bitthunes

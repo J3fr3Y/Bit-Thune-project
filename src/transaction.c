@@ -717,12 +717,16 @@ void fDestroyTransaction(Transaction* tx) {
  * \param listTx: Transaction list
  */
 void fDestroyListTransaction(ListTransaction* listTx) {
+	if(listTx == NULL) return;
+
+	//frees each Transaction
 	for (int i=0; i<listTx->size; i++) {
 		fDestroyTransaction(listTx->tx[i]);
 	}
-    if (listTx == NULL) {
-        return;
-    }
+	//frees tx array
+    free(listTx->tx);
+
+	//frees ListTransaction
     free(listTx);
 }
 
