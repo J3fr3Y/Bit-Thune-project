@@ -285,14 +285,23 @@ static void fMakeChange(User* user, long int change, Global* doTx, Buffer* buffe
 
 /**
  * Fonction to free the global UTXO list
- * \return NULL for the global list
+ * \param globale: Global UTXO list
+ * \return NULL
+ * 
  */
-Global* fDestroyGlobal(Global* globale) {
-	if (globale == NULL) {
+Global * fDestroyGlobal(Global* globale) {
+	if (globale == NULL){
 		return NULL;
 	}
+	//frees each UTXO 
+	for(int i = 0; i < globale->size;i++){
+		free(globale->listUTXO[i]);
+	}
+	//frees UTXO list
+	free(globale->listUTXO);
+	//frees Global
 	free(globale);
-	return NULL;
+	return globale;
 }
 
 /**
@@ -707,7 +716,10 @@ int fIsMaximumReach(ListTransaction* listTx) {
  * \param tx: transaction
  */
 void fDestroyTransaction(Transaction* tx) {
-    free(tx->input);
+    if(tx == NULL) return;
+
+	
+	free(tx->input);
     free(tx->output);
     free(tx);
 }
