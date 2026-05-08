@@ -305,6 +305,22 @@ Global * fDestroyGlobal(Global* globale) {
 }
 
 /**
+ * Fonction to free the temporary UTXO list only, not the UTXO themselves
+ * \param global
+ * \return NULL 
+ */
+Global * fDestroyTempGlobalList(Global * global){
+	if(global == NULL) return NULL;
+
+	//frees ONLY the UTXO list, not it's content!
+	if(global->listUTXO != NULL){
+		free(global->listUTXO);
+	}
+	free(global);
+	return NULL;
+}
+
+/**
  * Fonction to remove an UTXO from the global list
  * \param user who we remove
  * \param amount

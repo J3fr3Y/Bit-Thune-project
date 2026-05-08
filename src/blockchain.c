@@ -99,6 +99,7 @@ unsigned int fGetBlockNonce(Block* block){
 }
 
 /** Fonction that creates and initializes it and new block
+ * \param buffer: Buffer
  * \returns New empty block
 */
 Block* fCreateBlock(Buffer* buffer){
@@ -114,7 +115,7 @@ Block* fCreateBlock(Buffer* buffer){
     block->timestamp = time(NULL);
     block->nonce = 0;
     block->next = NULL;
-    block->txList = fCreateListTransaction(buffer);
+    block->txList = NULL;
     return block;
 }
 

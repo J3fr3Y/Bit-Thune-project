@@ -126,5 +126,6 @@ void fViewDetailedUserbase(Userbase* userbase){
         for (int j = 0; j < fGetGlobalSize(list); j++){
             fPrintUTXO(fGetUTXOFromSpecificGlobal(list, j));
         }
+        fDestroyTempGlobalList(list);
     }
 }

@@ -20,6 +20,7 @@ long int fGetAmountUTXO(UTXO* out);
 User* fGetOwnerUTXO(UTXO* out);
 Global* fDestroyGlobal(Global* globale);
 void fUseGlobal(Global* g);
+Global * fDestroyTempGlobalList(Global * global);
 //List fonctions
 Transaction* fCreateTransaction(void);
 ListTransaction* fCreateListTransaction(Buffer* buffer);
