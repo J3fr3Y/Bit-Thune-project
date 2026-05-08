@@ -617,6 +617,7 @@ int fTransactionU1ToU2(Buffer* buffer, User* sender, User* receiver, long int am
 	fAddUTXOGlobal(transaction->output[0]);
 	fCalculateHashTransaction(transaction);
 	fAddTxInBuffer(buffer, transaction);
+	fDestroyTempGlobalList(userUTXO);
 	return 0;
 }
 
