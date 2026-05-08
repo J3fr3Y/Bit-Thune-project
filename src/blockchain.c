@@ -332,7 +332,7 @@ int fVerifyBlockChain(Blockchain* bc) {
  }
  /** Fonction qui fait le minage d'un bloc
   * \param bloc Bloc de la Blockchain a miner
-  * \param blockchain 
+  * \param blockchain
   * \return Boolean indiquant si le minage du bloc a été réalisé
  */
 
@@ -372,23 +372,25 @@ bool fCreateJson(Blockchain* bc) {
     fprintf(f, "\"blocks\":[\n");
 
     Block* cur = bc->genesis;
-    int blockIndex = bc->size - 1;
+    int blockIndex = 0;
+    if (cur == bc->genesis){
+        printf("DOING GENESIS RN\n");
+    } else {
+        printf("not genesised\n");
+    }
     while(cur != NULL) {
         char* date = ctime(&cur->timestamp);
         date[strcspn(date, "\n")] = 0;
         fprintf(f, "{\n");
-        fprintf(f, "\"index\": %d,\n", blockIndex--);
+        fprintf(f, "\"index\": %d,\n", blockIndex++);
         fprintf(f, "\"time stamp\": \"%s\",\n", date);
         fprintf(f, "\"previous hash\": \"%s\",\n", cur->prevHash);
         fprintf(f, "\"Nb tx\": %d,\n", fGetListSize(cur->txList));
         fprintf(f, "\"transactions\":[\n");
 
         for(int i=0; i<fGetListSize(cur->txList); i++) {
-            printf("1 i = %d\n\n", i);
             Transaction* tx = fGetTxInList(cur->txList, i);
-            printf("2 i = %d\n\n", i);
             char* date = ctime(fGetTxTimestamp(tx));
-            printf("3 i = %d\n\n", i);
             date[strcspn(date, "\n")] = 0;
             fprintf(f, "{\n");
             fprintf(f, "\"TxId\": \"%s\",\n", fGetHashTx(tx));
@@ -396,8 +398,10 @@ bool fCreateJson(Blockchain* bc) {
             fprintf(f, "\"Sender\": \"%s\",\n", fGetUsername(fGetTxSender(tx)));
             fprintf(f, "\"Receiver\": \"%s\",\n", fGetUsername(fGetTxReceiver(tx)));
             fprintf(f, "\"Amount\": %ld,\n", fGetTxAmount(tx));
-            
-            int nbInput = fGetNbInput(tx);
+            int nbInput = -1;
+            if (cur != bc->genesis){
+                nbInput = fGetNbInput(tx);
+            }
             fprintf(f, "\"Nb inputs\": %d,\n", nbInput);
             fprintf(f, "\"Inputs list\":[\n");
             for(int j=0; j<nbInput; j++) {
@@ -409,15 +413,19 @@ bool fCreateJson(Blockchain* bc) {
                 fprintf(f, "}");
                 if (j < nbInput-1) {
                     fprintf(f, ",");
-                }    
+                }
                 fprintf(f, "\n");
             }
             fprintf(f, "],\n");
 
-            int nbOutput = fGetNbOutput(tx);
+            int nbOutput = -1;
+            if (cur != bc->genesis){
+                nbOutput = fGetNbOutput(tx);
+            }
             fprintf(f, "\"Nb outputs\": %d,\n", nbOutput);
             fprintf(f, "\"Outputs list\":[\n");
             for(int k=0; k<nbOutput; k++) {
+                printf("nbOutput : %d, k : %d\n", nbOutput, k);
                 UTXO* out = fGetUTXOOutputIndex(tx, k);
                 fprintf(f, "{");
                 fprintf(f, "\"out index\": %d, ", k);

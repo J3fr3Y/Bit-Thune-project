@@ -44,6 +44,7 @@ int main(void){
     printf("==== Main intéractif ====\n");
     char input = '+'; // poor string handling unsure abt that
     while (1){
+        printf("0. Init. for cycles\n");
         printf("1. Création de la blockchain, la genesis ainsi que les utilisateurs\n");
         printf("2. Création d'une transaction\n");
         printf("3. Vérification de la cohérence de la blockchain\n");
@@ -56,6 +57,14 @@ int main(void){
 		scanf(" %c", &input);
 		printf("\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"); //lul
 		switch(input){
+		    case '0':
+    			genesis = fCreateGenesis(coinbase, buffer);
+				blockchain = fCreateBlockchain(diffculty, rewardValue, genesis);
+				userbase = fCreateUserbase(numberOfUsers);
+				fViewUserbase(userbase);
+				fHelicopterMoney(blockchain, coinbase, userbase, rewardValue, buffer);
+				fVerifyBlockChain(blockchain);
+				break;
 			case '1':
 			    genesis = fCreateGenesis(coinbase, buffer);
 				blockchain = fCreateBlockchain(diffculty, rewardValue, genesis);
