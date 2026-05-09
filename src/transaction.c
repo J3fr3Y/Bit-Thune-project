@@ -106,12 +106,8 @@ static Transaction* fRemoveTxFromBuffer(Buffer* buf) {
 
 void fDestroyBuffer(Buffer* buffer) {
 	if(buffer == NULL) return;
-
-	NodeTx * next = NULL;
-	for(NodeTx * current = buffer->head; current != NULL ; next = current->next){
-		fDestroyTransaction(current->tx);
-		free(current);
-		current = next;
+	while (buffer->head != NULL) {
+		fDestroyTransaction(fRemoveTxFromBuffer(buffer));
 	}
 	free(buffer);
 	buffer = NULL;
