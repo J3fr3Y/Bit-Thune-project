@@ -81,7 +81,7 @@ int main(void){
       				  scanf("%d", &amount);
       				  User* u1 = fGetUser(userbase, sender);
       				  User* u2 = fGetUser(userbase, receiver);
-      				  ListTransaction* listTx = fCreateListTransaction(buffer);
+      				  //ListTransaction* listTx = fCreateListTransaction(buffer);
       				  fTransactionU1ToU2(buffer, u1, u2, amount);
       				  printf("%s - Solde actuel : %ld BT\n", fGetUsername(u1), fGetUTXOUser(u1));
       				  printf("%s - Solde actuel : %ld BT\n", fGetUsername(u2), fGetUTXOUser(u2));
@@ -148,6 +148,10 @@ int main(void){
                 }
                 if (global != NULL){
                     fDestroyGlobal(global);
+                }
+                //mem leaks fix?
+                if(buffer != NULL){
+                    fDestroyBuffer(buffer);
                 }
                 exit(EXIT_SUCCESS);
 			default:

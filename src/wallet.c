@@ -6,7 +6,7 @@
 
 typedef struct s_wallet{
     User* user;
-    unsigned int amount;
+    long int amount;
 } Wallet;
 
 /**

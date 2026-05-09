@@ -13,6 +13,7 @@ typedef struct s_bufferTx Buffer;
 
 //Buffer
 Buffer* fCreateBuffer(void);
+void fDestroyBuffer(Buffer* buffer);
 //Global
 Global* fInitGlobal(Global* g);
 long int fGetUTXOUser(User* user);

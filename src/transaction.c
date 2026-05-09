@@ -103,6 +103,14 @@ static Transaction* fRemoveTxFromBuffer(Buffer* buf) {
 }
 
 void fDestroyBuffer(Buffer* buffer) {
+	if(buffer == NULL) return;
+
+	NodeTx * next = NULL;
+	for(NodeTx * current = buffer->head; current != NULL ; next = current->next){
+		fDestroyTransaction(current->tx);
+		free(current);
+		current = next;
+	}
 	free(buffer);
 	buffer = NULL;
 }
@@ -261,7 +269,7 @@ User* fGetOwnerUTXO(UTXO* out) {
 }
 
 static void fMakeChange(User* user, long int change, Global* doTx, Buffer* buffer){
-    UTXO* out = malloc(sizeof(UTXO));
+    UTXO* out = calloc(1, sizeof(UTXO));
 	if (out == NULL) {
 		fprintf(stderr, "allocation error in creation of an UTXO of change\n");
 		return;
@@ -270,8 +278,9 @@ static void fMakeChange(User* user, long int change, Global* doTx, Buffer* buffe
 	out->owner = user;
 	Transaction* tx = fCreateTransaction();
 	tx->amount = change;
-	tx->input = doTx->listUTXO;
-	tx->output = malloc(sizeof(UTXO**));
+	tx->input = calloc(doTx->size + 1, sizeof(UTXO *));
+	memcpy(tx->input, doTx->listUTXO,doTx->size * sizeof(UTXO *));
+	tx->output = calloc(2, sizeof(UTXO*));
 	tx->output[0] = out;
 	tx->sender = user;
 	tx->receiver = user;
@@ -293,10 +302,11 @@ Global * fDestroyGlobal(Global* globale) {
 	if (globale == NULL){
 		return NULL;
 	}
+	/*
 	//frees each UTXO 
 	for(int i = 0; i < globale->size;i++){
 		free(globale->listUTXO[i]);
-	}
+	}*/
 	//frees UTXO list
 	free(globale->listUTXO);
 	//frees Global
@@ -315,6 +325,7 @@ Global * fDestroyTempGlobalList(Global * global){
 	//frees ONLY the UTXO list, not it's content!
 	if(global->listUTXO != NULL){
 		free(global->listUTXO);
+		
 	}
 	free(global);
 	return NULL;
@@ -338,13 +349,20 @@ static Global* fRemoveUTXOGlobal(Global* doTx, long int change, User* user, Buff
 			}
 			global->listUTXO[global->size-1] = NULL;
 			global->size--;
-			UTXO** temp = realloc(global->listUTXO, (global->size) * sizeof(UTXO));
-			if (temp == NULL) {
-				fprintf(stderr, "Allocation error in removing an UTXO in the global list\n");
-				return global;
+			if (global->size == 0) {
+                free(global->listUTXO);
+                global->listUTXO = NULL;
+			}else{
+				UTXO** temp = realloc(global->listUTXO, (global->size) * sizeof(UTXO *));
+				if (temp == NULL) {
+					fprintf(stderr, "Allocation error in removing an UTXO in the global list\n");
+					return global;
+				}
+				global->listUTXO = temp;
 			}
-			global->listUTXO = temp;
+			
 			j++;
+			i--;
 		}
 	}
 
@@ -407,7 +425,7 @@ Global* fGreedy(Global* userGlobal, long int amountTx, long int* change){
         free(lessers);
         free(greaters);
         fAddUTXOToAGlobal(users[indexMinGreater], res);
-        free(users);
+        //free(users);
         return res;
     }
     long int accum = 0;
@@ -422,6 +440,7 @@ Global* fGreedy(Global* userGlobal, long int amountTx, long int* change){
             return res;
         }
     }
+	free(lessers);
     return NULL;
 }
 
@@ -546,7 +565,7 @@ Global* fGetUserUTXO(User* user){
  * \return 0 if the transaction is done and -1 else
  */
 int fTransactionU1ToU2(Buffer* buffer, User* sender, User* receiver, long int amount) {
-    // printf("\nCurrent value of utxo of %s : %ld\n", fGetUsername(sender), fGetUTXOUser(sender));
+    printf("\nCurrent value of utxo of %s : %ld\n", fGetUsername(sender), fGetUTXOUser(sender));
 	if (strcmp("coinbase", fGetUsername(sender)) != 0 && fGetUTXOUser(sender) < amount) {
         printf("Impossible transaction : not enough BT.\n");
         return -1;
@@ -555,39 +574,79 @@ int fTransactionU1ToU2(Buffer* buffer, User* sender, User* receiver, long int am
 	Transaction* transaction = fCreateTransaction();
 	Global* userUTXO = fGetUserUTXO(sender);
 	Global* res = NULL;
+
 	if (strcmp(fGetUsername(sender), "coinbase") != 0) {
 		long int change = 0;
 		res = fGreedy(userUTXO, amount, &change);
 		global = fRemoveUTXOGlobal(res, change, sender, buffer);
-		transaction->input = malloc(res->size * sizeof(UTXO*));
+
+		transaction->input = calloc(res->size +1, sizeof(UTXO*));
 		if (transaction->input == NULL) {
 			fprintf(stderr, "Allocation error input[]\n");
 			free(transaction);
-			res = fDestroyGlobal(res);
+			/*
+			if(res != NULL && res != userUTXO){
+				if(userUTXO != NULL && res->listUTXO == userUTXO->listUTXO)
+				res->listUTXO = NULL;
+				res = fDestroyTempGlobalList(res);
+			}
+			//fDestroyTempGlobalList(userUTXO);
+			if (userUTXO != NULL) fDestroyTempGlobalList(userUTXO);
+			*/
+			if (res != NULL && res != userUTXO) {
+                if (res->size == 0) res->listUTXO = NULL;
+                if (userUTXO != NULL && res->listUTXO == userUTXO->listUTXO) res->listUTXO = NULL;
+                fDestroyTempGlobalList(res);
+            }
+            if (userUTXO != NULL) {
+                if (userUTXO->size == 0) userUTXO->listUTXO = NULL;
+                fDestroyTempGlobalList(userUTXO);
+            }
+
 			return -1;
 		}
+		/*
 		for (int i=0; i<res->size; i++) {
 			transaction->input[i] = res->listUTXO[i];
-		}
+		}*/
+		//better than previous for loop xD
+		memcpy(transaction->input,res->listUTXO,res->size * sizeof(UTXO *));
 	} else {
 		transaction->input = NULL;
-		//coinbase n'a pas d'input
 	}
+	
 
-	res = fDestroyGlobal(res);
     transaction->sender = sender;
     transaction->receiver = receiver;
     transaction->amount = amount;
-	transaction->output = malloc(sizeof(UTXO*)); // repassé à 1
+
+	transaction->output = calloc(2, sizeof(UTXO*)); // repassé à 1
 	if (transaction->output == NULL) {
     	fprintf(stderr, "Allocation error output of transaction\n");
 		if (transaction->input != NULL) {
 			free(transaction->input);
 		}
 		free(transaction);
-    	return -1;
+		/*
+		if (res != NULL && res != userUTXO) {
+            if (userUTXO != NULL && res->listUTXO == userUTXO->listUTXO) res->listUTXO = NULL;
+            fDestroyTempGlobalList(res);
+        }
+		//fDestroyTempGlobalList(userUTXO);
+		if(userUTXO != NULL) fDestroyTempGlobalList(userUTXO);
+    	*/
+		if (res != NULL && res != userUTXO) {
+            if (res->size == 0) res->listUTXO = NULL;
+            if (userUTXO != NULL && res->listUTXO == userUTXO->listUTXO) res->listUTXO = NULL;
+            fDestroyTempGlobalList(res);
+        }
+        if (userUTXO != NULL) {
+            if (userUTXO->size == 0) userUTXO->listUTXO = NULL;
+            fDestroyTempGlobalList(userUTXO);
+        }
+		return -1;
 	}
-	transaction->output[0] = malloc(sizeof(UTXO));
+	transaction->output[0] = calloc(1, sizeof(UTXO));
 	if (transaction->output[0] == NULL) {
     	fprintf(stderr, "Allocation error output[0] of transaction\n");
 		if (transaction->input != NULL) {
@@ -595,20 +654,27 @@ int fTransactionU1ToU2(Buffer* buffer, User* sender, User* receiver, long int am
 		}
 		free(transaction->output);
 		free(transaction);
+
+		//fDestroyTempGlobalList(userUTXO);
+		/*
+		if (res != NULL && res != userUTXO) {
+            if (userUTXO != NULL && res->listUTXO == userUTXO->listUTXO) res->listUTXO = NULL;
+            fDestroyTempGlobalList(res);
+        }
+        if (userUTXO != NULL) fDestroyTempGlobalList(userUTXO);
+		*/
+		if (res != NULL && res != userUTXO) {
+            if (res->size == 0) res->listUTXO = NULL;
+            if (userUTXO != NULL && res->listUTXO == userUTXO->listUTXO) res->listUTXO = NULL;
+            fDestroyTempGlobalList(res);
+        }
+        if (userUTXO != NULL) {
+            if (userUTXO->size == 0) userUTXO->listUTXO = NULL;
+            fDestroyTempGlobalList(userUTXO);
+        }
     	return -1;
 	}
 
-	//transaction->output[1] = malloc(sizeof(UTXO));
-	// if (transaction->output[1] == NULL) {
- //    	fprintf(stderr, "Allocation error output[1] of transaction\n");
-	// 	if (transaction->input != NULL) {
-	// 		free(transaction->input);
-	// 	}
-	// 	free(transaction->output[0]);
-	// 	free(transaction->output);
-	// 	free(transaction);
- //    	return -1;
-	// }
 
 	transaction->output[0]->txSource = transaction;
 	transaction->output[0]->owner = receiver;
@@ -617,7 +683,26 @@ int fTransactionU1ToU2(Buffer* buffer, User* sender, User* receiver, long int am
 	fAddUTXOGlobal(transaction->output[0]);
 	fCalculateHashTransaction(transaction);
 	fAddTxInBuffer(buffer, transaction);
-	fDestroyTempGlobalList(userUTXO);
+	//fDestroyTempGlobalList(userUTXO);
+	/*
+	if (res != NULL && res != userUTXO) {
+        if (userUTXO != NULL && res->listUTXO == userUTXO->listUTXO) {
+            res->listUTXO = NULL; 
+        }
+        fDestroyTempGlobalList(res);
+    }
+	if (userUTXO != NULL) fDestroyTempGlobalList(userUTXO);
+	*/
+	if (res != NULL && res != userUTXO) {
+        if (res->size == 0) res->listUTXO = NULL; 
+        if (userUTXO != NULL && res->listUTXO == userUTXO->listUTXO) res->listUTXO = NULL; 
+        fDestroyTempGlobalList(res);
+    }
+    
+    if (userUTXO != NULL) {
+        if (userUTXO->size == 0) userUTXO->listUTXO = NULL; 
+        fDestroyTempGlobalList(userUTXO);
+    }
 	return 0;
 }
 
@@ -735,6 +820,11 @@ int fIsMaximumReach(ListTransaction* listTx) {
 void fDestroyTransaction(Transaction* tx) {
     if(tx == NULL) return;
 
+	if (tx->output != NULL) {
+        for (int i = 0; tx->output[i] != NULL; i++) {
+            free(tx->output[i]); 
+        }
+    }
 	
 	free(tx->input);
     free(tx->output);
