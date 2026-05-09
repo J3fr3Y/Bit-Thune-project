@@ -69,10 +69,22 @@ Userbase* fCreateUserbase(int numberOfUsers){
     return userbase;
 }
 
+void fDestroyUserContent(User * user){
+    if(user != NULL){
+        if(user->nom != NULL){
+            free(user->nom);
+            user->nom = NULL;
+        }
+        fDestroyWallet(user->wallet);
+    }
+}
+
 void fDestroyUser(User* user){
     if (user != NULL){
-        free(user->nom);
-        fDestroyWallet(user->wallet);
+        //free(user->nom);
+        //fDestroyWallet(user->wallet);
+        fDestroyUserContent(user);
+        free(user);
     }
 }
 
@@ -81,7 +93,7 @@ void fDestroyUserbase(Userbase* userbase){
         return;
     }
     for (int i = 0; i < userbase->numberOfUsers; i++){
-        fDestroyUser(&userbase->users[i]);
+        fDestroyUserContent(&(userbase->users[i]));
     }
     free(userbase->users);
     free(userbase);

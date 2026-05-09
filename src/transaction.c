@@ -106,8 +106,20 @@ static Transaction* fRemoveTxFromBuffer(Buffer* buf) {
 
 void fDestroyBuffer(Buffer* buffer) {
 	if(buffer == NULL) return;
-	while (buffer->head != NULL) {
-		fDestroyTransaction(fRemoveTxFromBuffer(buffer));
+	/*
+	NodeTx * next = NULL;
+	for(NodeTx * current = buffer->head; current != NULL ; next = current->next){
+		fDestroyTransaction(current->tx);
+		free(current);
+		current = next;
+	}
+	*/
+	NodeTx * current = buffer->head;
+	while(current != NULL){
+		NodeTx * next = current->next;
+		fDestroyTransaction(current->tx);
+		free(current);
+		current = next;
 	}
 	free(buffer);
 	buffer = NULL;
@@ -308,7 +320,7 @@ Global * fDestroyGlobal(Global* globale) {
 	free(globale->listUTXO);
 	//frees Global
 	free(globale);
-	return globale;
+	return NULL;
 }
 
 /**
