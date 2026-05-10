@@ -7,7 +7,7 @@
 #include <signal.h>
 
 const int diffculty = 4;
-int rewardValue = 50000; // unsure abt those two
+int rewardValue = 50000;
 const int numberOfUsers = 10;
 const int maxAmountRandom = 50000;
 int out = 0;
@@ -42,7 +42,7 @@ int main(void){
     Buffer* buffer = fCreateBuffer();
 
     printf("==== Main intéractif ====\n");
-    char input = '+'; // poor string handling unsure abt that
+    char input = '+';
     while (1){
         printf("0. Init. for cycles\n");
         printf("1. Création de la blockchain, la genesis ainsi que les utilisateurs\n");
@@ -55,7 +55,7 @@ int main(void){
         printf("8. Voir UTXO des utilisateurs\n");
         printf("9. Destroy all\n");
 		scanf(" %c", &input);
-		printf("\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"); //lul
+		printf("\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n");
 		switch(input){
 		    case '0':
     			genesis = fCreateGenesis(coinbase, buffer);
