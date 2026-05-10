@@ -289,10 +289,13 @@ int fVerifyBlockChain(Blockchain* bc) {
                 printf("7\n");
             return 7;
         }
-        if (strcmp(fMerkleTree(cur->txList), cur->merkleTree) == 0) { //If the just built merkle tree is different
-                    printf("8\n");
+        char* merkleTreeExpected = fMerkleTree(cur->txList);
+        if (strcmp(merkleTreeExpected, cur->merkleTree) == 0) { //If the just built merkle tree is different
+            printf("8\n");
+            free(merkleTreeExpected);
             return 8;
         }
+        free(merkleTreeExpected);
         prev = cur;
         cur = cur->next;
         size++;

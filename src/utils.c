@@ -32,7 +32,7 @@ static void fCombine2Hash(char h1[32], char h2[32], char res[HASH_HEX_SIZE]) {
  * \param coinbase
  * \param userbase list of users
  * \param amount money given to each user
- * \param buffer 
+ * \param buffer
  * \return Boolean to check if Helicopter money worked as expected
 */
 bool fHelicopterMoney(Blockchain* blockchain,User * coinbase, Userbase * userbase,long int amount, Buffer* buffer){
@@ -84,7 +84,10 @@ char* fMerkleTreeOld(ListTransaction* listeTx) {
 char* fMerkleTreeAuxiliary(char* hashList, int sizeOfHashlist){
     // printf("size : %d\n", sizeOfHashlist);
     if (sizeOfHashlist <= 1){
-        return &hashList[0];
+        char* hash = malloc(sizeof(char)*HASH_HEX_SIZE);
+        strcpy(hash, &hashList[0]);
+        free(hashList);
+        return hash;
     } else {
         for (int i = 0; i < sizeOfHashlist-1; i+= 2){
             char* temp = malloc(sizeof(char)*(HASH_HEX_SIZE*2+1)); // deux hash collés
