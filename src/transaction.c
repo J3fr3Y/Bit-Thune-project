@@ -583,6 +583,10 @@ int fTransactionU1ToU2(Buffer* buffer, User* sender, User* receiver, long int am
         printf("Impossible transaction : %s tried to send %ld but only has %ld.\n", fGetUsername(sender), amount, fGetUTXOUser(sender));
         return -1;
     }
+	if (amount < FEES_TX) {
+		fprintf(stderr, "The amount is too low\n");
+		return -1;
+	}
 
 	Transaction* transaction = fCreateTransaction();
 	Global* userUTXO = fGetUserUTXO(sender);
@@ -694,7 +698,7 @@ int fTransactionU1ToU2(Buffer* buffer, User* sender, User* receiver, long int am
 
 	transaction->output[0]->txSource = transaction;
 	transaction->output[0]->owner = receiver;
-	transaction->output[0]->amount = amount;
+	transaction->output[0]->amount = amount - FEES_TX;
 	transaction->timestamp = fGetTimeStamp();
 	fAddUTXOGlobal(transaction->output[0]);
 	fCalculateHashTransaction(transaction);
