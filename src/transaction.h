@@ -4,6 +4,7 @@
 #include "Sha256/sha256_utils.h"
 #include "user.h"
 #include "time.h"
+#include <stdbool.h>
 typedef struct s_transaction Transaction;
 typedef struct s_listTransaction ListTransaction;
 typedef struct s_UTXO UTXO;
@@ -14,6 +15,7 @@ typedef struct s_bufferTx Buffer;
 //Buffer
 Buffer* fCreateBuffer(void);
 void fDestroyBuffer(Buffer* buffer);
+bool fIsBufferEmpty(Buffer* buffer);
 //Global
 Global* fInitGlobal(Global* g);
 long int fGetUTXOUser(User* user);
@@ -33,7 +35,6 @@ long int fMoneyMass(void);
 Global* fCreateGlobal(void);
 Global* fGetUserUTXOList(User* user);
 int fGetGlobalSize(Global* global);
-
 //Getter
 int fGetNbInput(Transaction* tx);
 int fGetNbOutput(Transaction* tx);

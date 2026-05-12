@@ -305,7 +305,7 @@ int fVerifyBlockChain(Blockchain* bc) {
          printf("%u expected, got %u \n", bc->size, size);
         return 9;
     }
-    printf("That blockchain is perfect !\n");
+    printf("TEST Blockchain : OK\n");
     return 0;
 }
 
@@ -377,11 +377,6 @@ bool fCreateJson(Blockchain* bc) {
 
     Block* cur = bc->genesis;
     int blockIndex = 0;
-    if (cur == bc->genesis){
-        printf("DOING GENESIS RN\n");
-    } else {
-        printf("not genesised\n");
-    }
     while(cur != NULL) {
         char* date = ctime(&cur->timestamp);
         date[strcspn(date, "\n")] = 0;
@@ -402,7 +397,7 @@ bool fCreateJson(Blockchain* bc) {
             fprintf(f, "\"Sender\": \"%s\",\n", fGetUsername(fGetTxSender(tx)));
             fprintf(f, "\"Receiver\": \"%s\",\n", fGetUsername(fGetTxReceiver(tx)));
             fprintf(f, "\"Amount\": %ld,\n", fGetTxAmount(tx));
-            int nbInput = -1;
+            int nbInput = 0;
             if (cur != bc->genesis){
                 nbInput = fGetNbInput(tx);
             }
@@ -429,7 +424,6 @@ bool fCreateJson(Blockchain* bc) {
             fprintf(f, "\"Nb outputs\": %d,\n", nbOutput);
             fprintf(f, "\"Outputs list\":[\n");
             for(int k=0; k<nbOutput; k++) {
-                printf("nbOutput : %d, k : %d\n", nbOutput, k);
                 UTXO* out = fGetUTXOOutputIndex(tx, k);
                 fprintf(f, "{");
                 fprintf(f, "\"out index\": %d, ", k);

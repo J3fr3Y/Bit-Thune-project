@@ -8,7 +8,8 @@
 
 const int diffculty = 4;
 int rewardValue = 50000;
-const int numberOfUsers = 10;
+int initialReward = 50000;
+const int numberOfUsers = 2;
 const int maxAmountRandom = 50000;
 int out = 0;
 int nbCycles = 1;
@@ -41,28 +42,35 @@ int main(void){
     User* coinbase = fCreateCoinbase();
     Buffer* buffer = fCreateBuffer();
 
-    printf("==== Main intéractif ====\n");
     char input = '+';
     while (1){
-        printf("0. Init. for cycles\n");
+        printf("========================\n");
+        printf("0. Création blockchain + helicopter money\n");
         printf("1. Création de la blockchain, la genesis ainsi que les utilisateurs\n");
         printf("2. Création d'une transaction\n");
-        printf("3. Vérification de la cohérence de la blockchain\n");
+        printf("3. Lancer les tests sur la blockchain\n");
         printf("4. Activer l'helicopter money\n");
         printf("5. Afficher les blocks de la blockchain\n");
-        printf("6. Exporter vers un fichier .json\n");
-        printf("7. Démarrage du cycle\n");
+        printf("6. Exporter la blockchain vers un fichier .json (faire cycles avant)\n");
+        printf("7. Démarrage des cycles\n");
         printf("8. Voir UTXO des utilisateurs\n");
-        printf("9. Destroy all\n");
+        printf("9. Quitter l'application\n");
+        printf("========================\n");
 		scanf(" %c", &input);
 		printf("\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n");
 		switch(input){
 		    case '0':
+				printf("Création du genesis.\t");
     			genesis = fCreateGenesis(coinbase, buffer);
+                printf("OK\nCréation de la blockchain.\t");
 				blockchain = fCreateBlockchain(diffculty, rewardValue, genesis);
+				printf("OK\nCréation des utilisateurs.\t");
 				userbase = fCreateUserbase(numberOfUsers);
+				printf("OK\nLancement de l'helicopter money.\t");
+				fHelicopterMoney(blockchain, coinbase, userbase, initialReward, buffer);
+				printf("OK\nVisualisation des wallets.\n");
 				fViewUserbase(userbase);
-				fHelicopterMoney(blockchain, coinbase, userbase, rewardValue, buffer);
+				printf("Lancement des tests de la blockchain.\n");
 				fVerifyBlockChain(blockchain);
 				break;
 			case '1':
@@ -106,21 +114,22 @@ int main(void){
                 fPrintBlocksOfBlockchain(blockchain);
                 break;
             case '6':
-		if (blockchain == NULL){
-			puts("Vous devez créer une blockchain pour l'exporter");
-		}
-		else {
-			if (fCreateJson(blockchain)){
-			    printf("blockchain.json a été créé.\n");
-			}
-			else {
-				puts("Erreur : blockchain.json non crée");
-			}
-		}
+          		if (blockchain == NULL){
+         			puts("Vous devez créer une blockchain pour l'exporter");
+          		}
+          		else {
+         			if (fCreateJson(blockchain)){
+         			    printf("blockchain.json a été créé.\n");
+         			}
+         			else {
+            				printf("Une erreur est survenue lors de la création de blockchain.json\n");
+         			}
+          		}
                 break;
             case '7':
                 signal(SIGINT, INThandler);
                 while (!out){
+
                     fMine(blockchain, userbase, rewardValue, buffer, coinbase);
                     if (nbCycles%nbCyclesToHalve == 0){
                         rewardValue = rewardValue / 2;
@@ -158,10 +167,10 @@ int main(void){
                 if (global != NULL){
                     fDestroyGlobal(global);
                 }
-                //mem leaks fix?
                 if(buffer != NULL){
                     fDestroyBuffer(buffer);
                 }
+                printf("Libération de la blockchain terminée, le programme va maintenant s'arrêter.\n");
                 exit(EXIT_SUCCESS);
 			default:
 				puts("Option non valide ou non implémentée");
