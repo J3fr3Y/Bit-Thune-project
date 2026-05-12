@@ -12,7 +12,7 @@
 #include "Sha256/sha256_utils.h"
 
 #define HASH_HEX_SIZE (SHA256_BLOCK_SIZE * 2 + 1)
-#define FEES_TX 1 //Frais de transaction (universel)
+#define FEES_TX 10 //Frais de transaction (universel)
 #define TX 0
 #define CHANGE 1
 
