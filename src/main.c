@@ -7,10 +7,10 @@
 #include <signal.h>
 
 const int diffculty = 4;
-int rewardValue = 50000;
-int initialReward = 50000;
+const int initialReward = 50000;
 const int numberOfUsers = 2;
 const int maxAmountRandom = 50000;
+int rewardValue = 50000;
 int out = 0;
 int nbCycles = 1;
 int nbCyclesToHalve = 30;
