@@ -45,7 +45,20 @@ User * fCreateCoinbase(void){
     }
     snprintf(coinbase->nom,USER_NAME_SIZE,"%s","coinbase");
     coinbase->wallet = fCreateWallet(coinbase);
+    coinbase->key_pair = EC_KEY_new_by_curve_name(NID_secp256k1);
+    EC_KEY_generate_key(coinbase->key_pair);
 
+    coinbase->privateKey = BN_bn2hex((BIGNUM *)EC_KEY_get0_private_key(coinbase->key_pair));
+    EC_POINT* tempPub = (EC_POINT *)EC_KEY_get0_public_key(coinbase->key_pair);
+
+    EC_GROUP* secp256k1_group = EC_GROUP_new_by_curve_name(NID_secp256k1);
+    coinbase->publicKey = EC_POINT_point2hex(secp256k1_group, tempPub, POINT_CONVERSION_COMPRESSED, NULL);
+
+    EC_GROUP_free(secp256k1_group);
+
+    // generate address
+    coinbase->address = malloc(sizeof(char)*35); // from test->c
+    calc_address(coinbase->address, coinbase->publicKey);
     return coinbase;
 }
 
@@ -71,17 +84,24 @@ Userbase* fCreateUserbase(int numberOfUsers){
     userbase->numberOfUsers = numberOfUsers;
 
     for (int i = 0; i < numberOfUsers; i++){
+        //useless ? we will use addresses
         users[i].nom = malloc(sizeof(char)*USER_NAME_SIZE);
-        users[i].key_pair = malloc(sizeof(EC_KEY));
         snprintf(users[i].nom,USER_NAME_SIZE,"user%d",i);
         userbase->users[i].wallet = fCreateWallet(&userbase->users[i]);
+        //key_pair
         users[i].key_pair = EC_KEY_new_by_curve_name(NID_secp256k1);
-        //ret_error ?
+        EC_KEY_generate_key(users[i].key_pair);
+
         users[i].privateKey = BN_bn2hex((BIGNUM *)EC_KEY_get0_private_key(users[i].key_pair));
         EC_POINT* tempPub = (EC_POINT *)EC_KEY_get0_public_key(users[i].key_pair);
+
         EC_GROUP* secp256k1_group = EC_GROUP_new_by_curve_name(NID_secp256k1);
-        users[i].publicKey   = EC_POINT_point2hex(secp256k1_group, tempPub, POINT_CONVERSION_COMPRESSED, NULL);
+        users[i].publicKey = EC_POINT_point2hex(secp256k1_group, tempPub, POINT_CONVERSION_COMPRESSED, NULL);
+
         EC_GROUP_free(secp256k1_group);
+
+        // generate address
+        users[i].address = malloc(sizeof(char)*35); // from test.c
         calc_address(users[i].address, users[i].publicKey);
     }
     return userbase;
@@ -92,6 +112,22 @@ void fDestroyUserContent(User * user){
         if(user->nom != NULL){
             free(user->nom);
             user->nom = NULL;
+        }
+        if(user->address != NULL){
+            free(user->address);
+            user->address = NULL;
+        }
+        if(user->key_pair != NULL){
+            EC_KEY_free(user->key_pair);
+            user->key_pair = NULL;
+        }
+        if(user->publicKey != NULL){
+            free(user->publicKey);
+            user->publicKey = NULL;
+        }
+        if(user->privateKey != NULL){
+            free(user->privateKey);
+            user->privateKey = NULL;
         }
         fDestroyWallet(user->wallet);
     }
@@ -155,7 +191,7 @@ Wallet* fGetWalletFromUser(User* user){
  */
 void fViewUserbase(Userbase* userbase){
     for (int i = 0; i < userbase->numberOfUsers; i++){
-        printf("User : %s, %ld BT\n", userbase->users[i].address, fGetUTXOUser(&userbase->users[i]));
+        printf("User : %s, %ld BT\n", fGetUserAdress(&userbase->users[i]), fGetUTXOUser(&userbase->users[i]));
     }
 }
 
