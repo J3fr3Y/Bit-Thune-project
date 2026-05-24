@@ -1,7 +1,7 @@
 CVER = c17
 UNAME_S := $(shell uname -s)
 CC = gcc
-DEBUGFLAGS = -ggdb -Wall -Wextra -pedantic -fanalyzer
+DEBUGFLAGS = -ggdb -Wall -Wextra -pedantic -fanalyzer -lcrypto
 # Adjustments when using macos
 ifeq ($(UNAME_S), Darwin)
     CC = clang
@@ -12,10 +12,10 @@ PROGRAMNAME = bitthunes
 GNUFLAGS = -std=$(CVER) $(DEBUGFLAGS)
 
 .POSIX:
-.PHONY: doc 
+.PHONY: doc
 
-bitthunes: doc src/main.o src/blockchain.o src/transaction.o src/user.o src/utils.o src/wallet.o src/Sha256/sha256.o src/Sha256/sha256_utils.o 
-	$(CC) $(GNUFLAGS) -o $@ src/main.o src/blockchain.o src/transaction.o src/user.o src/utils.o src/wallet.o src/Sha256/sha256.o src/Sha256/sha256_utils.o
+bitthunes: doc src/main.o src/blockchain.o src/transaction.o src/user.o src/utils.o src/wallet.o src/Sha256/sha256.o src/Sha256/sha256_utils.o src/base58.o
+	$(CC) $(GNUFLAGS) -o $@ src/main.o src/blockchain.o src/transaction.o src/user.o src/utils.o src/wallet.o src/Sha256/sha256.o src/Sha256/sha256_utils.o src/base58.o
 
 clean:
 	rm -rf blockchain.json bitthunes all src/*.o src/Sha256/*.o *.dSYM
@@ -44,6 +44,9 @@ src/utils.o: src/utils.c src/Sha256/sha256.h src/Sha256/sha256_utils.h src/block
 
 src/wallet.o: src/wallet.c src/user.h src/transaction.h
 	$(CC) -o $@ $(GNUFLAGS) -c src/wallet.c
+
+src/base58.o: src/base58.c src/base58.h
+	$(CC) -o $@ $(GNUFLAGS) -c src/base58.c
 
 src/Sha256/sha256.o: src/Sha256/sha256.c src/Sha256/sha256.h
 	$(CC) -o $@ $(GNUFLAGS) -c src/Sha256/sha256.c
