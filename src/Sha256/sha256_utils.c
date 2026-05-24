@@ -30,7 +30,7 @@ void sha256ofString(BYTE * str,char hashRes[SHA256_BLOCK_SIZE*2 + 1])
 // J'ai perdu deux jours avec cette subtilité
 {
   BYTE buf[SHA256_BLOCK_SIZE];
-  SHA256_CTX ctx;
+  SHA256_CTXB ctx;
   int bufferSize = SHA256_BLOCK_SIZE;
   //char hashRes[bufferSize*2 + 1];
 

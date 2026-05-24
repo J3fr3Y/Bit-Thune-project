@@ -24,11 +24,11 @@ typedef struct {
 	WORD datalen;
 	unsigned long long bitlen;
 	WORD state[8];
-} SHA256_CTX;
+} SHA256_CTXB;
 
 /*********************** FUNCTION DECLARATIONS **********************/
-void sha256_init(SHA256_CTX *ctx);
-void sha256_update(SHA256_CTX *ctx, const BYTE data[], size_t len);
-void sha256_final(SHA256_CTX *ctx, BYTE hash[]);
+void sha256_init(SHA256_CTXB *ctx);
+void sha256_update(SHA256_CTXB *ctx, const BYTE data[], size_t len);
+void sha256_final(SHA256_CTXB *ctx, BYTE hash[]);
 
 #endif   // SHA256_H
