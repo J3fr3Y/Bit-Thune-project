@@ -33,7 +33,10 @@ typedef struct scriptData_struct{
 	BIGNUM *value;
 } ScriptData;
 
-
+/** \brief pour la facilité de lecture
+ * Un script sera simplement une liste d'éléments, dont le dernier sera NULL
+*/
+typedef ScriptData ScriptInstructionList;
 
 /** \brief élément de structure
  * isOpCode nous permet de déterminer si l'élément est un OPCode, ou une donnée. L'execution du script variera selon ce paramètre.
@@ -54,6 +57,39 @@ typedef struct scriptStackElement_struct{
  * il faudra le modifier si on en rajoute un nouveau à la liste
 */
 typedef struct scriptStack_struct{
-	unsigned int stackSize;
-	struct ScriptStackElement tail;
+	unsigned int size;
+	ScriptStackElement *top;
 } ScriptStack;
+
+
+
+/** \brief permet la création d'un ScriptStack
+ * Le ScriptStack créé contiens pour élément tail NULL et pour taille 0;
+ * TOUJOURS vérifier que ScriptStack ne soit pas lui-même NULL lorsqu'appelé
+ */
+static ScriptStack* fScriptStackCreate(){
+	ScriptStack * newScriptStack = (ScriptStack *) malloc(sizeof(ScriptStack));
+	newScriptStack->size = 0;
+	newScriptStack->top = NULL;
+	return newScriptStack;
+}
+
+/** \brief permet l'ajout d'un élément à un ScriptStack
+ * ScriptStack n'a pas de connaissance si il s'agit d'une instruction ou de données.
+*/
+static ScriptStack* fScriptStackAddElement(ScriptStack * restrict stackToAdd, ScriptStackElement * restrict elementToAdd){
+	elementToAdd->next = stackToAdd->top;
+	stackToAdd->top = elementToAdd;
+	stackToAdd->size++;
+	return stackToAdd;
+}
+
+/** \brief retourne **et retire** le dernier élément de la pile.
+ * ATTENTION : la stack ne doit pas être vide lorsque l'on fait un pop. C'est à l'appelant de vérifier cela avant.
+*/
+static ScriptStackElement* fScriptStackPop(ScriptStack * restrict stackToPop){
+		ScriptStackElement * poppedElement = stackToPop->top;
+		stackToPop->top = stackToPop->top->next;
+		stackToPop->size--;
+		return poppedElement;
+}
