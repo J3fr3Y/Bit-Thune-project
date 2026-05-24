@@ -28,10 +28,10 @@ enum EscriptDataTypes{
  * D'après la documentation d'openssl, BIGNUM est de taille variable, donc il devrait pouvoir contenir une clé, un hash, ou un TX.
 */
 
-struct scriptData_struct{
+typedef struct scriptData_struct{
 	enum EscriptDataTypes type; 	
 	BIGNUM *value;
-};
+} ScriptData;
 
 
 
@@ -43,17 +43,17 @@ struct scriptData_struct{
  * La file d'execution du script (page 8 consigne) sera un simple pointeur vers un élément se terminant par NULL.
  * Il faudra donc libérer l'élément derrière le pointeur d'instruction à chaque nouvelle lecture
 */
-struct scriptStackElement_struct{
+typedef struct scriptStackElement_struct{
 	bool isOpCode;
 	void *element;
 	struct scriptStackElement_struct *next;
-};
+} ScriptStackElement;
 
 /** \brief la pile d'execution du script.
  * Attention : puisque c'est une pile, l'execution commence au dernier élément
  * il faudra le modifier si on en rajoute un nouveau à la liste
 */
-struct scriptStack_struct{
+typedef struct scriptStack_struct{
 	unsigned int stackSize;
-	struct scriptStackElement_struct tail;
-};
+	struct ScriptStackElement tail;
+} ScriptStack;
