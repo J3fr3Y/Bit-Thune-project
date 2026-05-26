@@ -47,7 +47,6 @@ typedef ScriptData ScriptInstructionList;
  * Il faudra donc libérer l'élément derrière le pointeur d'instruction à chaque nouvelle lecture
 */
 typedef struct scriptStackElement_struct{
-	bool isOpCode;
 	void *element;
 	struct scriptStackElement_struct *next;
 } ScriptStackElement;
@@ -61,13 +60,51 @@ typedef struct scriptStack_struct{
 	ScriptStackElement *top;
 } ScriptStack;
 
+typedef struct s_opCode {
+	enum EscriptOpCodes operation;
+	OpCode* next;
+} OpCode;
 
+typedef struct s_opList {
+	OpCode* first;
+	OpCode* last;
+} OpList;
+
+
+
+OpList* fCreateListOp() {
+	OpList* opList = malloc(sizeof(OpList));
+	if (OpList == NULL) {
+		perror("malloc");
+		exit(EXIT_FAILURE);
+	}
+	opList->first = NULL;
+	opList->last = NULL;
+	return opList;
+}
+
+void fAddOperation(OpList* opList, EscriptOpCodes code) {
+	OpCode* op = malloc(sizeof(OpCode));
+	if (op == NULL) {
+		perror("malloc");
+		exit(EXIT_FAILURE);
+	}
+	op->operation = code;
+	op->next = NULL;
+	if (opList->tete == NULL) {
+		opList->first = op;
+		opList->last = op;
+	} else {
+		opList->last->next = op;
+		opList->last = op;
+	}
+}
 
 /** \brief permet la création d'un ScriptStack
  * Le ScriptStack créé contiens pour élément tail NULL et pour taille 0;
  * TOUJOURS vérifier que ScriptStack ne soit pas lui-même NULL lorsqu'appelé
  */
-static ScriptStack* fScriptStackCreate(){
+ScriptStack* fScriptStackCreate(){
 	ScriptStack * newScriptStack = (ScriptStack *) malloc(sizeof(ScriptStack));
 	newScriptStack->size = 0;
 	newScriptStack->top = NULL;
@@ -93,3 +130,47 @@ static ScriptStackElement* fScriptStackPop(ScriptStack * restrict stackToPop){
 		stackToPop->size--;
 		return poppedElement;
 }
+
+bool isOperation(void* elt) {
+	if (elt == OPDUP || elt == OPEQ || elt == OPHASH || elt == OPVER) {
+		return true;
+	}
+	return false;
+}
+
+void fApplyDUP(ScriptStack* stack) {
+
+}
+
+void fApplyEQ(ScriptStack* stack) {
+	
+}
+
+void fApplyHASH(ScriptStack* stack) {
+	
+}
+
+void fApplyVER(ScriptStack* stack) {
+	
+}
+
+void fApplyOperationList(ScriptStack* stack, OpList* opList) {
+	void* popElt;
+	popElt = fScriptStackPop(stack);
+	if (isOperation(popElt)) {
+		switch (popElt) {
+			case OPDUP :
+				fApplyDUP(stack);
+			case OPEQ :
+				fApplyEQ(stack);
+			case OPHASH :
+				fApplyHASH(stack);
+			case OPVER :
+				fApplyVER(stack);
+		}
+	} else {
+		//TODO -> les constantes de l'autre enum
+	}
+}
+
+//TODO -> Fonctions de destructions ou inclusion de la destruction de OpList dans fApplyOperationList après lecture
