@@ -114,9 +114,11 @@ ScriptStack* fScriptStackCreate(){
 /** \brief permet l'ajout d'un élément à un ScriptStack
  * ScriptStack n'a pas de connaissance si il s'agit d'une instruction ou de données.
 */
-static ScriptStack* fScriptStackAddElement(ScriptStack * restrict stackToAdd, ScriptStackElement * restrict elementToAdd){
-	elementToAdd->next = stackToAdd->top;
-	stackToAdd->top = elementToAdd;
+static ScriptStack* fScriptStackAddElement(ScriptStack * restrict stackToAdd, void* elementToAdd){
+	ScriptStackElement* elt = malloc(sizeof(ScriptStackElement));
+	elt->next = stackToAdd->top;
+	elt->element = elementToAdd;
+	stackToAdd->top = elt;
 	stackToAdd->size++;
 	return stackToAdd;
 }
@@ -128,6 +130,7 @@ static ScriptStackElement* fScriptStackPop(ScriptStack * restrict stackToPop){
 		ScriptStackElement * poppedElement = stackToPop->top;
 		stackToPop->top = stackToPop->top->next;
 		stackToPop->size--;
+		free(poppedElement);
 		return poppedElement;
 }
 
@@ -139,38 +142,81 @@ bool isOperation(void* elt) {
 }
 
 void fApplyDUP(ScriptStack* stack) {
-
+	if (stack == NULL) {
+		perror("stack is NULL")
+		return;
+	}
+	ScriptStackElement* elt = stack->top;
+	fScriptStackAddElement(stack, elt->element);
 }
 
 void fApplyEQ(ScriptStack* stack) {
-	
+	if (stack == NULL) {
+		perror("stack is NULL")
+		return;
+	}
+	ScriptStackElement* elt1 = fScriptStackPop(stack);
+	ScriptStackElement* elt2 = fScriptStackPop(stack);
+	ScriptStackElement* elt = malloc(sizeof(ScriptStackElement));
+	if (elt1 == elt2) {
+		fScriptStackAddElement(stack, 1); //true == 1
+	} else {
+		fScriptStackAddElement(stack, 0); //false == 0
+	}
 }
 
 void fApplyHASH(ScriptStack* stack) {
-	
+	if (stack == NULL) {
+		perror("stack is NULL")
+		return;
+	}
+	//TODO avec les clés et les hash
 }
 
 void fApplyVER(ScriptStack* stack) {
-	
+	if (stack == NULL) {
+		perror("stack is NULL")
+		return;
+	}
+	ScriptStackElement* elt1 = fScriptStackPop(stack);
+	ScriptStackElement* elt2 = fScriptStackPop(stack);
+	ScriptStackElement* elt = malloc(sizeof(ScriptStackElement));	//Crash assuré car elt n'a pas de user TODO : en relier un
+	if (((elt1 == TXSIGNX && elt2 == PUBKEYX) || (elt2 == TXSIGNX && elt1 == PUBKEYX)) && elt1->user == elt2->user) {
+		fScriptStackAddElement(stack, 1);
+	} else {
+		fScriptStackAddElement(stack, 0);
+	}
 }
 
 void fApplyOperationList(ScriptStack* stack, OpList* opList) {
 	void* popElt;
-	popElt = fScriptStackPop(stack);
-	if (isOperation(popElt)) {
-		switch (popElt) {
-			case OPDUP :
-				fApplyDUP(stack);
-			case OPEQ :
-				fApplyEQ(stack);
-			case OPHASH :
-				fApplyHASH(stack);
-			case OPVER :
-				fApplyVER(stack);
+	while (opList != NULL) {
+		if (opList->first == NULL){
+			return;
 		}
-	} else {
-		//TODO -> les constantes de l'autre enum
+    	OpCode* toFree = opList->first;
+    	opList->first = opList->first->next;
+    	if (opList->first == NULL) {
+			opList->last = NULL;
+		}
+		if (isOperation(toFree)) { //Traitement avant de free
+			switch (toFree) {
+				case OPDUP :
+					fApplyDUP(stack);
+					break;
+				case OPEQ :
+					fApplyEQ(stack);
+					break;
+				case OPHASH :
+					fApplyHASH(stack);
+					break;
+				case OPVER :
+					fApplyVER(stack);
+					break;
+			}
+		} else {
+			fScriptStackAddElement(stack, toFree); //toFree == instruction constante
+		}
+		free(toFree);
 	}
 }
-
-//TODO -> Fonctions de destructions ou inclusion de la destruction de OpList dans fApplyOperationList après lecture
