@@ -220,3 +220,13 @@ void fApplyOperationList(ScriptStack* stack, OpList* opList) {
 		free(toFree);
 	}
 }
+
+/* TODO 
+void fLockUTXO(UTXO* utxo) { //PubKey A == utxo->owner->publicKey
+
+}
+
+void fUnlockUTXO(UTXO* utxo) {
+
+}
+*/
