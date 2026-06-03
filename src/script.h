@@ -1,9 +1,15 @@
-#ifndef __SCRIPT.h__
+#ifndef __SCRIPT.h__
 #define SCRIPT.H
 
 extern enum EscriptOpCodes;
 extern enum EscriptDataTypes;
-extern typedef struct scriptData_struc ScriptData;
-extern typedef struct scriptStackElement_struct ScriptStackElement;
-extern typedef struct scriptStack_struct ScriptStack;
-extern typedef *ScriptData ScriptInstructionList;
+typedef struct scriptData_struc ScriptData;
+typedef struct scriptStackElement_struct ScriptStackElement;
+typedef struct scriptStack_struct ScriptStack;
+
+ScriptStack* fScriptStackCreate();
+
+void fLockUTXO(UTXO* utxo);
+void fUnlockUTXO(UTXO* utxo);
+
+#endif

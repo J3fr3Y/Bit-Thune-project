@@ -1,4 +1,5 @@
 #include <stdbool.h>
+#include <transaction.h>
 #include <openssl/bn.h>
 
 /** \brief Enumération des OPCodes
@@ -170,7 +171,9 @@ void fApplyHASH(ScriptStack* stack) {
 		perror("stack is NULL")
 		return;
 	}
-	//TODO avec les clés et les hash
+	char* temp = malloc(sizeof(char)*(HASH_HEX_SIZE));
+	temp[HASH_HEX_SIZE*2] = '\0';
+	void sha256ofString(BYTE * str, stack->top);
 }
 
 void fApplyVER(ScriptStack* stack) {
@@ -191,7 +194,8 @@ void fApplyVER(ScriptStack* stack) {
 void fApplyOperationList(ScriptStack* stack, OpList* opList) {
 	void* popElt;
 	while (opList != NULL) {
-		if (opList->first == NULL){
+		if (opList->first == NULL) {
+			free(opList);
 			return;
 		}
     	OpCode* toFree = opList->first;
@@ -215,18 +219,38 @@ void fApplyOperationList(ScriptStack* stack, OpList* opList) {
 					break;
 			}
 		} else {
-			fScriptStackAddElement(stack, toFree); //toFree == instruction constante
+			fScriptStackAddElement(stack, toFree); //toFree == instruction constante -> en char* peut-être
 		}
 		free(toFree);
 	}
 }
 
-/* TODO 
-void fLockUTXO(UTXO* utxo) { //PubKey A == utxo->owner->publicKey
 
+void fLockUTXO(UTXO* utxo) {
+	OpList* opList = fCreateListOp();
+	ScriptStack* stack = fGetStackUTXO(utxo);
+	User* owner = fGetOwnerUTXO(utxo);
+	char* temp = malloc(sizeof(char)*(HASH_HEX_SIZE));
+	temp[HASH_HEX_SIZE] = '\0';
+	void sha256ofString(temp, fGetPrivateKey(owner)); //PROBLEM : on doit scripter le UTXO avec la privateKey (lire consignes)
+	fAddOperation(opList, temp);
+	free(temp);
+	fAddOperation(opList, fGetPublicKey(owner));
+	fAddOperation(opList, DUP);
+	fAddOperation(opList, HASH);
+	fApplyOperationList(stack, opList);
 }
 
 void fUnlockUTXO(UTXO* utxo) {
-
+	ScriptStack* stack = fGetStackUTXO(utxo);
+	//TODO
+	fApplyOperationList(stack, opList);
 }
-*/
+
+bool fIsScriptedUTXO(UTXO* utxo) {
+	if (fGetStackTop(fGetStack(utxo)) != 1) {
+		return true;
+	} else {
+		return false;
+	}
+}

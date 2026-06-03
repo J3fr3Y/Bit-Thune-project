@@ -155,7 +155,7 @@ char* fMerkleTreeAuxiliary(char* hashList, int sizeOfHashlist){
                 int index = i*HASH_HEX_SIZE;
                 // printf("Pair) H1 : %s, H2 : %s\n", &hashList[index], &hashList[index+HASH_HEX_SIZE]);
                 strcpy(temp, &hashList[index]);
-                strcat(temp, &hashList[index+HASH_HEX_SIZE]); //PROBLEM HERE
+                strcat(temp, &hashList[index+HASH_HEX_SIZE]);
                 sha256ofString((BYTE*)temp, &hashList[index]);
                 // printf("result : %s\n", &hashList[index]);
             }

@@ -9,6 +9,8 @@ Userbase* fCreateUserbase(int numberOfUsers);
 User* fCreateCoinbase(void);
 void fViewUserbase(Userbase* userbase);
 Wallet* fGetWalletFromUser(User* user);
+char* fGetPublicKey(User* user);
+char* fGetPrivateKey(User* user);
 void fDestroyUserbase(Userbase* userbase);
 void fDestroyUser(User* user);
 void fViewDetailedUserbase(Userbase* userbase);

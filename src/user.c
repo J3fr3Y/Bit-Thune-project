@@ -165,6 +165,14 @@ User* fGetUser(Userbase* userbase, int userId){
     return &userbase->users[userId];
 }
 
+char* fGetPublicKey(User* user) {
+    return user->publicKey;
+}
+
+char* fGetPrivateKey(User* user) {
+    return user->privateKey;
+}
+
 /**
  * Returns user's address
  */

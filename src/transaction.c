@@ -3,6 +3,7 @@
 #include "utils.h"
 #include "wallet.h"
 #include "user.h"
+#include "script.h"
 #include <time.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -42,6 +43,7 @@ typedef struct s_UTXO{
 	User* owner;
 	Transaction* txSource;
 	long int amount;
+	ScriptStack* stack;
 } UTXO;
 
 typedef struct s_global{
@@ -280,6 +282,10 @@ User* fGetOwnerUTXO(UTXO* out) {
 	return out->owner;
 }
 
+ScriptStack* fGetStackUTXO(UTXO* out) {
+	return out->stack;
+}
+
 static void fMakeChange(User* user, long int change, Global* doTx, Buffer* buffer){
     UTXO* out = calloc(1, sizeof(UTXO));
 	if (out == NULL) {
@@ -288,6 +294,8 @@ static void fMakeChange(User* user, long int change, Global* doTx, Buffer* buffe
 	}
 	out->amount = change;
 	out->owner = user;
+	out->stack = fScriptStackCreate();
+	fLockUTXO(out);
 	Transaction* tx = fCreateTransaction();
 	tx->amount = change;
 	tx->input = calloc(doTx->size + 1, sizeof(UTXO *));
