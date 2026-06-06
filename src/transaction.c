@@ -286,6 +286,10 @@ ScriptStack* fGetStackUTXO(UTXO* out) {
 	return out->stack;
 }
 
+void fSetStackUTXO(UTXO* utxo, ScriptStack* stack) {
+	utxo->stack = stack;
+}
+
 static void fMakeChange(User* user, long int change, Global* doTx, Buffer* buffer){
     UTXO* out = calloc(1, sizeof(UTXO));
 	if (out == NULL) {
@@ -414,7 +418,7 @@ ListTransaction* fCreateListTransaction(Buffer* buffer) {
 }
 
 
-int compare (const void* a, const void* b){
+int compare (const void* a, const void* b){ //Not used
     return ((UTXO*)b)->amount - ((UTXO*)a)->amount;
 }
 
@@ -707,6 +711,8 @@ int fTransactionU1ToU2(Buffer* buffer, User* sender, User* receiver, long int am
 	transaction->output[0]->txSource = transaction;
 	transaction->output[0]->owner = receiver;
 	transaction->output[0]->amount = amount - FEES_TX;
+	transaction->output[0]->stack = fScriptStackCreate();
+	fLockUTXO(transaction->output[0]);
 	transaction->timestamp = fGetTimeStamp();
 	fAddUTXOGlobal(transaction->output[0]);
 	fCalculateHashTransaction(transaction);

@@ -10,10 +10,10 @@
 * OPVER : vérifie la signature. Cette étape est simplifiée : <tx sign X> et <pubKey Y> VER renvoie true si X = Y, faux sinon
 */
 enum EscriptOpCodes{
-	OPDUP,
-	OPEQ,
-	OPHASH,
-	OPVER
+	DUP,
+	EQ,
+	HASH,
+	VER
 };
 
 enum EscriptDataTypes{
@@ -73,7 +73,7 @@ typedef struct s_opList {
 
 
 
-OpList* fCreateListOp() {
+static OpList* fCreateListOp() {
 	OpList* opList = malloc(sizeof(OpList));
 	if (OpList == NULL) {
 		perror("malloc");
@@ -84,7 +84,7 @@ OpList* fCreateListOp() {
 	return opList;
 }
 
-void fAddOperation(OpList* opList, EscriptOpCodes code) {
+static void fAddOperation(OpList* opList, EscriptOpCodes code) {
 	OpCode* op = malloc(sizeof(OpCode));
 	if (op == NULL) {
 		perror("malloc");
@@ -99,6 +99,11 @@ void fAddOperation(OpList* opList, EscriptOpCodes code) {
 		opList->last->next = op;
 		opList->last = op;
 	}
+}
+
+static void fDestroyOpList(OpList* opList) {
+	free(opList);
+	opList = NULL;
 }
 
 /** \brief permet la création d'un ScriptStack
@@ -135,14 +140,22 @@ static ScriptStackElement* fScriptStackPop(ScriptStack * restrict stackToPop){
 		return poppedElement;
 }
 
-bool isOperation(void* elt) {
+void fDestroyStack(ScriptStack* stack) {
+	while (stack->top != NULL) {
+		fScriptStackPop(stack);
+	}
+	free(stack);
+	stack = NULL;
+}
+
+static bool isOperation(void* elt) {
 	if (elt == OPDUP || elt == OPEQ || elt == OPHASH || elt == OPVER) {
 		return true;
 	}
 	return false;
 }
 
-void fApplyDUP(ScriptStack* stack) {
+static void fApplyDUP(ScriptStack* stack) {
 	if (stack == NULL) {
 		perror("stack is NULL")
 		return;
@@ -151,7 +164,7 @@ void fApplyDUP(ScriptStack* stack) {
 	fScriptStackAddElement(stack, elt->element);
 }
 
-void fApplyEQ(ScriptStack* stack) {
+static void fApplyEQ(ScriptStack* stack) {
 	if (stack == NULL) {
 		perror("stack is NULL")
 		return;
@@ -166,7 +179,7 @@ void fApplyEQ(ScriptStack* stack) {
 	}
 }
 
-void fApplyHASH(ScriptStack* stack) {
+static void fApplyHASH(ScriptStack* stack) {
 	if (stack == NULL) {
 		perror("stack is NULL")
 		return;
@@ -176,7 +189,8 @@ void fApplyHASH(ScriptStack* stack) {
 	void sha256ofString(BYTE * str, stack->top);
 }
 
-void fApplyVER(ScriptStack* stack) {
+
+static void fApplyVER(ScriptStack* stack) {
 	if (stack == NULL) {
 		perror("stack is NULL")
 		return;
@@ -191,7 +205,7 @@ void fApplyVER(ScriptStack* stack) {
 	}
 }
 
-void fApplyOperationList(ScriptStack* stack, OpList* opList) {
+static void fApplyOperationList(ScriptStack* stack, OpList* opList) {
 	void* popElt;
 	while (opList != NULL) {
 		if (opList->first == NULL) {
@@ -215,11 +229,11 @@ void fApplyOperationList(ScriptStack* stack, OpList* opList) {
 					fApplyHASH(stack);
 					break;
 				case OPVER :
-					fApplyVER(stack);
+					fApplyVER(stack); //Ne marche pas encore
 					break;
 			}
 		} else {
-			fScriptStackAddElement(stack, toFree); //toFree == instruction constante -> en char* peut-être
+			fScriptStackAddElement(stack, toFree); //toFree == instruction constante -> peut-être a caste
 		}
 		free(toFree);
 	}
@@ -234,21 +248,48 @@ void fLockUTXO(UTXO* utxo) {
 	temp[HASH_HEX_SIZE] = '\0';
 	void sha256ofString(temp, fGetPrivateKey(owner)); //PROBLEM : on doit scripter le UTXO avec la privateKey (lire consignes)
 	fAddOperation(opList, temp);
-	free(temp);
 	fAddOperation(opList, fGetPublicKey(owner));
 	fAddOperation(opList, DUP);
 	fAddOperation(opList, HASH);
 	fApplyOperationList(stack, opList);
 }
 
-void fUnlockUTXO(UTXO* utxo) {
+static ScriptStackElement* fCopyElementList(ScriptStackElement* elt) {
+    if (elt == NULL) {
+		return NULL;
+	}
+    ScriptStackElement* copy = malloc(sizeof(ScriptStackElement));
+    copy->element = elt->element;
+    copy->next = fCopyElementList(elt->next);
+    return copy;
+}
+
+void fTryUnlockUTXO(UTXO* utxo) {
+	OpList* OpList = fCreateListOp();
+	User* owner = fGetOwnerUTXO(utxo);
+	char* temp = malloc(sizeof(char)*(HASH_HEX_SIZE));
+	temp[HASH_HEX_SIZE] = '\0';
+	void sha256ofString(temp, fGetPublicKey(owner));
 	ScriptStack* stack = fGetStackUTXO(utxo);
-	//TODO
+	ScriptStack* copy = malloc(sizeof(ScriptStack));
+	copy->size = stack->size;
+	copy->top = fCopyElementList(stack->top); //Copie trèèès profonde
+
+	fAddOperation(opList, temp);
+	fAddOperation(opList, EQ);
+	fAddOperation(opList, VER);
 	fApplyOperationList(stack, opList);
+	if (stack->top == 1) {
+		fSetStackUTXO(utxo, copy);
+		fDestroyStack(stack);
+	} else {
+		fDestroyStack(copy);
+	}
+	fDestroyOpList(opList);
 }
 
 bool fIsScriptedUTXO(UTXO* utxo) {
-	if (fGetStackTop(fGetStack(utxo)) != 1) {
+	if (fGetStackTop(fGetStack(utxo)) == 1) {
 		return true;
 	} else {
 		return false;

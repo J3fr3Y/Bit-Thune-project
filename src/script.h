@@ -10,6 +10,8 @@ typedef struct scriptStack_struct ScriptStack;
 ScriptStack* fScriptStackCreate();
 
 void fLockUTXO(UTXO* utxo);
-void fUnlockUTXO(UTXO* utxo);
+void fTryUnlockUTXO(UTXO* utxo);
+void fDestroyStack(ScriptStack* stack);
+bool fIsScriptedUTXO(UTXO* utxo);
 
 #endif

@@ -42,6 +42,7 @@ UTXO* fGetUTXOInputIndex(Transaction* tx, int index);
 UTXO* fGetUTXOOutputIndex(Transaction* tx, int index);
 User* fGetOwnerUTXO(UTXO* utxo);
 ScriptStack* fGetStackUTXO(UTXO* out);
+void fSetStackUTXO(UTXO* utxo, ScriptStack* stack);
 Transaction* fGetTxSource(UTXO* utxo);
 long int fGetAmountUTXO(UTXO* utxo);
 User* fGetSender(Transaction* tx);
