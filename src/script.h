@@ -11,7 +11,7 @@ typedef struct scriptStack_struct ScriptStack;
 typedef struct s_opList OpList;
 OpList* fCreateListOp();
 ScriptStack* fScriptStackCreate();
-void fAddOperation(OpList* opList, enum EscriptOpCodes code);
+void fAddOperation(OpList* opList, int code, char* value);
 void fDestroyStack(ScriptStack* stack);
 void fApplyOperationList(ScriptStack* stack, OpList* opList);
 ScriptStackElement* fCopyElementList(ScriptStackElement* elt);

@@ -16,6 +16,13 @@
 #define FEES_TX 10 //Frais de transaction (universel)
 #define TX 0
 #define CHANGE 1
+#define DUP 10
+#define EQ 11
+#define HASH 12
+#define VER 13
+#define SIG 14
+#define PUBKEY 15
+#define HPUBKEY 16
 
 typedef struct s_UTXO UTXO;
 
@@ -65,13 +72,6 @@ typedef struct scriptStack_struct{
 	unsigned int size;
 	ScriptStackElement *top;
 } ScriptStack;
-
-enum EscriptOpCodes{
-	DUP,
-	EQ,
-	HASH,
-	VER
-};
 
 Global* global;
 /**
@@ -873,11 +873,12 @@ void fLockUTXO(UTXO* utxo) {
 	char* temp = malloc(sizeof(char)*(HASH_HEX_SIZE));
 	temp[HASH_HEX_SIZE] = '\0';
 	sha256ofString(temp, fGetPrivateKey(owner)); //PROBLEM : on doit scripter le UTXO avec la privateKey (lire consignes)
-	fAddOperation(opList, temp);
-	fAddOperation(opList, fGetPublicKey(owner));
-	fAddOperation(opList, DUP);
-	fAddOperation(opList, HASH);
+	fAddOperation(opList, SIG, temp);
+	fAddOperation(opList, PUBKEY, fGetPublicKey(owner));
+	fAddOperation(opList, DUP, "");
+	fAddOperation(opList, HASH, "");
 	fApplyOperationList(stack, opList);
+	fDestroyOpList(opList);
 }
 
 bool fIsScriptedUTXO(UTXO* utxo) {
@@ -899,9 +900,9 @@ void fTryUnlockUTXO(UTXO* utxo) {
 	copy->size = stack->size;
 	copy->top = fCopyElementList(stack->top); //Copie trèèès profonde
 
-	fAddOperation(OpList, temp);
-	fAddOperation(OpList, EQ);
-	fAddOperation(OpList, VER);
+	fAddOperation(OpList, HPUBKEY, temp);
+	fAddOperation(OpList, EQ, "");
+	fAddOperation(OpList, VER, "");
 	fApplyOperationList(stack, OpList);
 	if (stack->top == 1) {
 		fSetStackUTXO(utxo, copy);

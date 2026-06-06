@@ -3,42 +3,8 @@
 #include "Sha256/sha256_utils.h"
 
 #define HASH_HEX_SIZE (SHA256_BLOCK_SIZE * 2 + 1)
-/** \brief Enumération des OPCodes
-* Repris de la consigne :
-* OPDUP : Duplique le sommet de la pile et l'empile
-* OPEQ : dépile deux fois en récupérant les valeurs et renvoie true si elle elle égales, false sinon.
-* OPHASH : hash le sommet de pile, dépile, et empile le résultat
-* OPVER : vérifie la signature. Cette étape est simplifiée : <tx sign X> et <pubKey Y> VER renvoie true si X = Y, faux sinon
-*/
-enum EscriptOpCodes{
-	DUP,
-	EQ,
-	HASH,
-	VER
-};
-
-enum EscriptDataTypes{
-	HPUBKEYX,
-	TXSIGNX,
-	PUBKEYX
-};
-
-
-/** \brief Les données pour le script
- * Etype contiens le type de donnée
- * BIGNUM est une valeur.
- * D'après la documentation d'openssl, BIGNUM est de taille variable, donc il devrait pouvoir contenir une clé, un hash, ou un TX.
-*/
-
-typedef struct scriptData_struct{
-	enum EscriptDataTypes type;
-	BIGNUM *value;
-} ScriptData;
-
-/** \brief pour la facilité de lecture
- * Un script sera simplement une liste d'éléments, dont le dernier sera NULL
-*/
-typedef ScriptData ScriptInstructionList;
+#define SIG 14
+#define PUBKEY 15
 
 /** \brief élément de structure
  * isOpCode nous permet de déterminer si l'élément est un OPCode, ou une donnée. L'execution du script variera selon ce paramètre.
@@ -49,7 +15,8 @@ typedef ScriptData ScriptInstructionList;
  * Il faudra donc libérer l'élément derrière le pointeur d'instruction à chaque nouvelle lecture
 */
 typedef struct scriptStackElement_struct{
-	void *element;
+	int type;
+	char* element;
 	struct scriptStackElement_struct *next;
 } ScriptStackElement;
 
@@ -63,7 +30,8 @@ typedef struct scriptStack_struct{
 } ScriptStack;
 
 typedef struct s_opCode {
-	enum EscriptOpCodes operation;
+	int type;
+	char* value;
 	struct OpCode* next;
 } OpCode;
 
@@ -71,8 +39,6 @@ typedef struct s_opList {
 	OpCode* first;
 	OpCode* last;
 } OpList;
-
-
 
 OpList* fCreateListOp() {
 	OpList* opList = malloc(sizeof(OpList));
@@ -85,13 +51,14 @@ OpList* fCreateListOp() {
 	return opList;
 }
 
- void fAddOperation(OpList* opList, enum EscriptOpCodes code) {
+ void fAddOperation(OpList* opList, int code, char* value) {
 	OpCode* op = malloc(sizeof(OpCode));
 	if (op == NULL) {
 		perror("malloc");
 		exit(EXIT_FAILURE);
 	}
-	op->operation = code;
+	op->type = code;
+	op->value = value;
 	op->next = NULL;
 	if (opList->first == NULL) {
 		opList->first = op;
@@ -121,10 +88,11 @@ ScriptStack* fScriptStackCreate(){
 /** \brief permet l'ajout d'un élément à un ScriptStack
  * ScriptStack n'a pas de connaissance si il s'agit d'une instruction ou de données.
 */
-static ScriptStack* fScriptStackAddElement(ScriptStack * restrict stackToAdd, void* elementToAdd){
+static ScriptStack* fScriptStackAddElement(ScriptStack * restrict stackToAdd, int type, char* elementToAdd){
 	ScriptStackElement* elt = malloc(sizeof(ScriptStackElement));
 	elt->next = stackToAdd->top;
 	elt->element = elementToAdd;
+	elt->type = type;
 	stackToAdd->top = elt;
 	stackToAdd->size++;
 	return stackToAdd;
@@ -149,11 +117,8 @@ void fDestroyStack(ScriptStack* stack) {
 	stack = NULL;
 }
 
-static bool isOperation(void* elt) {
-	if (elt == DUP || elt == EQ || elt == HASH || elt == VER) {
-		return true;
-	}
-	return false;
+static bool isOperation(ScriptData* elt) {
+	return elt->type >= DUP && elt->type <= VER;
 }
 
 static void fApplyDUP(ScriptStack* stack) {
@@ -173,7 +138,7 @@ static void fApplyEQ(ScriptStack* stack) {
 	ScriptStackElement* elt1 = fScriptStackPop(stack);
 	ScriptStackElement* elt2 = fScriptStackPop(stack);
 	ScriptStackElement* elt = malloc(sizeof(ScriptStackElement));
-	if (elt1 == elt2) {
+	if (strcmp(elt1->element, elt2->element)) {
 		fScriptStackAddElement(stack, (void*)1); //true == 1
 	} else {
 		fScriptStackAddElement(stack, 0); //false == 0
@@ -187,7 +152,8 @@ static void fApplyHASH(ScriptStack* stack) {
 	}
 	char* temp = malloc(sizeof(char)*(HASH_HEX_SIZE));
 	temp[HASH_HEX_SIZE*2] = '\0';
-	sha256ofString(temp, (char*)stack->top);
+	sha256ofString(temp, stack->top->element);
+	free(temp);
 }
 
 
@@ -198,11 +164,11 @@ static void fApplyVER(ScriptStack* stack) {
 	}
 	ScriptStackElement* elt1 = fScriptStackPop(stack);
 	ScriptStackElement* elt2 = fScriptStackPop(stack);
-	ScriptStackElement* elt = malloc(sizeof(ScriptStackElement));	//Crash assuré car elt n'a pas de user TODO : en relier un
-	if (((elt1 == TXSIGNX && elt2 == PUBKEYX) || (elt2 == TXSIGNX && elt1 == PUBKEYX)) && elt1->user == elt2->user) {
-		fScriptStackAddElement(stack, (void*)1);
+	ScriptStackElement* elt = malloc(sizeof(ScriptStackElement));
+	if (((elt1->type == SIG && elt2 == PUBKEY) || (elt2 == SIG && elt1 == PUBKEY)) && 1 /*Decrypter ici*/) {
+		fScriptStackAddElement(stack, 1, "");
 	} else {
-		fScriptStackAddElement(stack, 0);
+		fScriptStackAddElement(stack, 0, "");
 	}
 }
 
