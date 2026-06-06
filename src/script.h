@@ -1,17 +1,19 @@
-#ifndef __SCRIPT.h__
-#define SCRIPT.H
+#ifndef __SCRIPT__
+#define __SCRIPT__
 
-extern enum EscriptOpCodes;
-extern enum EscriptDataTypes;
+
+// enum EscriptOpCodes;
+// enum EscriptDataTypes;
 typedef struct scriptData_struc ScriptData;
 typedef struct scriptStackElement_struct ScriptStackElement;
 typedef struct scriptStack_struct ScriptStack;
 
+typedef struct s_opList OpList;
+OpList* fCreateListOp();
 ScriptStack* fScriptStackCreate();
-
-void fLockUTXO(UTXO* utxo);
-void fTryUnlockUTXO(UTXO* utxo);
+void fAddOperation(OpList* opList, enum EscriptOpCodes code);
 void fDestroyStack(ScriptStack* stack);
-bool fIsScriptedUTXO(UTXO* utxo);
-
+void fApplyOperationList(ScriptStack* stack, OpList* opList);
+ScriptStackElement* fCopyElementList(ScriptStackElement* elt);
+void fDestroyOpList(OpList* opList);
 #endif

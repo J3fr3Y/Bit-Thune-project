@@ -1,4 +1,3 @@
-#include "transaction.h"
 #include "blockchain.h"
 #include "utils.h"
 #include "wallet.h"
@@ -9,6 +8,7 @@
 #include <stdlib.h>
 #include <unistd.h>
 #include <string.h>
+#include "script.h"
 #include "Sha256/sha256.h"
 #include "Sha256/sha256_utils.h"
 
@@ -60,6 +60,18 @@ typedef struct s_bufferTx{
 	NodeTx* head;
 	NodeTx* tail;
 } Buffer;
+
+typedef struct scriptStack_struct{
+	unsigned int size;
+	ScriptStackElement *top;
+} ScriptStack;
+
+enum EscriptOpCodes{
+	DUP,
+	EQ,
+	HASH,
+	VER
+};
 
 Global* global;
 /**
@@ -470,104 +482,6 @@ Global* fGreedy(Global* userGlobal, long int amountTx, long int* change){
     return NULL;
 }
 
-static void fGreedy2(Global* res, long int amountTx, long int* change) {
-	UTXO ** unspent = global->listUTXO;
-	int size = global->size;
-	if (size == 0) {
-		return;
-	}
-
-	UTXO** lessers = malloc(size * sizeof(UTXO*));
-	if (lessers == NULL) {
-		fprintf(stderr, "Allocation error lessers\n");
-		free(res);
-		res = NULL;
-		return;
-	}
-	UTXO** greaters = malloc(size * sizeof(UTXO*));
-	if (greaters == NULL) {
-		fprintf(stderr, "Allocation error greaters\n");
-		free(res);
-		res = NULL;
-		return;
-	}
-	int lSize = 0, gSize = 0;
-	for (int i=0; i<size; i++) {
-		if (unspent[i]->amount < amountTx) {
-			lessers[lSize] = unspent[i];
-			lSize++;
-		} else {
-			greaters[gSize] = unspent[i];
-			gSize++;
-		}
-	}
-
-	if (gSize > 0) {
-		UTXO* minGreater = greaters[0];
-		for (int i=1; i<gSize; i++) {
-			if (greaters[i]->amount < minGreater->amount)
-				minGreater = greaters[i];
-		}
-
-		res->listUTXO = malloc(sizeof(UTXO*));
-		if (res->listUTXO == NULL) {
-			fprintf(stderr, "Allocation error 1 res->listUTXO\n");
-			free(res);
-			res = NULL;
-			free(lessers);
-			free(greaters);
-			return;
-		}
-		res->listUTXO[0] = minGreater;
-		res->size = 1;
-		*change = minGreater->amount - amountTx;
-		free(lessers);
-		free(greaters);
-	}
-
-	for (int i=0; i<lSize-1; i++) {
-		for (int j=0; j<lSize-i-1; j++) {
-			if (lessers[j]->amount < lessers[j+1]->amount) {
-				UTXO* tmp = lessers[j];
-				lessers[j] = lessers[j+1];
-				lessers[j+1] = tmp;
-			}
-		}
-	}
-
-	res->listUTXO = malloc(lSize * sizeof(UTXO*));
-	if (res->listUTXO == NULL) {
-		fprintf(stderr, "Allocation error 2 res->listUTXO\n");
-		free(res);
-		res = NULL;
-		free(lessers);
-		free(greaters);
-		return;
-	}
-	long int somLessers = 0;
-	for (int i=0; i<lSize; i++) {
-		res->listUTXO[res->size] = lessers[i];
-		res->size++;
-		somLessers += lessers[i]->amount;
-
-		if (somLessers >= amountTx) {
-			*change = somLessers - amountTx;
-			free(lessers);
-			free(greaters);
-			return;
-		}
-	}
-
-	free(res->listUTXO);
-	res->listUTXO = NULL;
-	res->size = 0;
-	*change = 0;
-	free(lessers);
-	free(greaters);
-	return;
-}
-
-
 // returns the a global of utxo of a user
 Global* fGetUserUTXO(User* user){
     Global* res = fCreateGlobal();
@@ -950,4 +864,50 @@ void fPrintUTXO(UTXO* utxo){
 
 UTXO* fGetUTXOFromSpecificGlobal(Global* global, int index){
     return global->listUTXO[index];
+}
+
+void fLockUTXO(UTXO* utxo) {
+	OpList* opList = fCreateListOp();
+	ScriptStack* stack = fGetStackUTXO(utxo);
+	User* owner = fGetOwnerUTXO(utxo);
+	char* temp = malloc(sizeof(char)*(HASH_HEX_SIZE));
+	temp[HASH_HEX_SIZE] = '\0';
+	sha256ofString(temp, fGetPrivateKey(owner)); //PROBLEM : on doit scripter le UTXO avec la privateKey (lire consignes)
+	fAddOperation(opList, temp);
+	fAddOperation(opList, fGetPublicKey(owner));
+	fAddOperation(opList, DUP);
+	fAddOperation(opList, HASH);
+	fApplyOperationList(stack, opList);
+}
+
+bool fIsScriptedUTXO(UTXO* utxo) {
+	if (fGetStackTop(fGetStack(utxo)) == 1) {
+		return true;
+	} else {
+		return false;
+	}
+}
+
+void fTryUnlockUTXO(UTXO* utxo) {
+	OpList* OpList = fCreateListOp();
+	User* owner = fGetOwnerUTXO(utxo);
+	char* temp = malloc(sizeof(char)*(HASH_HEX_SIZE));
+	temp[HASH_HEX_SIZE] = '\0';
+	sha256ofString(temp, fGetPublicKey(owner));
+	ScriptStack* stack = fGetStackUTXO(utxo);
+	ScriptStack* copy = malloc(sizeof(ScriptStack));
+	copy->size = stack->size;
+	copy->top = fCopyElementList(stack->top); //Copie trèèès profonde
+
+	fAddOperation(OpList, temp);
+	fAddOperation(OpList, EQ);
+	fAddOperation(OpList, VER);
+	fApplyOperationList(stack, OpList);
+	if (stack->top == 1) {
+		fSetStackUTXO(utxo, copy);
+		fDestroyStack(stack);
+	} else {
+		fDestroyStack(copy);
+	}
+	fDestroyOpList(OpList);
 }

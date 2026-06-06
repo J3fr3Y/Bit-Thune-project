@@ -4,6 +4,7 @@
 #include "Sha256/sha256_utils.h"
 #include "user.h"
 #include "time.h"
+#include "script.h"
 #include <stdbool.h>
 typedef struct s_transaction Transaction;
 typedef struct s_listTransaction ListTransaction;
@@ -63,4 +64,9 @@ UTXO* fGetUTXOFromSpecificGlobal(Global* global, int index);
 void fDestroyTransaction(Transaction* tx);
 void fDestroyListTransaction(ListTransaction* listTx);
 
+//Script
+
+void fLockUTXO(UTXO* utxo);
+void fTryUnlockUTXO(UTXO* utxo);
+bool fIsScriptedUTXO(UTXO* utxo);
 #endif

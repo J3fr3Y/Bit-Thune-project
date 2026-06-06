@@ -1,7 +1,8 @@
 #include <stdbool.h>
-#include <transaction.h>
 #include <openssl/bn.h>
+#include "Sha256/sha256_utils.h"
 
+#define HASH_HEX_SIZE (SHA256_BLOCK_SIZE * 2 + 1)
 /** \brief Enumération des OPCodes
 * Repris de la consigne :
 * OPDUP : Duplique le sommet de la pile et l'empile
@@ -30,7 +31,7 @@ enum EscriptDataTypes{
 */
 
 typedef struct scriptData_struct{
-	enum EscriptDataTypes type; 	
+	enum EscriptDataTypes type;
 	BIGNUM *value;
 } ScriptData;
 
@@ -63,7 +64,7 @@ typedef struct scriptStack_struct{
 
 typedef struct s_opCode {
 	enum EscriptOpCodes operation;
-	OpCode* next;
+	struct OpCode* next;
 } OpCode;
 
 typedef struct s_opList {
@@ -73,9 +74,9 @@ typedef struct s_opList {
 
 
 
-static OpList* fCreateListOp() {
+OpList* fCreateListOp() {
 	OpList* opList = malloc(sizeof(OpList));
-	if (OpList == NULL) {
+	if (opList == NULL) {
 		perror("malloc");
 		exit(EXIT_FAILURE);
 	}
@@ -84,7 +85,7 @@ static OpList* fCreateListOp() {
 	return opList;
 }
 
-static void fAddOperation(OpList* opList, EscriptOpCodes code) {
+ void fAddOperation(OpList* opList, enum EscriptOpCodes code) {
 	OpCode* op = malloc(sizeof(OpCode));
 	if (op == NULL) {
 		perror("malloc");
@@ -92,7 +93,7 @@ static void fAddOperation(OpList* opList, EscriptOpCodes code) {
 	}
 	op->operation = code;
 	op->next = NULL;
-	if (opList->tete == NULL) {
+	if (opList->first == NULL) {
 		opList->first = op;
 		opList->last = op;
 	} else {
@@ -101,7 +102,7 @@ static void fAddOperation(OpList* opList, EscriptOpCodes code) {
 	}
 }
 
-static void fDestroyOpList(OpList* opList) {
+void fDestroyOpList(OpList* opList) {
 	free(opList);
 	opList = NULL;
 }
@@ -149,7 +150,7 @@ void fDestroyStack(ScriptStack* stack) {
 }
 
 static bool isOperation(void* elt) {
-	if (elt == OPDUP || elt == OPEQ || elt == OPHASH || elt == OPVER) {
+	if (elt == DUP || elt == EQ || elt == HASH || elt == VER) {
 		return true;
 	}
 	return false;
@@ -157,7 +158,7 @@ static bool isOperation(void* elt) {
 
 static void fApplyDUP(ScriptStack* stack) {
 	if (stack == NULL) {
-		perror("stack is NULL")
+		perror("stack is NULL");
 		return;
 	}
 	ScriptStackElement* elt = stack->top;
@@ -166,14 +167,14 @@ static void fApplyDUP(ScriptStack* stack) {
 
 static void fApplyEQ(ScriptStack* stack) {
 	if (stack == NULL) {
-		perror("stack is NULL")
+		perror("stack is NULL");
 		return;
 	}
 	ScriptStackElement* elt1 = fScriptStackPop(stack);
 	ScriptStackElement* elt2 = fScriptStackPop(stack);
 	ScriptStackElement* elt = malloc(sizeof(ScriptStackElement));
 	if (elt1 == elt2) {
-		fScriptStackAddElement(stack, 1); //true == 1
+		fScriptStackAddElement(stack, (void*)1); //true == 1
 	} else {
 		fScriptStackAddElement(stack, 0); //false == 0
 	}
@@ -181,31 +182,31 @@ static void fApplyEQ(ScriptStack* stack) {
 
 static void fApplyHASH(ScriptStack* stack) {
 	if (stack == NULL) {
-		perror("stack is NULL")
+		perror("stack is NULL");
 		return;
 	}
 	char* temp = malloc(sizeof(char)*(HASH_HEX_SIZE));
 	temp[HASH_HEX_SIZE*2] = '\0';
-	void sha256ofString(BYTE * str, stack->top);
+	sha256ofString(temp, (char*)stack->top);
 }
 
 
 static void fApplyVER(ScriptStack* stack) {
 	if (stack == NULL) {
-		perror("stack is NULL")
+		perror("stack is NULL");
 		return;
 	}
 	ScriptStackElement* elt1 = fScriptStackPop(stack);
 	ScriptStackElement* elt2 = fScriptStackPop(stack);
 	ScriptStackElement* elt = malloc(sizeof(ScriptStackElement));	//Crash assuré car elt n'a pas de user TODO : en relier un
 	if (((elt1 == TXSIGNX && elt2 == PUBKEYX) || (elt2 == TXSIGNX && elt1 == PUBKEYX)) && elt1->user == elt2->user) {
-		fScriptStackAddElement(stack, 1);
+		fScriptStackAddElement(stack, (void*)1);
 	} else {
 		fScriptStackAddElement(stack, 0);
 	}
 }
 
-static void fApplyOperationList(ScriptStack* stack, OpList* opList) {
+void fApplyOperationList(ScriptStack* stack, OpList* opList) {
 	void* popElt;
 	while (opList != NULL) {
 		if (opList->first == NULL) {
@@ -219,16 +220,16 @@ static void fApplyOperationList(ScriptStack* stack, OpList* opList) {
 		}
 		if (isOperation(toFree)) { //Traitement avant de free
 			switch (toFree) {
-				case OPDUP :
+				case DUP :
 					fApplyDUP(stack);
 					break;
-				case OPEQ :
+				case EQ :
 					fApplyEQ(stack);
 					break;
-				case OPHASH :
+				case HASH :
 					fApplyHASH(stack);
 					break;
-				case OPVER :
+				case VER :
 					fApplyVER(stack); //Ne marche pas encore
 					break;
 			}
@@ -239,22 +240,7 @@ static void fApplyOperationList(ScriptStack* stack, OpList* opList) {
 	}
 }
 
-
-void fLockUTXO(UTXO* utxo) {
-	OpList* opList = fCreateListOp();
-	ScriptStack* stack = fGetStackUTXO(utxo);
-	User* owner = fGetOwnerUTXO(utxo);
-	char* temp = malloc(sizeof(char)*(HASH_HEX_SIZE));
-	temp[HASH_HEX_SIZE] = '\0';
-	void sha256ofString(temp, fGetPrivateKey(owner)); //PROBLEM : on doit scripter le UTXO avec la privateKey (lire consignes)
-	fAddOperation(opList, temp);
-	fAddOperation(opList, fGetPublicKey(owner));
-	fAddOperation(opList, DUP);
-	fAddOperation(opList, HASH);
-	fApplyOperationList(stack, opList);
-}
-
-static ScriptStackElement* fCopyElementList(ScriptStackElement* elt) {
+ScriptStackElement* fCopyElementList(ScriptStackElement* elt) {
     if (elt == NULL) {
 		return NULL;
 	}
@@ -262,36 +248,4 @@ static ScriptStackElement* fCopyElementList(ScriptStackElement* elt) {
     copy->element = elt->element;
     copy->next = fCopyElementList(elt->next);
     return copy;
-}
-
-void fTryUnlockUTXO(UTXO* utxo) {
-	OpList* OpList = fCreateListOp();
-	User* owner = fGetOwnerUTXO(utxo);
-	char* temp = malloc(sizeof(char)*(HASH_HEX_SIZE));
-	temp[HASH_HEX_SIZE] = '\0';
-	void sha256ofString(temp, fGetPublicKey(owner));
-	ScriptStack* stack = fGetStackUTXO(utxo);
-	ScriptStack* copy = malloc(sizeof(ScriptStack));
-	copy->size = stack->size;
-	copy->top = fCopyElementList(stack->top); //Copie trèèès profonde
-
-	fAddOperation(opList, temp);
-	fAddOperation(opList, EQ);
-	fAddOperation(opList, VER);
-	fApplyOperationList(stack, opList);
-	if (stack->top == 1) {
-		fSetStackUTXO(utxo, copy);
-		fDestroyStack(stack);
-	} else {
-		fDestroyStack(copy);
-	}
-	fDestroyOpList(opList);
-}
-
-bool fIsScriptedUTXO(UTXO* utxo) {
-	if (fGetStackTop(fGetStack(utxo)) == 1) {
-		return true;
-	} else {
-		return false;
-	}
 }
