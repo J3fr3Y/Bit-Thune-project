@@ -1,6 +1,11 @@
 # Bit-Thune-project
 
+## Compilation 
 
-## TO-DO
-- [ ] miner = coinbase ?
-- [ ] need some testing
+`make bitthunes`
+
+### Génération de la documentation
+
+`make doc`
+
+## Limitations
