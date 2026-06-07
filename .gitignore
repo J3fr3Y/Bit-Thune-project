@@ -6,3 +6,4 @@ src/Sha256/*.o
 bitthunes
 blockchain.json
 doxygen.conf.bak
+.vscode/c_cpp_properties.json
