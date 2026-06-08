@@ -428,26 +428,29 @@ static Global* fRemoveUTXOGlobal(Global* doTx, long int change, User* user, Buff
 	int j=0;
 	for (int i=0; i<global->size && j<doTx->size; i++) {
 		if (global->listUTXO[i] == doTx->listUTXO[j]) {
-
-			for (int k=i; k<global->size-1; k++) {
-				global->listUTXO[k] = global->listUTXO[k+1];
-			}
-			global->listUTXO[global->size-1] = NULL;
-			global->size--;
-			if (global->size == 0) {
-                free(global->listUTXO);
-                global->listUTXO = NULL;
-			}else{
-				UTXO** temp = realloc(global->listUTXO, (global->size) * sizeof(UTXO *));
-				if (temp == NULL) {
-					fprintf(stderr, "Allocation error in removing an UTXO in the global list\n");
-					return global;
+			fTryUnlockUTXO(doTx->listUTXO[j]);
+			if (!fIsScriptedUTXO(doTx->listUTXO[j])) {
+				
+				for (int k=i; k<global->size-1; k++) {
+					global->listUTXO[k] = global->listUTXO[k+1];
 				}
-				global->listUTXO = temp;
-			}
+				global->listUTXO[global->size-1] = NULL;
+				global->size--;
+				if (global->size == 0) {
+            	    free(global->listUTXO);
+            	    global->listUTXO = NULL;
+				}else{
+					UTXO** temp = realloc(global->listUTXO, (global->size) * sizeof(UTXO *));
+					if (temp == NULL) {
+						fprintf(stderr, "Allocation error in removing an UTXO in the global list\n");
+						return global;
+					}
+					global->listUTXO = temp;
+				}
 
-			j++;
-			i--;
+				j++;
+				i--;
+			}
 		}
 	}
 
