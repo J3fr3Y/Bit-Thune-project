@@ -11,6 +11,9 @@
 #include "script.h"
 #include "Sha256/sha256.h"
 #include "Sha256/sha256_utils.h"
+#include <openssl/ec.h>
+#include <openssl/ecdsa.h>
+#include <openssl/obj_mac.h>
 
 #define HASH_HEX_SIZE (SHA256_BLOCK_SIZE * 2 + 1)
 #define FEES_TX 10 //Frais de transaction (universel)
@@ -30,9 +33,10 @@ typedef struct s_transaction{
     User* sender;
     User* receiver;
     long int amount;
-    //int idKey;
     time_t timestamp;
     char hash[HASH_HEX_SIZE];
+	unsigned char * signature;
+	unsigned int signatureLenght;
 	UTXO** input;
 	int sizeInput;
 	UTXO** output;
@@ -187,6 +191,8 @@ Transaction* fCreateTransaction(void){
     }
     transaction->sizeInput = 0;
     transaction->sizeOutput = 0;
+	transaction->signature = NULL;
+	transaction->signatureLenght = 0;
     return transaction;
 }
 
@@ -820,6 +826,9 @@ void fDestroyTransaction(Transaction* tx) {
             free(tx->output[i]);
         }
     }
+	if(tx->signature != NULL){
+		free(tx->signature);
+	}
 
 	free(tx->input);
     free(tx->output);
@@ -911,4 +920,42 @@ void fPrintUTXO(UTXO* utxo){
 
 UTXO* fGetUTXOFromSpecificGlobal(Global* global, int index){
     return global->listUTXO[index];
+}
+
+/**
+ * \brief Fonction to sign a transaction
+ * \param tx: Transaction to sign
+ * \return true is signature was done correctly, else returns false
+ */
+bool fSignTransaction(Transaction *tx){
+	EC_KEY * key = NULL;
+	unsigned int signatureLenght = 0;
+	unsigned char * signature = NULL;
+
+	if(tx == NULL || tx->sender == NULL){
+		return false;
+	}
+	
+	if(tx->hash[0] == '\0'){
+		fCalculateHashTransaction(tx);
+	}
+
+	key = fGetKeyPair(tx->sender);
+	if(key == NULL){
+		return false;
+	}
+
+	//allocate space for ECDSA signature
+	signature = malloc(ECDSA_size(key));
+	if(signature == NULL){
+		return false;
+	}
+
+	if(ECDSA_sign(0,(const unsigned char *) tx->hash,strlen(tx->hash), signature, &signatureLenght, key) != 1){
+		free(signature);
+		return false;
+	}
+
+	tx->signature = signature;
+	tx->signatureLenght = signatureLenght;
 }

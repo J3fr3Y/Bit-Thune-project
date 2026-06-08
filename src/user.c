@@ -216,3 +216,16 @@ void fViewDetailedUserbase(Userbase* userbase){
         fDestroyTempGlobalList(list);
     }
 }
+
+
+/** 
+ * \brief Getter for the EC keypair of a given user
+ * \param user
+ *
+ */
+EC_KEY * fGetKeyPair(User * user){
+    if(user == NULL){
+        return NULL;
+    }
+    return user->key_pair;
+}

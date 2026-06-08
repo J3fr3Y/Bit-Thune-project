@@ -60,6 +60,10 @@ User* fGetTxReceiver(Transaction* tx);
 void fPrintUTXO(UTXO* utxo);
 UTXO* fGetUTXOFromSpecificGlobal(Global* global, int index);
 
+//signatures
+bool fSignTransaction(Transaction *tx);
+
+
 //Free
 void fDestroyTransaction(Transaction* tx);
 void fDestroyListTransaction(ListTransaction* listTx);
