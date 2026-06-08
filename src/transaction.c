@@ -247,6 +247,53 @@ long int fGetUTXOUser(User* user) {
 	return sum;
 }
 
+void fLockUTXO(UTXO* utxo) {
+	OpList* opList = fCreateListOp();
+	ScriptStack* stack = fGetStackUTXO(utxo);
+	User* owner = fGetOwnerUTXO(utxo);
+	char* temp = malloc(sizeof(char)*(HASH_HEX_SIZE));
+	temp[HASH_HEX_SIZE] = '\0';
+	sha256ofString(temp, fGetPrivateKey(owner)); //PROBLEM : on doit scripter le UTXO avec la privateKey (lire consignes)
+	fAddOperation(opList, SIG, temp);
+	fAddOperation(opList, PUBKEY, fGetPublicKey(owner));
+	fAddOperation(opList, DUP, "");
+	fAddOperation(opList, HASH, "");
+	fApplyOperationList(stack, opList);
+	fDestroyOpList(opList);
+}
+
+bool fIsScriptedUTXO(UTXO* utxo) {
+	if (fGetStackTop(fGetStack(utxo)) == 1) {
+		return true;
+	} else {
+		return false;
+	}
+}
+
+void fTryUnlockUTXO(UTXO* utxo) {
+	OpList* OpList = fCreateListOp();
+	User* owner = fGetOwnerUTXO(utxo);
+	char* temp = malloc(sizeof(char)*(HASH_HEX_SIZE));
+	temp[HASH_HEX_SIZE] = '\0';
+	sha256ofString(temp, fGetPublicKey(owner));
+	ScriptStack* stack = fGetStackUTXO(utxo);
+	ScriptStack* copy = malloc(sizeof(ScriptStack));
+	copy->size = stack->size;
+	copy->top = fCopyElementList(stack->top); //Copie trèèès profonde
+
+	fAddOperation(OpList, HPUBKEY, temp);
+	fAddOperation(OpList, EQ, "");
+	fAddOperation(OpList, VER, "");
+	fApplyOperationList(stack, OpList);
+	if (stack->top == 1) {
+		fSetStackUTXO(utxo, copy);
+		fDestroyStack(stack);
+	} else {
+		fDestroyStack(copy);
+	}
+	fDestroyOpList(OpList);
+}
+
 int fGetNbInput(Transaction* tx) {
 	return tx->sizeInput;
 }
@@ -864,51 +911,4 @@ void fPrintUTXO(UTXO* utxo){
 
 UTXO* fGetUTXOFromSpecificGlobal(Global* global, int index){
     return global->listUTXO[index];
-}
-
-void fLockUTXO(UTXO* utxo) {
-	OpList* opList = fCreateListOp();
-	ScriptStack* stack = fGetStackUTXO(utxo);
-	User* owner = fGetOwnerUTXO(utxo);
-	char* temp = malloc(sizeof(char)*(HASH_HEX_SIZE));
-	temp[HASH_HEX_SIZE] = '\0';
-	sha256ofString(temp, fGetPrivateKey(owner)); //PROBLEM : on doit scripter le UTXO avec la privateKey (lire consignes)
-	fAddOperation(opList, SIG, temp);
-	fAddOperation(opList, PUBKEY, fGetPublicKey(owner));
-	fAddOperation(opList, DUP, "");
-	fAddOperation(opList, HASH, "");
-	fApplyOperationList(stack, opList);
-	fDestroyOpList(opList);
-}
-
-bool fIsScriptedUTXO(UTXO* utxo) {
-	if (fGetStackTop(fGetStack(utxo)) == 1) {
-		return true;
-	} else {
-		return false;
-	}
-}
-
-void fTryUnlockUTXO(UTXO* utxo) {
-	OpList* OpList = fCreateListOp();
-	User* owner = fGetOwnerUTXO(utxo);
-	char* temp = malloc(sizeof(char)*(HASH_HEX_SIZE));
-	temp[HASH_HEX_SIZE] = '\0';
-	sha256ofString(temp, fGetPublicKey(owner));
-	ScriptStack* stack = fGetStackUTXO(utxo);
-	ScriptStack* copy = malloc(sizeof(ScriptStack));
-	copy->size = stack->size;
-	copy->top = fCopyElementList(stack->top); //Copie trèèès profonde
-
-	fAddOperation(OpList, HPUBKEY, temp);
-	fAddOperation(OpList, EQ, "");
-	fAddOperation(OpList, VER, "");
-	fApplyOperationList(stack, OpList);
-	if (stack->top == 1) {
-		fSetStackUTXO(utxo, copy);
-		fDestroyStack(stack);
-	} else {
-		fDestroyStack(copy);
-	}
-	fDestroyOpList(OpList);
 }
