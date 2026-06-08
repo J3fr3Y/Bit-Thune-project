@@ -1,5 +1,6 @@
 #include <stdbool.h>
 #include <openssl/bn.h>
+#include <string.h>
 #include "Sha256/sha256_utils.h"
 
 #define HASH_HEX_SIZE (SHA256_BLOCK_SIZE * 2 + 1)
@@ -58,7 +59,8 @@ OpList* fCreateListOp() {
 		exit(EXIT_FAILURE);
 	}
 	op->type = code;
-	op->value = value;
+	op->value = malloc(strlen(value)+1);
+	strcpy(op->value, value);
 	op->next = NULL;
 	if (opList->first == NULL) {
 		opList->first = op;
@@ -91,7 +93,8 @@ ScriptStack* fScriptStackCreate(){
 static ScriptStack* fScriptStackAddElement(ScriptStack * restrict stackToAdd, int type, char* elementToAdd){
 	ScriptStackElement* elt = malloc(sizeof(ScriptStackElement));
 	elt->next = stackToAdd->top;
-	elt->element = elementToAdd;
+	elt->element = malloc(sizeof(strlen(elementToAdd)+1));
+	strcpy(elt->element, elementToAdd);
 	elt->type = type;
 	stackToAdd->top = elt;
 	stackToAdd->size++;
@@ -105,6 +108,7 @@ static ScriptStackElement* fScriptStackPop(ScriptStack * restrict stackToPop){
 		ScriptStackElement * poppedElement = stackToPop->top;
 		stackToPop->top = stackToPop->top->next;
 		stackToPop->size--;
+		free(poppedElement->element);
 		free(poppedElement);
 		return poppedElement;
 }
@@ -117,7 +121,7 @@ void fDestroyStack(ScriptStack* stack) {
 	stack = NULL;
 }
 
-static bool isOperation(ScriptData* elt) {
+static bool isOperation(OpCode* elt) {
 	return elt->type >= DUP && elt->type <= VER;
 }
 
@@ -200,8 +204,9 @@ void fApplyOperationList(ScriptStack* stack, OpList* opList) {
 					break;
 			}
 		} else {
-			fScriptStackAddElement(stack, toFree); //toFree == instruction constante -> peut-être a caste
+			fScriptStackAddElement(stack, toFree->type, toFree->value);
 		}
+		free(toFree->value);
 		free(toFree);
 	}
 }
@@ -211,7 +216,8 @@ ScriptStackElement* fCopyElementList(ScriptStackElement* elt) {
 		return NULL;
 	}
     ScriptStackElement* copy = malloc(sizeof(ScriptStackElement));
-    copy->element = elt->element;
+	copy->element = malloc(strlen(elt->element)+1);
+	strcpy(copy->element, elt->element);
     copy->next = fCopyElementList(elt->next);
     return copy;
 }
