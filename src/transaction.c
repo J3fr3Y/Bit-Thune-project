@@ -257,11 +257,8 @@ void fLockUTXO(UTXO* utxo) {
 	OpList* opList = fCreateListOp();
 	ScriptStack* stack = fGetStackUTXO(utxo);
 	User* owner = fGetOwnerUTXO(utxo);
-	char* temp = malloc(sizeof(char)*(HASH_HEX_SIZE));
-	temp[HASH_HEX_SIZE] = '\0';
-	sha256ofString(temp, fGetPrivateKey(owner)); //PROBLEM : on doit scripter le UTXO avec la privateKey (lire consignes)
-	fAddOperation(opList, SIG, temp);
-	fAddOperation(opList, PUBKEY, fGetPublicKey(owner));
+	fAddOperation(opList, SIG, fGetUserAdress(owner));
+	fAddOperation(opList, PUBKEY, fGetUserAdress(owner));
 	fAddOperation(opList, DUP, "");
 	fAddOperation(opList, HASH, "");
 	fApplyOperationList(stack, opList);
@@ -276,16 +273,14 @@ bool fIsScriptedUTXO(UTXO* utxo) {
 	}
 }
 
-void fTryUnlockUTXO(UTXO* utxo) {
+void fTryUnlockUTXO(UTXO* utxo, char* pubKey) {
 	OpList* OpList = fCreateListOp();
-	User* owner = fGetOwnerUTXO(utxo);
-	char* temp = malloc(sizeof(char)*(HASH_HEX_SIZE));
-	temp[HASH_HEX_SIZE] = '\0';
-	sha256ofString(temp, fGetPublicKey(owner));
+	char* temp[HASH_HEX_SIZE] = '\0';
+	sha256ofString(temp, pubKey);
 	ScriptStack* stack = fGetStackUTXO(utxo);
 	ScriptStack* copy = malloc(sizeof(ScriptStack));
 	copy->size = stack->size;
-	copy->top = fCopyElementList(stack->top); //Copie trèèès profonde
+	copy->top = fCopyElementStack(stack->top); //Copie trèèès profonde
 
 	fAddOperation(OpList, HPUBKEY, temp);
 	fAddOperation(OpList, EQ, "");
@@ -487,7 +482,7 @@ int compare (const void* a, const void* b){ //Not used
     return ((UTXO*)b)->amount - ((UTXO*)a)->amount;
 }
 
-Global* fGreedy(Global* userGlobal, long int amountTx, long int* change){
+static Global* fGreedy(Global* userGlobal, long int amountTx, long int* change){
     UTXO** users = userGlobal->listUTXO;
     UTXO** lessers = malloc(userGlobal->size*sizeof(UTXO*));
     UTXO** greaters = malloc(userGlobal->size*sizeof(UTXO*));
@@ -535,17 +530,22 @@ Global* fGreedy(Global* userGlobal, long int amountTx, long int* change){
     return NULL;
 }
 
+
 // returns the a global of utxo of a user
 Global* fGetUserUTXO(User* user){
     Global* res = fCreateGlobal();
     if (global == NULL){
         return NULL;
     }
-    for (int i = 0; i < global->size; i++){
-        if (global->listUTXO[i]->owner == user){
-            fAddUTXOToAGlobal(global->listUTXO[i], res);
-        }
-    }
+    char* pubKey = fGetPublicKey(user);
+	for (int i=0; i<global->size; i++) {
+		UTXO* utxo = global->listUTXO[k];
+		fTryUnlockUTXO(utxo, pubKey);
+		if (fIsScriptedUTXO(utxo)) {
+			fAddUTXOToAGlobal(global->listUTXO[i], res);
+			fLockUTXO(utxo);
+		}
+	}
     return res;
 }
 
@@ -958,4 +958,29 @@ bool fSignTransaction(Transaction *tx){
 
 	tx->signature = signature;
 	tx->signatureLenght = signatureLenght;
+}
+
+void fDemoWalletByAddress(char* address, Userbase* userbase) {
+	int nb = fGetNumberOfUsers(userbase);
+	int cond = 0;
+	for (int i=0; i<nb && cond==0; i++) {
+		if (strcmp(fGetUserAdress(fGetUser(userbase, i)), address)) {
+			cond = 1;
+		}
+	}
+	if (cond == 0) {
+		fprintf(stderr, "Cette adresse n'existe pas\n");
+		return;
+	}
+	long int montant = 0;
+	char* pubKey = fGetPublicKey(fGetUser(userbase, i));
+	for (int k=0; k<global->size; k++) {
+		UTXO* utxo = global->listUTXO[k];
+		fTryUnlockUTXO(utxo, pubKey);
+		if (fIsScriptedUTXO(utxo)) {
+			montant += utxo->amount;
+			fLockUTXO(utxo);
+		}
+	}
+	printf("L'adresse [%s] contient actuellement %ld BT\n", address, montant);
 }

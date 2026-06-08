@@ -6,6 +6,7 @@
 #define HASH_HEX_SIZE (SHA256_BLOCK_SIZE * 2 + 1)
 #define SIG 14
 #define PUBKEY 15
+#define HPUBKEY 16
 
 /** \brief élément de structure
  * isOpCode nous permet de déterminer si l'élément est un OPCode, ou une donnée. L'execution du script variera selon ce paramètre.
@@ -169,7 +170,7 @@ static void fApplyVER(ScriptStack* stack) {
 	ScriptStackElement* elt1 = fScriptStackPop(stack);
 	ScriptStackElement* elt2 = fScriptStackPop(stack);
 	ScriptStackElement* elt = malloc(sizeof(ScriptStackElement));
-	if (((elt1->type == SIG && elt2 == PUBKEY) || (elt2 == SIG && elt1 == PUBKEY)) && 1 /*Decrypter ici*/) {
+	if (((elt1->type == SIG && elt2->type == PUBKEY) || (elt2->type == SIG && elt1->type == PUBKEY)) && strcmp(elt1->element, elt2->element)) {
 		fScriptStackAddElement(stack, 1, "");
 	} else {
 		fScriptStackAddElement(stack, 0, "");
@@ -211,7 +212,7 @@ void fApplyOperationList(ScriptStack* stack, OpList* opList) {
 	}
 }
 
-ScriptStackElement* fCopyElementList(ScriptStackElement* elt) {
+ScriptStackElement* fCopyElementStack(ScriptStackElement* elt) {
     if (elt == NULL) {
 		return NULL;
 	}

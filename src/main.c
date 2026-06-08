@@ -47,9 +47,9 @@ int main(void){
         printf("========================\n");
         printf("0. Création blockchain + helicopter money\n");
         printf("1. Création de la blockchain, la genesis ainsi que les utilisateurs\n");
-        printf("2. Création d'une transaction\n");
+        printf("2. Création d'une transaction manuelle\n");
         printf("3. Lancer les tests sur la blockchain\n");
-        printf("4. Activer l'helicopter money\n");
+        printf("4. Activer l'helicopter money\n"); //Remplacer ça par Afficher un porte feuille utilisateur par son adresse
         printf("5. Afficher les blocks de la blockchain\n");
         printf("6. Exporter la blockchain vers un fichier .json (faire cycles avant)\n");
         printf("7. Démarrage des cycles\n");
@@ -107,7 +107,9 @@ int main(void){
 			case '3':
 				fVerifyBlockChain(blockchain);
 			    break;
-			case '4':
+			case '4':   //On demande quelle adresse de user il veut
+                        //Du coup un utilisera fGetUserAdress(userX) pour monter l'adresse 
+                        //Puis fGetWalletByAddress(address, userbase)
                 fHelicopterMoney(blockchain, coinbase, userbase, rewardValue, buffer);
                 break;
             case '5':
