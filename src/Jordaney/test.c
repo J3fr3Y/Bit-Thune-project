@@ -12,6 +12,7 @@
 #include "base58-code-decode.h"
 
 #define nullptr NULL
+typedef unsigned char BYTE;
 
 void hex_string2int_array(byte * hex_string,uint8_t tab[33]){
   char sub[3];
@@ -35,7 +36,7 @@ void printShaHex(const char * msg,byte *digest,int len){
 void calc_address(char address[],char * pub_key_char){
   unsigned char rmd[5 + RIPEMD160_DIGEST_LENGTH];
   uint8_t pub_key_int[33] = {0};
-  hex_string2int_array(pub_key_char,pub_key_int);
+  hex_string2int_array((BYTE*)pub_key_char,pub_key_int);
   rmd[0] = 0; // adresse réseau
 
   RIPEMD160(SHA256((byte *)pub_key_int, 33, 0), SHA256_DIGEST_LENGTH, rmd + 1);

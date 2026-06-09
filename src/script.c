@@ -2,6 +2,7 @@
 #include <openssl/bn.h>
 #include <string.h>
 #include "Sha256/sha256_utils.h"
+#include "transaction.h"
 
 #define HASH_HEX_SIZE (SHA256_BLOCK_SIZE * 2 + 1)
 #define SIG 14
@@ -31,11 +32,13 @@ typedef struct scriptStack_struct{
 	ScriptStackElement *top;
 } ScriptStack;
 
-typedef struct s_opCode {
+typedef struct s_opCode OpCode;
+
+struct s_opCode {
 	int type;
 	char* value;
-	struct OpCode* next;
-} OpCode;
+	OpCode* next;
+};
 
 typedef struct s_opList {
 	OpCode* first;
@@ -132,7 +135,7 @@ static void fApplyDUP(ScriptStack* stack) {
 		return;
 	}
 	ScriptStackElement* elt = stack->top;
-	fScriptStackAddElement(stack, elt->element);
+	fScriptStackAddElement(stack, DUP, elt->element);
 }
 
 static void fApplyEQ(ScriptStack* stack) {
@@ -143,10 +146,9 @@ static void fApplyEQ(ScriptStack* stack) {
 	ScriptStackElement* elt1 = fScriptStackPop(stack);
 	ScriptStackElement* elt2 = fScriptStackPop(stack);
 	ScriptStackElement* elt = malloc(sizeof(ScriptStackElement));
-	if (strcmp(elt1->element, elt2->element)) {
-		fScriptStackAddElement(stack, (void*)1); //true == 1
-	} else {
-		fScriptStackAddElement(stack, 0); //false == 0
+	if (!strcmp(elt1->element, elt2->element)) {
+		fScriptStackAddElement(stack,elt2->type, elt2->element);
+		fScriptStackAddElement(stack,elt1->type, elt1->element);
 	}
 }
 
@@ -157,7 +159,7 @@ static void fApplyHASH(ScriptStack* stack) {
 	}
 	char* temp = malloc(sizeof(char)*(HASH_HEX_SIZE));
 	temp[HASH_HEX_SIZE*2] = '\0';
-	sha256ofString(temp, stack->top->element);
+	sha256ofString((BYTE*)temp, stack->top->element);
 	free(temp);
 }
 
@@ -190,7 +192,7 @@ void fApplyOperationList(ScriptStack* stack, OpList* opList) {
 			opList->last = NULL;
 		}
 		if (isOperation(toFree)) { //Traitement avant de free
-			switch (toFree) {
+			switch (toFree->type) {
 				case DUP :
 					fApplyDUP(stack);
 					break;
@@ -212,6 +214,10 @@ void fApplyOperationList(ScriptStack* stack, OpList* opList) {
 	}
 }
 
+char* fGetValueStack(ScriptStackElement* elt){
+    return elt->element;
+}
+
 void fPrintStackState(ScriptStack* stack) {
 	printf("Stack : top [\n");
 	fflush(stdout);
@@ -219,7 +225,7 @@ void fPrintStackState(ScriptStack* stack) {
 		printf("%s\n", fGetValueStack(stack->top));
 		stack->top = stack->top->next;
 	}
-	printf("] down\n\n", );
+	printf("] down\n\n");
 }
 
 ScriptStackElement* fCopyElementStack(ScriptStackElement* elt) {
@@ -229,6 +235,6 @@ ScriptStackElement* fCopyElementStack(ScriptStackElement* elt) {
     ScriptStackElement* copy = malloc(sizeof(ScriptStackElement));
 	copy->element = malloc(strlen(elt->element)+1);
 	strcpy(copy->element, elt->element);
-    copy->next = fCopyElementList(elt->next);
+    copy->next = fCopyElementStack(elt->next);
     return copy;
 }

@@ -12,6 +12,15 @@ typedef struct s_UTXO UTXO;
 typedef struct s_global Global;
 typedef struct s_node NodeTx;
 typedef struct s_bufferTx Buffer;
+#define TX 0
+#define CHANGE 1
+#define DUP 10
+#define EQ 11
+#define HASH 12
+#define VER 13
+#define SIG 14
+#define PUBKEY 15
+#define HPUBKEY 16
 
 //Buffer
 Buffer* fCreateBuffer(void);
