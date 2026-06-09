@@ -8,7 +8,7 @@
 
 const int diffculty = 4;
 const int initialReward = 50000;
-const int numberOfUsers = 100;
+const int numberOfUsers = 5;
 const int maxAmountRandom = 50000;
 int rewardValue = 50000;
 int out = 0;
@@ -114,7 +114,7 @@ int main(void){
                 int choice = -1;
                 printf("Quel utilisateur voulez vous observer ?\n");
                 while (choice > numberOfUsers || choice < 0){
-                    scanf("%c", &input);
+                    scanf(" %c", &input);
                     choice = atoi(&input);
                     if (choice > numberOfUsers || choice < 0){
                         printf("Erreur, veuillez réessayer avec un nombre compris entre 0 et %d.\n", numberOfUsers);

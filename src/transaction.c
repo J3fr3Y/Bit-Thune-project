@@ -11,6 +11,7 @@
 #include "script.h"
 #include "Sha256/sha256.h"
 #include "Sha256/sha256_utils.h"
+#include <openssl/ssl.h>
 #include <openssl/ec.h>
 #include <openssl/ecdsa.h>
 #include <openssl/obj_mac.h>
@@ -253,12 +254,33 @@ long int fGetUTXOUser(User* user) {
 	return sum;
 }
 
+uint8_t* fSignTx(Transaction* txSource, User* owner){
+    int             ret_error;
+    BIGNUM         *priv_key;
+    EC_POINT       *pub_key;
+    EC_GROUP       *secp256k1_group;
+    char           *pub_key_char, *priv_key_char;
+    char            address[34];
+    const char     *message = txSource->hash;
+    unsigned char   buffer_digest[SHA256_DIGEST_LENGTH];
+    uint8_t        *digest;
+    uint8_t        *signature;
+    uint32_t        signature_len;
+    int             verification;
+    EC_KEY* key_pair_obj = fGetKeyPair(owner);
+    signature_len = ECDSA_size(key_pair_obj); // the signature size depends on the key
+    signature     = (uint8_t *) OPENSSL_malloc(signature_len);
+    digest        = SHA256((const unsigned char *)message, strlen(message), buffer_digest);
+    ret_error     = ECDSA_sign(0, (const uint8_t *)digest, SHA256_DIGEST_LENGTH, signature, &signature_len, key_pair_obj);
+    return signature;
+}
+
 void fLockUTXO(UTXO* utxo) {
 	OpList* opList = fCreateListOp();
 	ScriptStack* stack = fGetStackUTXO(utxo);
 	User* owner = fGetOwnerUTXO(utxo);
-	fAddOperation(opList, SIG, fGetUserAdress(owner));
-	fAddOperation(opList, PUBKEY, fGetUserAdress(owner));
+	fAddOperation(opList, SIG, (char*)fSignTx(utxo->txSource, owner));
+	fAddOperation(opList, PUBKEY, fGetPublicKey(owner));
 	fAddOperation(opList, DUP, "");
 	fAddOperation(opList, HASH, "");
 	fApplyOperationList(stack, opList);
@@ -266,10 +288,11 @@ void fLockUTXO(UTXO* utxo) {
 }
 
 bool fIsScriptedUTXO(UTXO* utxo) {
+    printf("type pris : %d\n",fGetTypeStack(fGetStackTop(fGetStackUTXO(utxo))));
 	return fGetTypeStack(fGetStackTop(fGetStackUTXO(utxo))) == 1;
 }
 
-void fTryUnlockUTXO(UTXO* utxo, char* pubKey) {
+int fTryUnlockUTXO(UTXO* utxo, char* pubKey) {
 	OpList* OpList = fCreateListOp();
 	char* temp = malloc(HASH_HEX_SIZE); //pas sur
 	sha256ofString((BYTE*)pubKey, temp);
@@ -282,13 +305,15 @@ void fTryUnlockUTXO(UTXO* utxo, char* pubKey) {
 	fAddOperation(OpList, EQ, "");
 	fAddOperation(OpList, VER, "");
 	fApplyOperationList(stack, OpList);
+	int res = 0;
 	if (fGetTypeStack(stack->top) == 1) {
-		fSetStackUTXO(utxo, copy);
-		fDestroyStack(stack);
+		res = 1;
 	} else {
-		fDestroyStack(copy);
+	    fSetStackUTXO(utxo, copy);
+		res = 0;
 	}
 	fDestroyOpList(OpList);
+	return res;
 }
 
 int fGetNbInput(Transaction* tx) {
@@ -533,13 +558,10 @@ Global* fGetUserUTXO(User* user){
     if (global == NULL){
         return NULL;
     }
-    char* pubKey = fGetPublicKey(user);
 	for (int i=0; i<global->size; i++) {
 		UTXO* utxo = global->listUTXO[i];
-		fTryUnlockUTXO(utxo, pubKey);
-		if (fIsScriptedUTXO(utxo)) {
+		if (utxo->owner == user) {
 			fAddUTXOToAGlobal(global->listUTXO[i], res);
-			fLockUTXO(utxo);
 		}
 	}
     return res;
@@ -976,11 +998,13 @@ void fDemoWalletByAddress(char* address, Userbase* userbase) {
 	char* pubKey = fGetPublicKey(fGetUser(userbase, indexUser));
 	for (int k=0; k<global->size; k++) {
 		UTXO* utxo = global->listUTXO[k];
-		fTryUnlockUTXO(utxo, pubKey);
-		fPrintStackState(utxo->stack); //Flashlight !!!
-		if (fIsScriptedUTXO(utxo)) {
-			montant += utxo->amount;
-			fLockUTXO(utxo);
+		int res = fTryUnlockUTXO(utxo, pubKey);
+		if (res){
+    		fPrintStackState(utxo->stack); //Flashlight !!!
+    		if (fIsScriptedUTXO(utxo)) {
+    			montant += utxo->amount;
+    			fLockUTXO(utxo);
+    		}
 		}
 	}
 	printf("L'adresse [%s] contient actuellement %ld BT\n", address, montant);

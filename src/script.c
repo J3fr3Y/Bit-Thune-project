@@ -1,5 +1,6 @@
 #include <stdbool.h>
 #include <openssl/bn.h>
+#include <stdio.h>
 #include <string.h>
 #include "Sha256/sha256_utils.h"
 #include "transaction.h"
@@ -88,7 +89,7 @@ ScriptStackElement* fGetStackTop(ScriptStack* stack){
  * TOUJOURS vérifier que ScriptStack ne soit pas lui-même NULL lorsqu'appelé
  */
 ScriptStack* fScriptStackCreate(){
-	ScriptStack * newScriptStack = (ScriptStack *) malloc(sizeof(ScriptStack));
+	ScriptStack * newScriptStack = malloc(sizeof(ScriptStack));
 	newScriptStack->size = 0;
 	newScriptStack->top = NULL;
 	return newScriptStack;
@@ -97,7 +98,7 @@ ScriptStack* fScriptStackCreate(){
 /** \brief permet l'ajout d'un élément à un ScriptStack
  * ScriptStack n'a pas de connaissance si il s'agit d'une instruction ou de données.
 */
-static ScriptStack* fScriptStackAddElement(ScriptStack * restrict stackToAdd, int type, char* elementToAdd){
+static ScriptStack* fScriptStackAddElement(ScriptStack * stackToAdd, int type, char* elementToAdd){
 	ScriptStackElement* elt = malloc(sizeof(ScriptStackElement));
 	elt->next = stackToAdd->top;
 	elt->element = malloc(strlen(elementToAdd) + 1);
@@ -112,12 +113,12 @@ static ScriptStack* fScriptStackAddElement(ScriptStack * restrict stackToAdd, in
  * ATTENTION : la stack ne doit pas être vide lorsque l'on fait un pop. C'est à l'appelant de vérifier cela avant.
 */
 static ScriptStackElement* fScriptStackPop(ScriptStack * restrict stackToPop){
-		ScriptStackElement * poppedElement = stackToPop->top;
-		stackToPop->top = stackToPop->top->next;
-		stackToPop->size--;
-		free(poppedElement->element);
-		free(poppedElement);
-		return poppedElement;
+	ScriptStackElement * poppedElement = stackToPop->top;
+	stackToPop->top = stackToPop->top->next;
+	stackToPop->size--;
+	// free(poppedElement->element);
+	// free(poppedElement);
+	return poppedElement;
 }
 
 void fDestroyStack(ScriptStack* stack) {
@@ -148,8 +149,7 @@ static void fApplyEQ(ScriptStack* stack) {
 	}
 	ScriptStackElement* elt1 = fScriptStackPop(stack);
 	ScriptStackElement* elt2 = fScriptStackPop(stack);
-	ScriptStackElement* elt = malloc(sizeof(ScriptStackElement));
-	if (!strcmp(elt1->element, elt2->element)) {
+	if (strcmp(elt1->element, elt2->element)) {
 		fScriptStackAddElement(stack,elt2->type, elt2->element);
 		fScriptStackAddElement(stack,elt1->type, elt1->element);
 	}
@@ -168,7 +168,6 @@ static void fApplyHASH(ScriptStack* stack) {
 	free(temp);
 }
 
-
 static void fApplyVER(ScriptStack* stack) {
 	if (stack == NULL) {
 		perror("stack is NULL");
@@ -176,8 +175,9 @@ static void fApplyVER(ScriptStack* stack) {
 	}
 	ScriptStackElement* elt1 = fScriptStackPop(stack);
 	ScriptStackElement* elt2 = fScriptStackPop(stack);
-	ScriptStackElement* elt = malloc(sizeof(ScriptStackElement));
-	if (((elt1->type == SIG && elt2->type == PUBKEY) || (elt2->type == SIG && elt1->type == PUBKEY)) && strcmp(elt1->element, elt2->element)) {
+	printf("%s | %s\n", elt1->element, elt2->element);
+	printf("%d | %d\n", elt1->type, elt2->type);
+	if ((elt1->type == PUBKEY && elt2->type == SIG) && !strcmp(elt1->element, elt2->element)) {
 		fScriptStackAddElement(stack, 1, "");
 	} else {
 		fScriptStackAddElement(stack, 0, "");
@@ -185,10 +185,8 @@ static void fApplyVER(ScriptStack* stack) {
 }
 
 void fApplyOperationList(ScriptStack* stack, OpList* opList) {
-	void* popElt;
 	while (opList != NULL) {
-		if (opList->first == NULL) {
-			free(opList);
+	    if (opList->first == NULL) {
 			return;
 		}
     	OpCode* toFree = opList->first;
@@ -199,16 +197,20 @@ void fApplyOperationList(ScriptStack* stack, OpList* opList) {
 		if (isOperation(toFree)) { //Traitement avant de free
 			switch (toFree->type) {
 				case DUP :
+				    printf("DUP\n");
 					fApplyDUP(stack);
 					break;
 				case EQ :
+				    printf("EQ\n");
 					fApplyEQ(stack);
 					break;
 				case HASH :
+				    printf("HASH\n");
 					fApplyHASH(stack);
 					break;
 				case VER :
-					fApplyVER(stack); //Ne marche pas encore
+				    printf("VER\n");
+				    fApplyVER(stack); //Ne marche pas encore
 					break;
 			}
 		} else {
@@ -224,16 +226,21 @@ char* fGetValueStack(ScriptStackElement* elt){
 }
 
 int fGetTypeStack(ScriptStackElement* elt){
+    if (elt == NULL){
+        printf("Type Stack NULL\n");
+        return -1;
+    }
     return elt->type;
 }
 
 void fPrintStackState(ScriptStack* stack) {
+    ScriptStackElement* backup = stack->top;
 	printf("Stack : top [\n");
-	fflush(stdout);
-	for (int i=0; i<stack->size; i++) {
-		printf("%s\n", fGetValueStack(stack->top));
-		stack->top = stack->top->next;
+	for (unsigned int i=0; i<stack->size; i++) {
+	    printf("%d - %s\n",stack->top->type, stack->top->element);
+	    stack->top = stack->top->next;
 	}
+	stack->top = backup;
 	printf("] down\n\n");
 }
 
@@ -245,5 +252,6 @@ ScriptStackElement* fCopyElementStack(ScriptStackElement* elt) {
 	copy->element = malloc(strlen(elt->element)+1);
 	strcpy(copy->element, elt->element);
     copy->next = fCopyElementStack(elt->next);
+    copy->type = elt->type;
     return copy;
 }
