@@ -160,7 +160,7 @@ static void fApplyHASH(ScriptStack* stack) {
 		return;
 	}
 	char* temp = malloc(sizeof(char)*(HASH_HEX_SIZE));
-	temp[HASH_HEX_SIZE*2] = '\0';
+	temp[HASH_HEX_SIZE-1] = '\0'; //+1 already taken into account for HASH_HEX_SIZE
 	sha256ofString((BYTE*)temp, stack->top->element);
 	free(temp);
 }
