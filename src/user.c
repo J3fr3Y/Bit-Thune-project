@@ -218,7 +218,7 @@ void fViewDetailedUserbase(Userbase* userbase){
 }
 
 
-/** 
+/**
  * \brief Getter for the EC keypair of a given user
  * \param user
  *

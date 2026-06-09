@@ -80,6 +80,6 @@ void fDestroyListTransaction(ListTransaction* listTx);
 //Script
 
 void fLockUTXO(UTXO* utxo);
-void fTryUnlockUTXO(UTXO* utxo);
+void fTryUnlockUTXO(UTXO* utxo, char* pubKey);
 bool fIsScriptedUTXO(UTXO* utxo);
 #endif

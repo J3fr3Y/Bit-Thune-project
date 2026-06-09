@@ -108,7 +108,7 @@ int main(void){
 				fVerifyBlockChain(blockchain);
 			    break;
 			case '4':   //On demande quelle adresse de user il veut
-                        //Du coup un utilisera fGetUserAdress(userX) pour monter l'adresse 
+                        //Du coup un utilisera fGetUserAdress(userX) pour monter l'adresse
                         //Puis fDemoWalletByAddress(address, userbase) Attention flashlight on verra
                 fHelicopterMoney(blockchain, coinbase, userbase, rewardValue, buffer);
                 break;

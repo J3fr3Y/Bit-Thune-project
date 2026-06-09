@@ -80,6 +80,9 @@ void fDestroyOpList(OpList* opList) {
 	opList = NULL;
 }
 
+ScriptStackElement* fGetStackTop(ScriptStack* stack){
+    return stack->top;
+}
 /** \brief permet la création d'un ScriptStack
  * Le ScriptStack créé contiens pour élément tail NULL et pour taille 0;
  * TOUJOURS vérifier que ScriptStack ne soit pas lui-même NULL lorsqu'appelé
@@ -217,6 +220,10 @@ void fApplyOperationList(ScriptStack* stack, OpList* opList) {
 
 char* fGetValueStack(ScriptStackElement* elt){
     return elt->element;
+}
+
+int fGetTypeStack(ScriptStackElement* elt){
+    return elt->type;
 }
 
 void fPrintStackState(ScriptStack* stack) {

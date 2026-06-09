@@ -1,3 +1,4 @@
+#include "transaction.h"
 #include "blockchain.h"
 #include "utils.h"
 #include "wallet.h"
@@ -36,7 +37,7 @@ typedef struct s_transaction{
     time_t timestamp;
     char hash[HASH_HEX_SIZE];
 	unsigned char * signature;
-	unsigned int signatureLenght;
+	unsigned int signatureLength;
 	UTXO** input;
 	int sizeInput;
 	UTXO** output;
@@ -192,7 +193,7 @@ Transaction* fCreateTransaction(void){
     transaction->sizeInput = 0;
     transaction->sizeOutput = 0;
 	transaction->signature = NULL;
-	transaction->signatureLenght = 0;
+	transaction->signatureLength = 0;
     return transaction;
 }
 
@@ -266,17 +267,13 @@ void fLockUTXO(UTXO* utxo) {
 }
 
 bool fIsScriptedUTXO(UTXO* utxo) {
-	if (fGetStackTop(fGetStack(utxo)) == 1) {
-		return true;
-	} else {
-		return false;
-	}
+	return fGetTypeStack(fGetStackTop(fGetStackUTXO(utxo))) == 1;
 }
 
 void fTryUnlockUTXO(UTXO* utxo, char* pubKey) {
 	OpList* OpList = fCreateListOp();
-	char* temp[HASH_HEX_SIZE] = '\0';
-	sha256ofString(temp, pubKey);
+	char temp[HASH_HEX_SIZE] = {'\0'}; //pas sur
+	sha256ofString((byte*)temp, pubKey);
 	ScriptStack* stack = fGetStackUTXO(utxo);
 	ScriptStack* copy = malloc(sizeof(ScriptStack));
 	copy->size = stack->size;
@@ -286,7 +283,7 @@ void fTryUnlockUTXO(UTXO* utxo, char* pubKey) {
 	fAddOperation(OpList, EQ, "");
 	fAddOperation(OpList, VER, "");
 	fApplyOperationList(stack, OpList);
-	if (stack->top == 1) {
+	if (fGetTypeStack(stack->top) == 1) {
 		fSetStackUTXO(utxo, copy);
 		fDestroyStack(stack);
 	} else {
@@ -539,7 +536,7 @@ Global* fGetUserUTXO(User* user){
     }
     char* pubKey = fGetPublicKey(user);
 	for (int i=0; i<global->size; i++) {
-		UTXO* utxo = global->listUTXO[k];
+		UTXO* utxo = global->listUTXO[i];
 		fTryUnlockUTXO(utxo, pubKey);
 		if (fIsScriptedUTXO(utxo)) {
 			fAddUTXOToAGlobal(global->listUTXO[i], res);
@@ -922,6 +919,7 @@ UTXO* fGetUTXOFromSpecificGlobal(Global* global, int index){
     return global->listUTXO[index];
 }
 
+
 /**
  * \brief Fonction to sign a transaction
  * \param tx: Transaction to sign
@@ -929,13 +927,13 @@ UTXO* fGetUTXOFromSpecificGlobal(Global* global, int index){
  */
 bool fSignTransaction(Transaction *tx){
 	EC_KEY * key = NULL;
-	unsigned int signatureLenght = 0;
+	unsigned int signatureLength = 0;
 	unsigned char * signature = NULL;
 
 	if(tx == NULL || tx->sender == NULL){
 		return false;
 	}
-	
+
 	if(tx->hash[0] == '\0'){
 		fCalculateHashTransaction(tx);
 	}
@@ -951,21 +949,24 @@ bool fSignTransaction(Transaction *tx){
 		return false;
 	}
 
-	if(ECDSA_sign(0,(const unsigned char *) tx->hash,strlen(tx->hash), signature, &signatureLenght, key) != 1){
+	if(ECDSA_sign(0,(const unsigned char *) tx->hash,strlen(tx->hash), signature, &signatureLength, key) != 1){
 		free(signature);
 		return false;
 	}
 
 	tx->signature = signature;
-	tx->signatureLenght = signatureLenght;
+	tx->signatureLength = signatureLength;
+	return true;
 }
 
 void fDemoWalletByAddress(char* address, Userbase* userbase) {
 	int nb = fGetNumberOfUsers(userbase);
 	int cond = 0;
+	int indexUser = 0;
 	for (int i=0; i<nb && cond==0; i++) {
 		if (strcmp(fGetUserAdress(fGetUser(userbase, i)), address)) {
 			cond = 1;
+			indexUser = i;
 		}
 	}
 	if (cond == 0) {
@@ -973,7 +974,7 @@ void fDemoWalletByAddress(char* address, Userbase* userbase) {
 		return;
 	}
 	long int montant = 0;
-	char* pubKey = fGetPublicKey(fGetUser(userbase, i));
+	char* pubKey = fGetPublicKey(fGetUser(userbase, indexUser));
 	for (int k=0; k<global->size; k++) {
 		UTXO* utxo = global->listUTXO[k];
 		fTryUnlockUTXO(utxo, pubKey);
