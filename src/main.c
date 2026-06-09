@@ -110,7 +110,18 @@ int main(void){
 			case '4':   //On demande quelle adresse de user il veut
                         //Du coup un utilisera fGetUserAdress(userX) pour monter l'adresse
                         //Puis fDemoWalletByAddress(address, userbase) Attention flashlight on verra
-                fHelicopterMoney(blockchain, coinbase, userbase, rewardValue, buffer);
+                char input = '+';
+                int choice = -1;
+                printf("Quel utilisateur voulez vous observer ?\n");
+                while (choice > numberOfUsers || choice < 0){
+                    scanf("%c", &input);
+                    choice = atoi(&input);
+                    if (choice > numberOfUsers || choice < 0){
+                        printf("Erreur, veuillez réessayer avec un nombre compris entre 0 et %d.\n", numberOfUsers);
+                    }
+                }
+                char* address = fGetUserAdress(fGetUser(userbase, choice));
+                fDemoWalletByAddress(address, userbase);
                 break;
             case '5':
                 fPrintBlocksOfBlockchain(blockchain);

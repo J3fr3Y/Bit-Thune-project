@@ -82,4 +82,7 @@ void fDestroyListTransaction(ListTransaction* listTx);
 void fLockUTXO(UTXO* utxo);
 void fTryUnlockUTXO(UTXO* utxo, char* pubKey);
 bool fIsScriptedUTXO(UTXO* utxo);
+
+
+void fDemoWalletByAddress(char* address, Userbase* userbase);
 #endif

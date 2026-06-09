@@ -3,7 +3,6 @@
 #include "utils.h"
 #include "wallet.h"
 #include "user.h"
-#include "script.h"
 #include <time.h>
 #include <stdio.h>
 #include <stdlib.h>
