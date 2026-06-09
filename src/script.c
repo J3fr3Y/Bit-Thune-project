@@ -175,8 +175,6 @@ static void fApplyVER(ScriptStack* stack) {
 	}
 	ScriptStackElement* elt1 = fScriptStackPop(stack);
 	ScriptStackElement* elt2 = fScriptStackPop(stack);
-	printf("%s | %s\n", elt1->element, elt2->element);
-	printf("%d | %d\n", elt1->type, elt2->type);
 	if ((elt1->type == PUBKEY && elt2->type == SIG) && !strcmp(elt1->element, elt2->element)) {
 		fScriptStackAddElement(stack, 1, "");
 	} else {
@@ -197,19 +195,15 @@ void fApplyOperationList(ScriptStack* stack, OpList* opList) {
 		if (isOperation(toFree)) { //Traitement avant de free
 			switch (toFree->type) {
 				case DUP :
-				    printf("DUP\n");
 					fApplyDUP(stack);
 					break;
 				case EQ :
-				    printf("EQ\n");
 					fApplyEQ(stack);
 					break;
 				case HASH :
-				    printf("HASH\n");
 					fApplyHASH(stack);
 					break;
 				case VER :
-				    printf("VER\n");
 				    fApplyVER(stack); //Ne marche pas encore
 					break;
 			}

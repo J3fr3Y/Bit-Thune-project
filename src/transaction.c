@@ -292,10 +292,10 @@ bool fIsScriptedUTXO(UTXO* utxo) {
 	return fGetTypeStack(fGetStackTop(fGetStackUTXO(utxo))) == 1;
 }
 
-int fTryUnlockUTXO(UTXO* utxo, char* pubKey) {
+int fTryUnlockUTXO(UTXO* utxo, char* address) {
 	OpList* OpList = fCreateListOp();
 	char* temp = malloc(HASH_HEX_SIZE); //pas sur
-	sha256ofString((BYTE*)pubKey, temp);
+	sha256ofString((BYTE*)address, temp);
 	ScriptStack* stack = fGetStackUTXO(utxo);
 	ScriptStack* copy = malloc(sizeof(ScriptStack));
 	copy->size = stack->size;
@@ -981,24 +981,10 @@ bool fSignTransaction(Transaction *tx){
 }
 
 void fDemoWalletByAddress(char* address, Userbase* userbase) {
-	int nb = fGetNumberOfUsers(userbase);
-	int cond = 0;
-	int indexUser = 0;
-	for (int i=0; i<nb && cond==0; i++) {
-		if (strcmp(fGetUserAdress(fGetUser(userbase, i)), address)) {
-			cond = 1;
-			indexUser = i;
-		}
-	}
-	if (cond == 0) {
-		fprintf(stderr, "Cette adresse n'existe pas\n");
-		return;
-	}
 	long int montant = 0;
-	char* pubKey = fGetPublicKey(fGetUser(userbase, indexUser));
 	for (int k=0; k<global->size; k++) {
 		UTXO* utxo = global->listUTXO[k];
-		int res = fTryUnlockUTXO(utxo, pubKey);
+		int res = fTryUnlockUTXO(utxo, address);
 		if (res){
     		fPrintStackState(utxo->stack); //Flashlight !!!
     		if (fIsScriptedUTXO(utxo)) {
