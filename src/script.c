@@ -100,7 +100,7 @@ ScriptStack* fScriptStackCreate(){
 static ScriptStack* fScriptStackAddElement(ScriptStack * restrict stackToAdd, int type, char* elementToAdd){
 	ScriptStackElement* elt = malloc(sizeof(ScriptStackElement));
 	elt->next = stackToAdd->top;
-	elt->element = malloc(sizeof(strlen(elementToAdd)+1));
+	elt->element = malloc(strlen(elementToAdd) + 1);
 	strcpy(elt->element, elementToAdd);
 	elt->type = type;
 	stackToAdd->top = elt;
