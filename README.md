@@ -1,5 +1,11 @@
 # Bit-Thune-project
 
+## Membres de l'équipe
+- CARLIER Brendan
+- BUI Emmanuel
+- SANCHEZ REYES Jefrey
+- LAZARRO Guillermo
+
 ## Pré-requis
 
 La compilation du projet nécessite :
@@ -35,3 +41,7 @@ Si macOS, clang
 - Les frais de minage ne partent pas vers le mineur.
 - Par soucis de clarté du sujet, nous avons pris les adresses pour faire office de (TX Sign X), (pubKey X).
 - Les fuites mémoires n'ont pas été géré complètement dans la dernière partie du projet.
+
+### Performances
+
+- 950 blocks ont été atteint en moins de 5 minutes avec un halving tous les 60 cycles.
