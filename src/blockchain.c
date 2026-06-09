@@ -102,7 +102,7 @@ unsigned int fGetBlockNonce(Block* block){
  * \param buffer: Buffer
  * \returns New empty block
 */
-Block* fCreateBlock(Buffer* buffer){
+Block* fCreateBlock(){
     Block * block = malloc(sizeof(Block));
     if (block == NULL){
         perror("Error malloc block");
