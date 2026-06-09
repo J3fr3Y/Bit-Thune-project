@@ -134,8 +134,9 @@ static void fApplyDUP(ScriptStack* stack) {
 		perror("stack is NULL");
 		return;
 	}
-	ScriptStackElement* elt = stack->top;
-	fScriptStackAddElement(stack, DUP, elt->element);
+	char* elt;
+	strcpy(elt, stack->top->element);
+	fScriptStackAddElement(stack, DUP, elt);
 }
 
 static void fApplyEQ(ScriptStack* stack) {
