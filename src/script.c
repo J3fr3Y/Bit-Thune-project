@@ -121,7 +121,8 @@ static ScriptStackElement* fScriptStackPop(ScriptStack * restrict stackToPop){
 }
 
 void fDestroyStack(ScriptStack* stack) {
-	while (stack->top != NULL) {
+	while (stack->size > 0) {
+
 		fScriptStackPop(stack);
 	}
 	free(stack);
@@ -161,7 +162,9 @@ static void fApplyHASH(ScriptStack* stack) {
 	}
 	char* temp = malloc(sizeof(char)*(HASH_HEX_SIZE));
 	temp[HASH_HEX_SIZE-1] = '\0'; //+1 already taken into account for HASH_HEX_SIZE
-	sha256ofString((BYTE*)temp, stack->top->element);
+	sha256ofString((BYTE*)stack->top->element, temp);
+	fScriptStackPop(stack);
+	fScriptStackAddElement(stack, HASH, temp);
 	free(temp);
 }
 

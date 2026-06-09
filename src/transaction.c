@@ -271,8 +271,8 @@ bool fIsScriptedUTXO(UTXO* utxo) {
 
 void fTryUnlockUTXO(UTXO* utxo, char* pubKey) {
 	OpList* OpList = fCreateListOp();
-	char temp[HASH_HEX_SIZE] = {'\0'}; //pas sur
-	sha256ofString((byte*)temp, pubKey);
+	char* temp = malloc(HASH_HEX_SIZE); //pas sur
+	sha256ofString((BYTE*)pubKey, temp);
 	ScriptStack* stack = fGetStackUTXO(utxo);
 	ScriptStack* copy = malloc(sizeof(ScriptStack));
 	copy->size = stack->size;
