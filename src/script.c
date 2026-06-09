@@ -212,6 +212,16 @@ void fApplyOperationList(ScriptStack* stack, OpList* opList) {
 	}
 }
 
+void fPrintStackState(ScriptStack* stack) {
+	printf("Stack : top [\n");
+	fflush(stdout);
+	for (int i=0; i<stack->size; i++) {
+		printf("%s\n", fGetValueStack(stack->top));
+		stack->top = stack->top->next;
+	}
+	printf("] down\n\n", );
+}
+
 ScriptStackElement* fCopyElementStack(ScriptStackElement* elt) {
     if (elt == NULL) {
 		return NULL;

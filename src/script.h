@@ -15,5 +15,6 @@ void fAddOperation(OpList* opList, int code, char* value);
 void fDestroyStack(ScriptStack* stack);
 void fApplyOperationList(ScriptStack* stack, OpList* opList);
 ScriptStackElement* fCopyElementStack(ScriptStackElement* elt);
+void fPrintStackState(ScriptStack* stack);
 void fDestroyOpList(OpList* opList);
 #endif

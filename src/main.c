@@ -109,7 +109,7 @@ int main(void){
 			    break;
 			case '4':   //On demande quelle adresse de user il veut
                         //Du coup un utilisera fGetUserAdress(userX) pour monter l'adresse 
-                        //Puis fGetWalletByAddress(address, userbase)
+                        //Puis fDemoWalletByAddress(address, userbase) Attention flashlight on verra
                 fHelicopterMoney(blockchain, coinbase, userbase, rewardValue, buffer);
                 break;
             case '5':

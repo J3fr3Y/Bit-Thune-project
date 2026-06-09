@@ -977,6 +977,7 @@ void fDemoWalletByAddress(char* address, Userbase* userbase) {
 	for (int k=0; k<global->size; k++) {
 		UTXO* utxo = global->listUTXO[k];
 		fTryUnlockUTXO(utxo, pubKey);
+		fPrintStackState(utxo->stack); //Flashlight !!!
 		if (fIsScriptedUTXO(utxo)) {
 			montant += utxo->amount;
 			fLockUTXO(utxo);
