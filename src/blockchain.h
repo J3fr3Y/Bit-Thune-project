@@ -35,5 +35,6 @@ time_t fGetBlockTimestamp(Block* block);
 unsigned int fGetBlockNonce(Block* block);
 bool fCreateJson(Blockchain* bc);
 void fAddToBlockchain(Blockchain* blockchain, Block* block);
+unsigned int fGetSizeBlockchain(Blockchain* bc);
 
 #endif

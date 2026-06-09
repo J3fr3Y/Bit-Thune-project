@@ -8,12 +8,12 @@
 
 const int diffculty = 4;
 const int initialReward = 50000;
-const int numberOfUsers = 5;
+const int numberOfUsers = 100;
 const int maxAmountRandom = 50000;
 int rewardValue = 50000;
 int out = 0;
 int nbCycles = 1;
-int nbCyclesToHalve = 30;
+int nbCyclesToHalve = 60;
 
 void INThandler(int sig) {
     char c;
@@ -49,7 +49,7 @@ int main(void){
         printf("1. Création de la blockchain, la genesis ainsi que les utilisateurs\n");
         printf("2. Création d'une transaction manuelle\n");
         printf("3. Lancer les tests sur la blockchain\n");
-        printf("4. Activer l'helicopter money\n"); //Remplacer ça par Afficher un porte feuille utilisateur par son adresse
+        printf("4. Afficher un porte feuille utilisateur par son adresse\n");
         printf("5. Afficher les blocks de la blockchain\n");
         printf("6. Exporter la blockchain vers un fichier .json (faire cycles avant)\n");
         printf("7. Démarrage des cycles\n");
@@ -58,6 +58,7 @@ int main(void){
         printf("========================\n");
 		scanf(" %c", &input);
 		printf("\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n");
+		out = 0;
 		switch(input){
 		    case '0':
 				printf("Création du genesis.\t");
@@ -98,7 +99,6 @@ int main(void){
       				  scanf("%d", &amount);
       				  User* u1 = fGetUser(userbase, sender);
       				  User* u2 = fGetUser(userbase, receiver);
-      				  //ListTransaction* listTx = fCreateListTransaction(buffer);
       				  fTransactionU1ToU2(buffer, u1, u2, amount);
       				  printf("%s - Solde actuel : %ld BT\n", fGetUsername(u1), fGetUTXOUser(u1));
       				  printf("%s - Solde actuel : %ld BT\n", fGetUsername(u2), fGetUTXOUser(u2));
@@ -107,15 +107,13 @@ int main(void){
 			case '3':
 				fVerifyBlockChain(blockchain);
 			    break;
-			case '4':   //On demande quelle adresse de user il veut
-                        //Du coup un utilisera fGetUserAdress(userX) pour monter l'adresse
-                        //Puis fDemoWalletByAddress(address, userbase) Attention flashlight on verra
-                char input = '+';
+			case '4':
+                char* input = malloc(10);
                 int choice = -1;
                 printf("Quel utilisateur voulez vous observer ?\n");
                 while (choice > numberOfUsers || choice < 0){
-                    scanf(" %c", &input);
-                    choice = atoi(&input);
+                    scanf(" %s", input);
+                    choice = atoi(input);
                     if (choice > numberOfUsers || choice < 0){
                         printf("Erreur, veuillez réessayer avec un nombre compris entre 0 et %d.\n", numberOfUsers);
                     }
@@ -190,5 +188,6 @@ int main(void){
 				break;
 		}
 		printf("Masse monétaire : %ld\n", fMoneyMass());
+		printf("Nombre de blocks : %d\n", fGetSizeBlockchain(blockchain));
     }
 }

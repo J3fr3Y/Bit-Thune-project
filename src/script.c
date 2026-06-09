@@ -123,7 +123,6 @@ static ScriptStackElement* fScriptStackPop(ScriptStack * restrict stackToPop){
 
 void fDestroyStack(ScriptStack* stack) {
 	while (stack->size > 0) {
-
 		fScriptStackPop(stack);
 	}
 	free(stack);
@@ -229,13 +228,13 @@ int fGetTypeStack(ScriptStackElement* elt){
 
 void fPrintStackState(ScriptStack* stack) {
     ScriptStackElement* backup = stack->top;
-	printf("Stack : top [\n");
+	printf("Stack\n-Top-\n");
 	for (unsigned int i=0; i<stack->size; i++) {
-	    printf("%d - %s\n",stack->top->type, stack->top->element);
+	    printf("%d - '%s'\n",stack->top->type, stack->top->element);
 	    stack->top = stack->top->next;
 	}
 	stack->top = backup;
-	printf("] down\n\n");
+	printf("-End-\n\n");
 }
 
 ScriptStackElement* fCopyElementStack(ScriptStackElement* elt) {

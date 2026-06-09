@@ -36,6 +36,9 @@ void fDestroyBlock(Block* block){
     }
 }
 
+unsigned int fGetSizeBlockchain(Blockchain* bc){
+    return bc->size;
+}
 void fDestroyBlockchain(Blockchain* blockchain){
     Block* current = blockchain->genesis;
     Block* next;

@@ -254,33 +254,12 @@ long int fGetUTXOUser(User* user) {
 	return sum;
 }
 
-uint8_t* fSignTx(Transaction* txSource, User* owner){
-    int             ret_error;
-    BIGNUM         *priv_key;
-    EC_POINT       *pub_key;
-    EC_GROUP       *secp256k1_group;
-    char           *pub_key_char, *priv_key_char;
-    char            address[34];
-    const char     *message = txSource->hash;
-    unsigned char   buffer_digest[SHA256_DIGEST_LENGTH];
-    uint8_t        *digest;
-    uint8_t        *signature;
-    uint32_t        signature_len;
-    int             verification;
-    EC_KEY* key_pair_obj = fGetKeyPair(owner);
-    signature_len = ECDSA_size(key_pair_obj); // the signature size depends on the key
-    signature     = (uint8_t *) OPENSSL_malloc(signature_len);
-    digest        = SHA256((const unsigned char *)message, strlen(message), buffer_digest);
-    ret_error     = ECDSA_sign(0, (const uint8_t *)digest, SHA256_DIGEST_LENGTH, signature, &signature_len, key_pair_obj);
-    return signature;
-}
-
 void fLockUTXO(UTXO* utxo) {
 	OpList* opList = fCreateListOp();
 	ScriptStack* stack = fGetStackUTXO(utxo);
 	User* owner = fGetOwnerUTXO(utxo);
-	fAddOperation(opList, SIG, (char*)fSignTx(utxo->txSource, owner));
-	fAddOperation(opList, PUBKEY, fGetPublicKey(owner));
+	fAddOperation(opList, SIG, fGetUserAdress(owner));
+	fAddOperation(opList, PUBKEY, fGetUserAdress(owner));
 	fAddOperation(opList, DUP, "");
 	fAddOperation(opList, HASH, "");
 	fApplyOperationList(stack, opList);
@@ -288,7 +267,6 @@ void fLockUTXO(UTXO* utxo) {
 }
 
 bool fIsScriptedUTXO(UTXO* utxo) {
-    printf("type pris : %d\n",fGetTypeStack(fGetStackTop(fGetStackUTXO(utxo))));
 	return fGetTypeStack(fGetStackTop(fGetStackUTXO(utxo))) == 1;
 }
 
@@ -577,7 +555,7 @@ Global* fGetUserUTXO(User* user){
  */
 int fTransactionU1ToU2(Buffer* buffer, User* sender, User* receiver, long int amount) {
 	if (strcmp("coinbase", fGetUsername(sender)) != 0 && fGetUTXOUser(sender) < amount) {
-        printf("Impossible transaction : %s tried to send %ld but only has %ld.\n", fGetUsername(sender), amount, fGetUTXOUser(sender));
+        printf("Impossible transaction : %s tried to send %ld but only has %ld.\n", fGetUserAdress(sender), amount, fGetUTXOUser(sender));
         return -1;
     }
 	if (amount < FEES_TX) {
@@ -933,51 +911,11 @@ int fGetGlobalSize(Global* global){
 }
 
 void fPrintUTXO(UTXO* utxo){
-    printf("Owner : %s of %ld from %s\n", fGetUsername(utxo->owner), utxo->amount, utxo->txSource->hash);
+    printf("Owner : %s of %ld from %s\n", fGetUserAdress(utxo->owner), utxo->amount, utxo->txSource->hash);
 }
 
 UTXO* fGetUTXOFromSpecificGlobal(Global* global, int index){
     return global->listUTXO[index];
-}
-
-
-/**
- * \brief Fonction to sign a transaction
- * \param tx: Transaction to sign
- * \return true is signature was done correctly, else returns false
- */
-bool fSignTransaction(Transaction *tx){
-	EC_KEY * key = NULL;
-	unsigned int signatureLength = 0;
-	unsigned char * signature = NULL;
-
-	if(tx == NULL || tx->sender == NULL){
-		return false;
-	}
-
-	if(tx->hash[0] == '\0'){
-		fCalculateHashTransaction(tx);
-	}
-
-	key = fGetKeyPair(tx->sender);
-	if(key == NULL){
-		return false;
-	}
-
-	//allocate space for ECDSA signature
-	signature = malloc(ECDSA_size(key));
-	if(signature == NULL){
-		return false;
-	}
-
-	if(ECDSA_sign(0,(const unsigned char *) tx->hash,strlen(tx->hash), signature, &signatureLength, key) != 1){
-		free(signature);
-		return false;
-	}
-
-	tx->signature = signature;
-	tx->signatureLength = signatureLength;
-	return true;
 }
 
 void fDemoWalletByAddress(char* address, Userbase* userbase) {
