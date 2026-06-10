@@ -4,8 +4,17 @@ CC = gcc
 DEBUGFLAGS = -ggdb -Wall -Wextra -pedantic -lcrypto
 # Adjustments when using macos
 ifeq ($(UNAME_S), Darwin)
-    CC = clang
-    DEBUGFLAGS = -g -Wall -Wextra -pedantic #-fsanitize=address
+##############
+# BESOIN DE CHANGER ICI INCLUDE ET LIB SUR VOTRE MACHINE SOUS MACOS
+# brew --prefix openssl@3 (ou peu importe l'openssl sans doute)
+# adapter les liens en dessous
+# -I finit par /include
+# -L finit par /lib
+##############
+	INCLUDE = /opt/homebrew/opt/openssl@3/include
+	LIB = /opt/homebrew/opt/openssl@3/lib
+    CC = clang -I $(INCLUDE) -L $(LIB)
+    DEBUGFLAGS = -g -Wall -Wextra -pedantic -lcrypto #-fsanitize=address
 endif
 
 PROGRAMNAME = bitthunes
